@@ -1548,8 +1548,11 @@
         .feed-action-report:hover { opacity:1; color:#dc2626 !important; }
 
         /* ── REPORT POST MODAL ── */
-        .report-overlay { position:fixed; inset:0; background:rgba(10,10,10,.55); z-index:10003; display:flex; align-items:flex-end; justify-content:center; }
-        .report-box { background:var(--bg-card); width:100%; max-width:480px; border-top:2px solid var(--text-primary); border-radius:12px 12px 0 0; animation:lmSlideUp .28s cubic-bezier(.4,0,.2,1); max-height:92vh; overflow-y:auto; }
+        /* ★ 2026-11-29：原本是貼在畫面底部的抽屜（align-items:flex-end），桌面版看起來像卡在下面；
+           改成畫面正中央的視窗（手機、桌面都一樣），四個角都圓角，四周留 16px 不貼邊 */
+        .report-overlay { position:fixed; inset:0; background:rgba(10,10,10,.55); z-index:10003; display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
+        .report-box { background:var(--bg-card); width:100%; max-width:480px; border-top:2px solid var(--text-primary); border-radius:12px; animation:reportPopIn .22s cubic-bezier(.4,0,.2,1); max-height:calc(100vh - 32px); overflow-y:auto; }
+        @keyframes reportPopIn { from { opacity:0; transform:translateY(8px) scale(.97); } to { opacity:1; transform:none; } }
         .report-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px 13px; border-bottom:1px solid var(--border-dk, var(--gray-100)); }
         .report-header-title { font-family:var(--font); font-size:11px; font-weight:600; color:var(--text-primary); text-transform:uppercase; letter-spacing:.12em; display:flex; align-items:center; gap:8px; }
         .report-header-title svg { opacity:.55; }
@@ -1579,7 +1582,7 @@
         .report-feedback-textarea:focus { border-color:var(--text-primary); }
         .report-feedback-hint { font-size:10px; color:var(--text-secondary); margin-top:4px; }
         .report-char-count { font-size:10px; color:var(--text-secondary); text-align:right; margin-top:3px; }
-        .report-footer { padding:12px 20px 28px; display:flex; gap:8px; }
+        .report-footer { padding:12px 20px 20px; display:flex; gap:8px; } /* ★ 2026-11-29：置中後底部不用再留手機抽屜的安全距離 */
         .report-submit { flex:1; padding:12px; background:var(--text-primary); color:var(--bg); border:none; border-radius:8px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; cursor:pointer; font-family:var(--font); min-height:auto; transition:opacity .15s; }
         .report-submit:hover { opacity:.85; }
         .report-submit:disabled { background:var(--gray-200); color:var(--gray-400); cursor:not-allowed; opacity:1; }
@@ -6440,6 +6443,7 @@ function FeedCard(_ref5) {
   var _useStateMediaOpen = useState(!collapsibleMedia),
     mediaOpen = _useStateMediaOpen[0],
     setMediaOpen = _useStateMediaOpen[1];
+  _useMyReportedTick(currentUser && currentUser.uid); // ★ 2026-11-29：檢舉過的貼文／留言 Report 按鈕變成「Reported」
   var isOwner = !!(currentUser && post.userId && currentUser.uid === post.userId);
   // [FIX 2026-09] hidden+color-tag moderation instead of blocking at submit time —
   // see renderModerationHiddenOther() / renderModerationActionButtons() below,
@@ -7240,7 +7244,14 @@ function FeedCard(_ref5) {
         return !s;
       });
     }
-  }, /*#__PURE__*/React.createElement(ChatIcon, null), /*#__PURE__*/React.createElement("span", null, Math.max(0, localCommentCount != null ? localCommentCount : (post.commentCount != null ? post.commentCount : (post.comments || 0))))), !(currentUser && post.userId && post.userId === currentUser.uid) && /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement(ChatIcon, null), /*#__PURE__*/React.createElement("span", null, Math.max(0, localCommentCount != null ? localCommentCount : (post.commentCount != null ? post.commentCount : (post.comments || 0))))), !(currentUser && post.userId && post.userId === currentUser.uid) && (_isReportedByMe(post)
+  // ★ 2026-11-29：已經檢舉過 → 顯示「Reported」，不能再點
+  ? /*#__PURE__*/React.createElement("span", {
+    className: "feed-action",
+    title: "You reported this post. Thanks \u2014 our team will take a look.",
+    style: { marginLeft:"auto", display:"flex", alignItems:"center", gap:4, padding:"0 2px", opacity:.55, cursor:"default", fontSize:10 }
+  }, "\u2713 Reported")
+  : /*#__PURE__*/React.createElement("button", {
     className: "feed-action feed-action-report",
     title: "Report this post",
     "aria-label": "Report this post",
@@ -7254,7 +7265,7 @@ function FeedCard(_ref5) {
   }, /*#__PURE__*/React.createElement("path", {
     strokeLinecap:"round", strokeLinejoin:"round", strokeWidth:2,
     d:"M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6H12.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"
-  })), /*#__PURE__*/React.createElement("span", { style:{fontSize:10} }, "Report")),
+  })), /*#__PURE__*/React.createElement("span", { style:{fontSize:10} }, "Report"))),
   isOwner && onDelete && /*#__PURE__*/React.createElement("button", {
     className: "feed-action feed-action-delete",
     title: "Delete this post",
@@ -7460,7 +7471,12 @@ function FeedCard(_ref5) {
       }, /*#__PURE__*/React.createElement("svg",{width:11,height:11,fill:'none',viewBox:'0 0 24 24',stroke:'currentColor'},
           /*#__PURE__*/React.createElement("path",{strokeLinecap:'round',strokeLinejoin:'round',strokeWidth:2,d:'M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16'})
         ), "Remove"),
-      !isOwnComment && /*#__PURE__*/React.createElement("button", {
+      // ★ 2026-11-29：已經檢舉過這則留言 → 「Reported」，不能再點
+      !isOwnComment && _isReportedByMe({ isComment:true, commentId:c.id }) && /*#__PURE__*/React.createElement("span", {
+        title: "You reported this comment.",
+        style:{display:'flex',alignItems:'center',gap:2,fontSize:10,color:'var(--gray-400)',padding:0,fontFamily:'var(--font)',opacity:.55,marginLeft:'auto',cursor:'default'}
+      }, "\u2713 Reported"),
+      !isOwnComment && !_isReportedByMe({ isComment:true, commentId:c.id }) && /*#__PURE__*/React.createElement("button", {
         onClick: function(){if(typeof window.openReportModal==='function') window.openReportModal(Object.assign({},c,{text:c.text,user:c.userName,isComment:true,postId:post.id,commentId:c.id}));},
         style:{background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center',gap:2,fontSize:10,color:'var(--gray-400)',padding:0,fontFamily:'var(--font)',opacity:.55,marginLeft:'auto'}
       }, /*#__PURE__*/React.createElement("svg",{width:11,height:11,fill:'none',viewBox:'0 0 24 24',stroke:'currentColor'},
@@ -7778,6 +7794,50 @@ function renderAiFlagTag() {
     style: { color: '#a16207', fontWeight: 700, cursor: 'help' },
     title: "Several community members reported this as possibly AI-generated. Our team will take a look."
   }, ' \u00b7 \uD83E\uDD16 May be AI-generated');
+}
+
+/* ★ 2026-11-29：「我已經檢舉過」的紀錄——同一則貼文／留言每個人只能檢舉一次
+   - 登入後從 reports 表撈一次自己檢舉過的 post_id／comment_id（之後只在本機更新）
+   - Report 按鈕檢舉過就變成「Reported」、不能再點；檢舉視窗打開時也會再跟資料庫確認一次
+   - key：貼文 'p:<postId>'，留言 'c:<commentId>'（同一則貼文底下的留言跟貼文本身分開算） */
+window._myReportedKeys = window._myReportedKeys || new Set();
+var _myReportedLoadedFor = null;
+function _reportKeyOf(x) {
+  if (!x) return '';
+  if (x.isComment && x.commentId) return 'c:' + x.commentId;
+  var pid = x.postId || x.id;
+  return pid ? 'p:' + pid : '';
+}
+function _isReportedByMe(x) { var k = _reportKeyOf(x); return !!(k && window._myReportedKeys.has(k)); }
+function _markReportedByMe(x) {
+  var k = _reportKeyOf(x);
+  if (!k || window._myReportedKeys.has(k)) return;
+  window._myReportedKeys.add(k);
+  try { window.dispatchEvent(new Event('fs-reported-changed')); } catch (e) {}
+}
+function _loadMyReportedKeys(uid) {
+  if (!uid || _myReportedLoadedFor === uid || !window._supabaseClient) return;
+  _myReportedLoadedFor = uid;
+  window._supabaseClient.from('reports').select('post_id, comment_id').eq('reporter_uid', uid).limit(5000)
+    .then(function(r) {
+      if (!r || r.error) { console.warn('[Report] load my reports skipped:', r && r.error && r.error.message); _myReportedLoadedFor = null; return; }
+      (r.data || []).forEach(function(row) {
+        if (row.comment_id) window._myReportedKeys.add('c:' + row.comment_id);
+        else if (row.post_id) window._myReportedKeys.add('p:' + row.post_id);
+      });
+      try { window.dispatchEvent(new Event('fs-reported-changed')); } catch (e) {}
+    }, function() { _myReportedLoadedFor = null; });
+}
+// FeedCard 用：檢舉紀錄載入完或剛檢舉完時重繪，Report 按鈕才會馬上變成「Reported」
+function _useMyReportedTick(uid) {
+  var _t = React.useState(0);
+  React.useEffect(function() {
+    _loadMyReportedKeys(uid);
+    function onChange() { _t[1](function(n) { return n + 1; }); }
+    window.addEventListener('fs-reported-changed', onChange);
+    return function() { window.removeEventListener('fs-reported-changed', onChange); };
+  }, [uid]);
+  return _t[0];
 }
 function _fsFlashFocus(elId) {
   var tries = 0;
@@ -10340,8 +10400,11 @@ function renderPartnerSideAction(state, opts) {
   // ★ 寄出 1～2 個：按鈕照原本狀態（還能繼續找／看名單、再寄），小字改成寄出狀態，點小字看寄出的邀請
   var ms = state.matchStatus || 'none';
   var n = state.matchFoundCount || 0;
+  // ★ 2026-11-29：這個習慣暫停中（中斷太久）→ 背景暫停補人，等他打卡或上傳影片回來才繼續（不扣點）。
+  //   名單照樣可以看；「still looking for more」改成「search paused」，不讓使用者以為還在找。
+  var _paused = !!opts.paused;
   // ★ 2026-11-21：小字同時說「寄出幾個」和「名單／搜尋狀態」：例如「2 of 3 sent · still looking for more」
-  var _outTail = ms === 'partial' || ms === 'searching' ? 'still looking for more'
+  var _outTail = ms === 'partial' || ms === 'searching' ? (_paused ? 'search paused' : 'still looking for more')
     : (n > 0 ? (n + ' more to review') : 'waiting for replies');
   var _outSub = _out.length ? React.createElement("button", {
       key: "sub", type: "button", className: "hc-side-sub hc-side-sub-link",
@@ -10355,7 +10418,16 @@ function renderPartnerSideAction(state, opts) {
         onClick: function(e) { stop(e); opts.onViewFoundMatch && opts.onViewFoundMatch(state); }
       }, React.createElement("span", { className: "hc-dot" }), n > 1 ? "View your matches" : "View your match", React.createElement("span", { className: "hc-n" }, String(n || 1))),
       _outSub || React.createElement("div", { key: "sub", className: "hc-side-sub" },
-        ms === 'partial' ? (n + " found \u00b7 still looking for more") : (n >= 5 ? "All 5 matches are ready" : (n + " found \u00b7 take a look")))
+        ms === 'partial'
+          ? (_paused ? (n + " found \u00b7 search paused, check in to resume") : (n + " found \u00b7 still looking for more"))
+          : (n >= 5 ? "All 5 matches are ready" : (n + " found \u00b7 take a look")))
+    ];
+  }
+  // ★ 2026-11-29：背景在找、但還沒找到任何人，而這個習慣暫停中 → 「Search paused」
+  if (ms === 'searching' && _paused) {
+    return [
+      React.createElement("button", { key: "btn", type: "button", className: "hc-match-btn", disabled: true, style: { opacity: .45, cursor: 'default' }, onClick: stop }, "Search paused"),
+      _outSub || React.createElement("div", { key: "sub", className: "hc-side-sub" }, "Check in or share a clip to resume")
     ];
   }
   if (ms === 'searching') {
@@ -10366,7 +10438,9 @@ function renderPartnerSideAction(state, opts) {
   }
   var label = state.kind === 'seeking' ? "Find partner" : "Find new partner";
   // ★ 2026-11-08：狀態只用按鈕下方這一行小字說明（不另外放圖示或卡片）
-  var sub = state.kind === 'declined' ? "Last request wasn't accepted \u00b7 1 AI credit"
+  // ★ 2026-11-29：暫停中 → 小字直接說怎麼恢復（按了也只會跳提示、不扣點）
+  var sub = _paused ? "Check in to search again"
+    : state.kind === 'declined' ? "Last request wasn't accepted \u00b7 1 AI credit"
     : state.kind === 'ended' ? "Partnership ended \u00b7 1 AI credit"
     : "1 AI credit per search";
   return [
@@ -15910,6 +15984,7 @@ function MainApp(_ref16) {
       var _sidePartner = isQualified && _isSidePartnerState(pairState);
       var _partnerOpts = {
         reported: _habitHasReportedClip,
+        paused: _habitDormant, // ★ 2026-11-29：暫停中 → 卡片右上角按鈕下的小字改成「搜尋暫停」（背景不幫他補人）
         onOpenRequests: function(tab) { if (window._openRequestsWindow) window._openRequestsWindow(habit, tab); },
         onOpenPartnerChat: function(pair) { if (window._openPartnerChat) window._openPartnerChat(pair); },
         onFindPartner: function() {
@@ -20949,6 +21024,19 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
       </div>
     </div>
 
+    <!-- ★ 2026-11-29 Step 3: 已經檢舉過（每則貼文／留言每個人只能檢舉一次） -->
+    <div id="reportStep3" style="display:none;">
+      <div class="report-success">
+        <div class="report-success-icon" aria-hidden="true">✓</div>
+        <div class="report-success-title">You already reported this</div>
+        <div class="report-success-desc">
+          Each post or comment can only be reported once per person.<br>
+          Your report is in — our team will take a look.
+        </div>
+        <button class="report-submit" onclick="window.closeReportModal()" style="max-width:160px;margin:0 auto;display:block;">Got it</button>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -20985,8 +21073,19 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     var submitBtn = document.getElementById('reportSubmitBtn');
     submitBtn.disabled = true;
     submitBtn.setAttribute('aria-disabled','true');
-    document.getElementById('reportStep1').style.display = '';
-    document.getElementById('reportStep2').style.display = 'none';
+    submitBtn.textContent = 'Submit report';
+    _showReportError('');
+    // ★ 2026-11-29：已經檢舉過 → 直接顯示「You already reported this」，不讓同一個人重複檢舉
+    _showReportStep(_isReportedByMe(post) ? 3 : 1);
+    if (!_isReportedByMe(post)) {
+      var _openedPost = post;
+      _checkAlreadyReported(post).then(function(already) {
+        if (!already) return;
+        _markReportedByMe(post);
+        // 使用者這段時間可能已經關掉視窗、或換開另一則貼文的檢舉 → 只在還是同一則、還停在第一步時切換
+        if (_post === _openedPost && document.getElementById('reportStep1').style.display !== 'none') _showReportStep(3);
+      });
+    }
 
     // ★ 2026-11-28：「AI 生成」只對有照片／影片的內容有意義，純文字就不顯示這個選項
     var aiBtn = document.getElementById('reportReasonAi');
@@ -21003,6 +21102,46 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
       if (closeBtn) closeBtn.focus();
     }, 50);
   };
+
+  function _showReportStep(n) {
+    document.getElementById('reportStep1').style.display = n === 1 ? '' : 'none';
+    document.getElementById('reportStep2').style.display = n === 2 ? '' : 'none';
+    document.getElementById('reportStep3').style.display = n === 3 ? '' : 'none';
+  }
+  // 送出失敗時在按鈕上方顯示一行紅字（原本失敗也會顯示「Report submitted」，使用者以為送出了）
+  function _showReportError(msg) {
+    var footer = document.querySelector('#reportStep1 .report-footer');
+    if (!footer) return;
+    var el = document.getElementById('reportErrorMsg');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'reportErrorMsg';
+      el.setAttribute('role', 'alert');
+      el.style.cssText = 'padding:0 20px;font-size:11px;color:#dc2626;line-height:1.5;';
+      footer.parentNode.insertBefore(el, footer);
+    }
+    el.textContent = msg || '';
+    el.style.display = msg ? '' : 'none';
+  }
+  function _myReporterUid() {
+    return (typeof auth !== 'undefined' && auth && auth.currentUser && auth.currentUser.uid) || null;
+  }
+  // ★ 2026-11-29：問資料庫「我是不是已經檢舉過這則」——貼文只比對「不是留言」的那幾筆，
+  //   原本貼文的重複檢查沒排除留言，檢舉過底下某則留言之後，貼文本身會被誤判成已經檢舉過
+  function _checkAlreadyReported(post) {
+    var uid = _myReporterUid();
+    var sb = window._supabaseClient;
+    var pid = post && (post.postId || post.id);
+    if (!uid || !sb || !pid) return Promise.resolve(false);
+    var q = sb.from('reports').select('id, comment_id').eq('reporter_uid', uid).eq('post_id', pid);
+    if (post.isComment && post.commentId) q = q.eq('comment_id', post.commentId);
+    return q.limit(20).then(function(r) {
+      if (!r || r.error) return false; // 查不到就當作沒檢舉過，交給送出時再確認
+      var rows = r.data || [];
+      if (post.isComment && post.commentId) return rows.length > 0;
+      return rows.some(function(x) { return !x.comment_id; });
+    }, function() { return false; });
+  }
 
   window.closeReportModal = function() {
     document.getElementById('reportOverlay').style.display = 'none';
@@ -21061,6 +21200,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     }
 
     function onSuccess() {
+      _markReportedByMe(_post);
       // ★ 2026-11-28：AI 檢舉的感謝訊息說明接下來會發生什麼
       var _desc = document.getElementById('reportSuccessDesc');
       if (_desc) {
@@ -21068,32 +21208,38 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
           ? 'Thanks for flagging this.<br>If several members agree, it gets a \u201cMay be AI-generated\u201d label and our team takes a look.'
           : 'Thank you for helping keep this community safe.<br>Our team will review and take action if it violates our guidelines.';
       }
-      document.getElementById('reportStep1').style.display = 'none';
-      document.getElementById('reportStep2').style.display = '';
+      _showReportStep(2);
       btn.textContent = 'Submitted';
     }
+    // ★ 2026-11-29：已經檢舉過 → 不再顯示「Report submitted」假裝又送了一次，改顯示「You already reported this」
+    function onDuplicate() {
+      _markReportedByMe(_post);
+      _showReportStep(3);
+      btn.textContent = 'Submit report';
+    }
+    // ★ 2026-11-29：送出失敗不再假裝成功（原本 onError 最後也呼叫 onSuccess），讓使用者可以再試一次
     function onError(e) {
       console.error('[Report] Error:', e);
       btn.disabled = false;
+      btn.setAttribute('aria-disabled','false');
       btn.textContent = 'Submit report';
-      onSuccess();
+      _showReportError("Couldn't send your report. Please check your connection and try again.");
     }
 
+    if (reporterUid === 'anonymous') { onError(new Error('Not signed in')); return; }
     if (typeof db !== 'undefined' && db) {
-      var dupQuery = db.collection('reports')
-        .where('reporterUid', '==', reporterUid)
-        .where('postId', '==', reportDoc.postId);
-      if (reportDoc.isComment && reportDoc.commentId) {
-        dupQuery = dupQuery.where('commentId', '==', reportDoc.commentId);
-      }
-      dupQuery.get().then(function(snap) {
-        if (!snap.empty) { onSuccess(); return; }
-        db.collection('reports').add(reportDoc).then(onSuccess).catch(onError);
-      }).catch(function() {
-        db.collection('reports').add(reportDoc).then(onSuccess).catch(onError);
+      _showReportError('');
+      _checkAlreadyReported(_post).then(function(already) {
+        if (already) { onDuplicate(); return; }
+        db.collection('reports').add(reportDoc).then(onSuccess).catch(function(e) {
+          // reports 表如果有 (reporter_uid, post_id, comment_id) 的唯一約束，重複送出會在這裡被擋下來
+          var m = (e && (e.message || e.code)) || '';
+          if (/duplicate|unique|23505/i.test(String(m))) { onDuplicate(); return; }
+          onError(e);
+        });
       });
     } else {
-      onSuccess();
+      onError(new Error('Database not ready'));
     }
   };
 
@@ -21205,13 +21351,12 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
            Find Partner（那樣還會再耗一次配對次數）。daily-limit / not-unlocked-yet /
            connection-error 這幾種錯誤跟「候選人池沒有人」無關，不顯示這個選項——
            由 showMatchingError() 的第三個參數控制顯不顯示。 -->
-      <div id="matchingErrorNotifyRow" style="display:none;width:100%;max-width:280px;margin:0 auto 16px;padding:12px;background:#0f0f0f;border:1px solid #111;align-items:center;gap:10px;text-align:left;">
+      <!-- ★ 2026-11-29：拿掉「Keep searching for me」開關——一律幫使用者找滿 5 位，不給關。
+           改成一張說明卡（背景會繼續找、找到會通知、不扣點），顯示時機一樣由 showMatchingError() 第三個參數控制 -->
+      <div id="matchingErrorNotifyRow" style="display:none;width:100%;max-width:280px;margin:0 auto 16px;padding:12px;background:#0f1a24;border:1px solid #1c3347;align-items:center;gap:10px;text-align:left;">
         <div style="flex:1;">
-          <div style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#888;">Keep searching for me</div>
-          <div style="font-size:8px;color:#555;margin-top:3px;">We'll check for new people every day until we find 5, and let you know in your 🔔 notifications. No extra credits used.</div>
-        </div>
-        <div id="matchingErrorNotifyToggle" onclick="this.classList.toggle('on');window._toggleMatchNotify(this)" style="width:32px;height:18px;background:#222;border-radius:9px;position:relative;cursor:pointer;flex-shrink:0;">
-          <div style="position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#555;transition:transform .2s;"></div>
+          <div style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#9cc3e6;">We'll keep searching for you</div>
+          <div style="font-size:8px;color:#7fa6c6;margin-top:3px;line-height:1.6;">We check for new people every day until we find 5, and let you know in your 🔔 notifications. No extra credits used.</div>
         </div>
       </div>
       <button class="result-cta" style="max-width:200px;margin:0 auto;display:block;" onclick="window.closeMatchingModal()">Close</button>
@@ -21861,15 +22006,9 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
 
   // ── Helper: get already-paired user IDs (to exclude from results) ────────
   // 🧪 TEST MODE：白名單測試帳號互測時，略過「已配對過就永遠排除」規則，
-  // 讓 s1002506 / andytestlih 可以無視過去的配對紀錄重複互測配對功能。
-  // 其他真實使用者的排除邏輯完全不受影響（後端 blocked_users 封鎖過濾也不受影響，
-  // 這裡只處理「已配對過」這一項前端排除條件）。
-  // 測試完畢後，只需刪除 TEST_BYPASS_UIDS 這個 Set 與下面的白名單判斷式，
-  // 即可完整恢復原本行為。
-  var TEST_BYPASS_UIDS = new Set([
-    'c041d006-c71f-42c7-9bbf-bc6d5fc849b1', // s1002506
-    '6199b013-1e74-43b6-898d-fcb65af28051', // andytestlih
-  ]);
+  // ★ 2026-11-29：拿掉「測試帳號無視過去的配對紀錄、互相再配一次」的例外——
+  //   資料庫會擋（already_partners），前端放行只會造成矛盾。測試帳號特權只剩「略過 7 天解鎖門檻」
+  //   （各處的 PARTNER_UNLOCK_DAYS 判斷，跟 match-partner／check-pending-matches 的 TEST_BYPASS_USER_IDS 一致）。
   function getAlreadyPairedIds() {
     var ids = new Set();
     if (typeof window._myPairs !== 'undefined' && Array.isArray(window._myPairs)) {
@@ -21877,12 +22016,6 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
         if (p.user_id) ids.add(p.user_id);
         if (p.partner_id) ids.add(p.partner_id);
       });
-    }
-    // 🧪 TEST MODE：目前登入者若是白名單測試帳號，把「另一個白名單測試帳號」
-    // 從排除名單中移除，其他人（含非白名單的真實已配對對象）仍正常排除。
-    var _myUid = window._currentUser && window._currentUser.uid;
-    if (_myUid && TEST_BYPASS_UIDS.has(_myUid)) {
-      TEST_BYPASS_UIDS.forEach(function(uid) { if (uid !== _myUid) ids.delete(uid); });
     }
     return ids;
   }
@@ -22320,6 +22453,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     _matchInvited = {};
     _matchUnavailable = {};
     _matchSending = false;
+    _matchMyPaused = false;
 
     var _label = document.getElementById('matchResultsLabel');
     if (_label) _label.textContent = matches.length > 1 ? ('Your top ' + matches.length + ' matches') : 'Your best match';
@@ -22337,6 +22471,9 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     if (window._refreshMatchNotifyState) setTimeout(window._refreshMatchNotifyState, 300);
 
     _renderMatchCard();
+    // ★ 2026-11-29：名單可能是幾天前找到的——一打開就確認「我自己有沒有暫停」跟「每位候選人現在還能不能邀請」，
+    //   不能邀請的直接標出原因，不用等按下 Send 才發現
+    _refreshMatchAvailability();
   }
 
   // ★ 2026-10：配對報告的內容（頭像/分數/細項/挑戰影片/Why this match）抽成共用函式，
@@ -22451,13 +22588,15 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
         _matchCards.map(function(c, i) {
           var cav = _avStyles[i % _avStyles.length];
           var on = i === idx;
-          var done = !!_matchInvited[i], gone = !!_matchUnavailable[i];
+          var done = !!_matchInvited[i], gone = !!_matchUnavailable[i] && !_TEMP_UNAVAILABLE[_matchUnavailable[i]];
+          var napping = !!_matchUnavailable[i] && !!_TEMP_UNAVAILABLE[_matchUnavailable[i]]; // ★ 2026-11-29：暫停中——不變灰，頭像右下角一個 💤
           var nm = String(c.displayName || 'partner').replace(/[&<>"']/g, '');
           return '<button onclick="window._mrcGo(' + i + ')" aria-label="Match ' + (i + 1) + ': ' + nm + '" style="flex:1 0 64px;min-width:64px;background:' + (on ? '#161616' : 'transparent') + ';border:1px solid ' + (on ? cav.border : '#1f1f1f') + ';border-radius:8px;padding:8px 4px 7px;cursor:pointer;font-family:inherit;opacity:' + (gone ? '.35' : '1') + ';display:flex;flex-direction:column;align-items:center;gap:4px;">' +
             '<div style="position:relative;width:34px;height:34px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:' + cav.bg + ';color:' + cav.fg + ';border:1.5px solid ' + cav.border + ';">' +
               nm.slice(0, 2).toUpperCase() +
               (c.avatarUrl ? '<img src="' + String(c.avatarUrl).replace(/"/g, '') + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.remove()">' : '') +
               (done ? '<div style="position:absolute;inset:0;background:rgba(20,40,20,.75);color:#4caf50;display:flex;align-items:center;justify-content:center;font-size:15px;">✓</div>' : '') +
+              (napping ? '<div style="position:absolute;inset:0;background:rgba(40,30,10,.6);display:flex;align-items:center;justify-content:center;font-size:14px;">\ud83d\udca4</div>' : '') +
             '</div>' +
             '<div style="font-size:9px;font-weight:700;color:' + (on ? '#fff' : '#777') + ';max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + nm + '</div>' +
             '<div style="font-size:10px;font-weight:700;font-family:var(--din);color:' + (on ? cav.fg : '#555') + ';">' + (c.score || 0) + '%</div>' +
@@ -22483,12 +22622,22 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
           : '') +
         (unavailable
           // ★ 2026-10：資料庫端檢查發現這位已經不能邀請（剛被配走、正在考慮別人的邀請…）
-          ? '<button id="mrcInviteBtn" disabled style="flex:1;background:#141414;color:#666;border:1px solid #2a2a2a;padding:11px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:default;font-family:inherit;">No longer available</button>'
+          // ★ 2026-11-29：按鈕上寫出原因（找到夥伴了／暫停中／挑戰結束…），不再一律「No longer available」
+          ? '<button id="mrcInviteBtn" disabled style="flex:1;background:#141414;color:#666;border:1px solid #2a2a2a;padding:11px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:default;font-family:inherit;">' + (_UNAVAILABLE_LABELS[_matchUnavailable[idx]] || 'No longer available') + '</button>'
+          // ★ 2026-11-29：我自己這個習慣暫停中 → 名單可以看，但不能送邀請
+          : (_matchMyPaused && !invited)
+          ? '<button id="mrcInviteBtn" disabled style="flex:1;background:#141414;color:#d9a640;border:1px solid #4a3a1a;padding:11px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:default;font-family:inherit;">Paused \u2014 check in to invite</button>'
           : '<button id="mrcInviteBtn" onclick="window._mrcInviteCard()" ' + ((invited || _matchSending) ? 'disabled' : '') + ' style="flex:1;background:' + (invited ? '#1a2a1a' : '#fff') + ';color:' + (invited ? '#4caf50' : '#0a0a0a') + ';border:' + (invited ? '1px solid #2d4a2d' : 'none') + ';padding:11px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:' + ((invited || _matchSending) ? 'default' : 'pointer') + ';font-family:inherit;opacity:' + (_matchSending && !invited ? '.6' : '1') + ';">' + (invited ? 'Request sent ✓' : (_matchSending ? 'Sending…' : 'Send partner request')) + '</button>') +
         (_matchCards.length > 1 ?
           '<button onclick="window._mrcNext()" ' + (idx === _matchCards.length - 1 ? 'disabled' : '') + ' aria-label="Next match" style="width:44px;height:44px;flex-shrink:0;background:#111;color:' + (idx === _matchCards.length - 1 ? '#333' : '#ccc') + ';border:1px solid #222;border-radius:6px;font-size:16px;cursor:' + (idx === _matchCards.length - 1 ? 'default' : 'pointer') + ';font-family:inherit;">›</button>'
           : '') +
       '</div>' +
+      // ★ 2026-11-29：不能邀請的原因／我自己暫停中的說明，放在按鈕正下方
+      ((unavailable && _INVITE_BLOCK_MESSAGES[_matchUnavailable[idx]])
+        ? '<div style="padding:0 16px 12px;margin-top:-6px;font-size:10px;color:#9a9a9a;text-align:center;line-height:1.5;">' + _INVITE_BLOCK_MESSAGES[_matchUnavailable[idx]] + '</div>'
+        : (_matchMyPaused && !invited)
+        ? '<div style="margin:-6px 16px 12px;padding:8px 10px;background:#1f1a0e;border:1px solid #4a3a1a;font-size:10px;color:#e0b860;text-align:center;line-height:1.5;">\ud83d\udca4 Your habit is paused from partner matching. Check in or share a clip today to send requests \u2014 your matches stay saved.</div>'
+        : '') +
       // ★ 2026-11-08：第二排——跟 Send 一樣高、一樣字級。找齊才多一顆「Find new people」
       //   （原本在 Home 卡片上那行灰色小字連結「None of these feel right — find me new people」）。
       '<div style="padding:0 16px 16px;display:flex;flex-direction:column;gap:8px;">' +
@@ -22810,7 +22959,8 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     candidate_taken: 'This person just found a partner for this habit. Try the next one!',
     candidate_pending: "This person is considering another request right now. Try the next one, or check back in a few days.",
     // ★ 2026-11-02：對方這個習慣中斷太久（存著的名單可能是幾天前找到的）
-    candidate_inactive: "This person hasn't been active on this habit lately. Try the next one!",
+    // ★ 2026-11-29：暫停中的人留在名單裡（不再拿掉），說明改成「回來後就能邀請」
+    candidate_inactive: "Paused for now \u2014 they'll be available again once they check in. We'll keep them in your list.",
     // ★ 2026-11-02：對方這個習慣已經到期（名單是在到期前找到的）
     candidate_ended: "This person's challenge for this habit has ended. Try the next one!",
     // ★ 2026-11-15：對方這個習慣的影片被檢舉隱藏（名單是在那之前找到的）
@@ -22819,11 +22969,120 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     send_limit: "You've sent 3 requests for this habit \u2014 wait for a reply, or cancel one in your habit card.",
     my_habit_reported: "Partner matching is paused for this habit because one of its clips was hidden after several reports."
   };
+  // ══ ★ 2026-11-29：配對名單的「最新狀態」檢查 ══════════════════════════════
+  //   規則（一句話）：狀態在「要用到的那一刻」才確認，過期的東西標出原因，不會悄悄失敗。
+  //   - 我自己的習慣暫停中（中斷太久）→ 名單可以看，但不能送邀請（打卡或上傳影片後恢復）
+  //     已經到期（從 Habit History 找夥伴）不算暫停——那是之前決定保留的功能
+  //   - 候選人：打開名單時逐一確認（跟送出前的檢查同一套），不能邀請的標原因、從存起來的名單拿掉
+  //   - 這些都不另外發通知：狀態是「看的時候」顯示最新的；通知只留給「你在等的事情有結果了」
+  //     （邀請被接受／被拒絕／被收回／到期，這些原本就有）
+  var _matchMyPaused = false;
+  var _matchCheckSeq = 0;
+  // ★ 2026-11-29：「暫時」不能邀請的原因——留在名單裡（標成暫停中），對方回來後自動恢復可以邀請。
+  //   這份名單是使用者花點數找到的，對方只是暫時中斷，不該讓他永遠從名單消失（等於懲罰付了點數的人）。
+  //   其他原因（配到別人、挑戰結束、刪掉習慣、離開 FamStreak…）才從存起來的名單拿掉，
+  //   空出來的名額由背景排程免費補上（不另外扣點）。
+  var _TEMP_UNAVAILABLE = { candidate_inactive: true, candidate_pending: true };
+  function _shouldDropCandidate(why) { return !!why && why.indexOf('candidate_') === 0 && !_TEMP_UNAVAILABLE[why]; }
+  // 不能邀請時按鈕上的短標籤（完整說明用 _INVITE_BLOCK_MESSAGES 顯示在按鈕下方）
+  var _UNAVAILABLE_LABELS = {
+    already_partners: 'Already partners',
+    they_requested_you: 'They sent you a request',
+    candidate_taken: 'Found a partner',
+    candidate_inactive: 'Paused right now',
+    candidate_ended: 'Challenge ended',
+    candidate_habit_gone: 'No longer available',
+    candidate_reported: 'Not available',
+    blocked: 'Not available'
+  };
+  function _matchHabitEnded(h) {
+    var e = parseTimeRange((h && (h.timeRange || h.time_range)) || '').end;
+    return !!(e && e < toISODay());
+  }
+  // 我這個習慣現在是不是暫停中（讀資料庫最新的打卡＋影片，不用畫面上的舊資料）
+  function _checkMyHabitPaused(habit) {
+    if (!habit || !habit.id || _matchHabitEnded(habit) || !window._supabaseClient) return Promise.resolve(false);
+    var c = window._supabaseClient;
+    return _withTimeout(Promise.all([
+      c.from('habits').select('checked_dates, today_counts, interval_days, time_range').eq('id', habit.id).maybeSingle(),
+      c.from('posts').select('created_at').eq('habit_id', habit.id).eq('is_habit_clip', true).order('created_at', { ascending: false }).limit(1)
+    ]), 8000, 'Check my habit').then(function(res) {
+      var row = res[0] && res[0].data;
+      if (!row) return false; // 查不到就不擋
+      if (_matchHabitEnded(row)) return false;
+      var clip = res[1] && res[1].data && res[1].data[0];
+      return _isHabitDormant({
+        checkedDates: row.checked_dates || [], todayCounts: row.today_counts || {},
+        intervalDays: row.interval_days || 1, timeRange: row.time_range || ''
+      }, clip && clip.created_at ? toISODay(new Date(clip.created_at)) : '');
+    }).catch(function() { return false; });
+  }
+  // 候選人現在還能不能邀請：回傳 null（可以）、'already_requested'（已經邀請過）或原因代碼
+  //   跟 _mrcInviteCard 送出前的檢查同一套：資料庫可用性 → 影片被檢舉隱藏 → 習慣到期／暫停
+  //   任何一步查詢失敗都當作「可以」，送出時還會再檢查一次
+  function _candidateStatus(myHabitId, m) {
+    var c = window._supabaseClient;
+    if (!c || !m || !m.userId) return Promise.resolve(null);
+    return _withTimeout(c.rpc('check_partner_candidate_available', {
+      p_my_habit_id: String(myHabitId),
+      p_candidate_id: m.userId,
+      p_candidate_habit_id: m.habitId ? String(m.habitId) : null,
+      p_candidate_habit_name: m.habitName || null
+    }), 8000, 'Check availability').then(function(r) {
+      if (r && !r.error && r.data && r.data !== 'ok') return r.data;
+      if (!m.habitId) return null;
+      return _withTimeout(Promise.all([
+        c.from('posts').select('habit_id').eq('is_habit_clip', true).eq('report_hidden', true).eq('habit_id', m.habitId).limit(1),
+        c.from('habits').select('id, checked_dates, today_counts, interval_days, time_range').eq('id', m.habitId).maybeSingle(),
+        c.from('posts').select('created_at').eq('habit_id', m.habitId).eq('is_habit_clip', true).order('created_at', { ascending: false }).limit(1)
+      ]), 8000, 'Check candidate').then(function(res) {
+        var rep = res[0], ch = res[1] && res[1].data, clip = res[2] && res[2].data && res[2].data[0];
+        if (rep && !rep.error && (rep.data || []).length) return 'candidate_reported';
+        // 查不到這個習慣就不擋（可能只是權限看不到）；對方刪掉習慣或離開 FamStreak 由上面資料庫的 candidate_habit_gone 判斷
+        if (!ch) return null;
+        if (_matchHabitEnded(ch)) return 'candidate_ended';
+        if (_isHabitDormant({
+              checkedDates: ch.checked_dates || [], todayCounts: ch.today_counts || {},
+              intervalDays: ch.interval_days || 1, timeRange: ch.time_range || ''
+            }, clip && clip.created_at ? toISODay(new Date(clip.created_at)) : '')) return 'candidate_inactive';
+        return null;
+      });
+    }).catch(function() { return null; });
+  }
+  function _refreshMatchAvailability() {
+    var seq = ++_matchCheckSeq;
+    var habit = _currentHabit, cards = _matchCards.slice();
+    if (!habit || !cards.length) return;
+    _checkMyHabitPaused(habit).then(function(paused) {
+      if (seq !== _matchCheckSeq) return;
+      _matchMyPaused = !!paused;
+      if (paused) _renderMatchCard();
+    });
+    var dropped = [];
+    Promise.all(cards.map(function(m, i) {
+      return _candidateStatus(habit.id, m).then(function(why) {
+        if (seq !== _matchCheckSeq || !why) return;
+        if (why === 'already_requested') { _matchInvited[i] = true; return; }
+        _matchUnavailable[i] = why;
+        if (_shouldDropCandidate(why)) dropped.push(m.userId);
+      });
+    })).then(function() {
+      if (seq !== _matchCheckSeq) return;
+      _renderMatchCard();
+      // 從存起來的名單拿掉（Home 習慣卡上的「View N matches」數字也跟著更新）——一位一位依序做，避免互相覆蓋
+      dropped.reduce(function(p, uid) {
+        return p.then(function() { return _dropCandidateFromSaved(habit.id, uid); });
+      }, Promise.resolve()).then(function() {
+        if (dropped.length && window._refreshMatchNotifyState) window._refreshMatchNotifyState();
+      });
+    });
+  }
+
   // 從存起來的名單（pending_match_suggestions）拿掉一位已經不能邀請的人
   function _dropCandidateFromSaved(habitId, candUserId) {
     var c = window._supabaseClient, uid = window._currentUser && window._currentUser.uid;
-    if (!c || !uid || !habitId) return;
-    c.from('pending_match_suggestions').select('match_data').eq('user_id', uid).eq('habit_id', habitId).maybeSingle()
+    if (!c || !uid || !habitId) return Promise.resolve();
+    return c.from('pending_match_suggestions').select('match_data').eq('user_id', uid).eq('habit_id', habitId).maybeSingle()
       .then(function(r) {
         var list = r && r.data && r.data.match_data;
         if (!Array.isArray(list)) return;
@@ -22832,7 +23091,17 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
         var q = left.length
           ? c.from('pending_match_suggestions').update({ match_data: left }).eq('user_id', uid).eq('habit_id', habitId)
           : c.from('pending_match_suggestions').delete().eq('user_id', uid).eq('habit_id', habitId);
-        return q.then(function() { if (window._refreshMatchNotifyState) window._refreshMatchNotifyState(); });
+        return q.then(function() {
+          // ★ 2026-11-29：拿掉之後不到 5 位 → 打開背景搜尋，讓背景排程免費補人（一律找滿 5 位，沒有關掉的選項）。
+          //   Home 卡片也會從「N found」變回「N found · still looking for more」。
+          //   使用者自己的習慣暫停中時，背景排程（check-pending-matches v11）會先跳過，等他回來才補。
+          //   用 update 不用 upsert：seen_candidate_ids 要保留，拿掉的人才不會被背景排程又加回來。
+          if (left.length < 5) {
+            return c.from('match_notifications')
+              .update({ enabled: true, updated_at: new Date().toISOString() })
+              .eq('user_id', uid).eq('habit_id', habitId);
+          }
+        }).then(function() { if (window._refreshMatchNotifyState) window._refreshMatchNotifyState(); });
       })
       .catch(function(){});
   }
@@ -22841,6 +23110,11 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     var idx = _matchCardIdx;
     var m = _matchCards[idx];
     if (!m || !_currentHabit || _matchInvited[idx] || _matchUnavailable[idx]) return;
+    // ★ 2026-11-29：我自己這個習慣暫停中 → 不能送邀請（從舊名單、小鈴鐺通知打開的都一樣）
+    if (_matchMyPaused) {
+      if (typeof _showAppToast === 'function') _showAppToast('Check in or share a clip today to send requests.');
+      return;
+    }
 
     // ★ 先切成「送出中」狀態並重繪按鈕，避免使用者以為畫面當機（也防止重複點擊）
     _matchSending = true;
@@ -22898,6 +23172,14 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
         //   整個請求失敗、丟出資料庫層級的錯誤訊息給使用者看（就是你截圖看到的那個 alert）。
         //   改成先查有沒有既有紀錄，再決定要新增還是更新既有那一筆；
         //   如果對方還在 pending 或已經是 active 夥伴，也直接給明確訊息，不要嘗試寫入。
+        // ★ 2026-11-29：送出前再確認一次我自己沒有暫停（打開名單時的檢查可能還沒跑完）
+        if (await _checkMyHabitPaused(_currentHabit)) {
+          _matchMyPaused = true;
+          _matchSending = false;
+          _renderMatchCard();
+          if (typeof _showAppToast === 'function') _showAppToast('Check in or share a clip today to send requests.');
+          return;
+        }
         // ★ 2026-10 第 2 層防護：送出前請資料庫端再確認一次「這個人現在還能邀請嗎」。
         //   卡片上的資料是搜尋當下（甚至是幾天前背景排程）的快照，這段時間對方可能
         //   已經被別人配走。這一步一定要在資料庫端做：前端用自己的權限看不到
@@ -22924,7 +23206,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
           _renderMatchCard();
           if (typeof _showAppToast === 'function') _showAppToast(_INVITE_BLOCK_MESSAGES[_why] || "This person isn't available right now.");
           // 從名單裡拿掉（Home 習慣卡上的「View N matches」數字也會跟著更新）
-          if (_why.indexOf('candidate_') === 0 && window._supabaseClient && window._currentUser) {
+          if (_shouldDropCandidate(_why) && window._supabaseClient && window._currentUser) {
             _dropCandidateFromSaved(_currentHabit.id, m.userId);
           }
           if (_matchCardIdx < _matchCards.length - 1) setTimeout(function(){ _matchCardIdx++; _renderMatchCard(); }, 900);
@@ -22967,10 +23249,9 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
             // 對方的習慣已經到期（結束日早於今天）→ 也不能邀請
             var _chEnd = _ch ? parseTimeRange(_ch.time_range || '').end : null;
             var _chWhy = (_chEnd && _chEnd < toISODay()) ? 'candidate_ended' : null;
-            // ★ 2026-11-22 🧪 TEST MODE：兩個測試帳號互相邀請時，對方的習慣暫停中也照樣能邀請
-            //   （跟 match-partner 的測試特權一致，方便測 Home 頁 Find Partner 按鈕的變化）
-            var _isTestPair = (typeof TEST_BYPASS_UIDS !== 'undefined') && TEST_BYPASS_UIDS.has(userId) && TEST_BYPASS_UIDS.has(m.userId);
-            if (!_chWhy && !_isTestPair && _ch && _isHabitDormant({
+            // ★ 2026-11-29：拿掉 11-22 加的「兩個測試帳號互邀時，暫停中也照樣能邀請」——
+            //   測試帳號被暫停的習慣也不能被邀請，跟 match-partner v26 一致（暫停規則所有人一樣）
+            if (!_chWhy && _ch && _isHabitDormant({
                   checkedDates: _ch.checked_dates || [], todayCounts: _ch.today_counts || {},
                   intervalDays: _ch.interval_days || 1, timeRange: _ch.time_range || ''
                 }, _chClip && _chClip.created_at ? toISODay(new Date(_chClip.created_at)) : '')) _chWhy = 'candidate_inactive';
@@ -22979,7 +23260,8 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
               _matchUnavailable[idx] = _chWhy;
               _renderMatchCard();
               if (typeof _showAppToast === 'function') _showAppToast(_INVITE_BLOCK_MESSAGES[_chWhy]);
-              if (window._supabaseClient && window._currentUser) _dropCandidateFromSaved(_currentHabit.id, m.userId);
+              // ★ 2026-11-29：暫停中（candidate_inactive）是暫時的 → 留在名單，對方回來就能邀請
+              if (_shouldDropCandidate(_chWhy) && window._supabaseClient && window._currentUser) _dropCandidateFromSaved(_currentHabit.id, m.userId);
               if (_matchCardIdx < _matchCards.length - 1) setTimeout(function(){ _matchCardIdx++; _renderMatchCard(); }, 900);
               return;
             }
@@ -22992,11 +23274,9 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
         );
         if (existingRes && existingRes.error) throw new Error(existingRes.error.message || 'Could not check existing request');
         var existingPair = existingRes && existingRes.data;
-        // ★ 2026-11-22 🧪 TEST MODE：兩個測試帳號已經用別的習慣配對過時，用另一個習慣照樣可以再邀請——
-        //   不擋、也不覆蓋原本那筆，下面改成新增一筆 pairs
-        var _testPairNew = (typeof TEST_BYPASS_UIDS !== 'undefined') && TEST_BYPASS_UIDS.has(userId) && TEST_BYPASS_UIDS.has(m.userId)
-          && existingPair && (existingPair.status === 'active' || existingPair.status === 'pending');
-        if (_testPairNew) existingPair = null;
+        // ★ 2026-11-29：拿掉 11-22 的測試特權「兩個測試帳號已經配對過，用另一個習慣照樣可以再邀請」——
+        //   資料庫的 check_partner_candidate_available 本來就會擋（already_partners），前端放行也送不出去，
+        //   只會造成「前端說可以、資料庫說不行」的矛盾。測試帳號的特權現在只剩「略過 7 天解鎖門檻」。
 
         if (existingPair && existingPair.status === 'active') {
           throw new Error("You're already partners with this person.");
@@ -23111,19 +23391,22 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     document.getElementById('matchingErrorMsg').textContent = msg;
 
     var notifyRow = document.getElementById('matchingErrorNotifyRow');
-    var notifyToggle = document.getElementById('matchingErrorNotifyToggle');
     if (notifyRow) {
       notifyRow.style.display = showNotifyToggle ? 'flex' : 'none';
     }
-    // ★ 2026-10：找不到人時 match-partner v19 已經自動打開背景搜尋，開關一律顯示「開」；
-    //   使用者想停掉可以自己關（會寫回 match_notifications.enabled=false）
-    if (notifyToggle) {
-      notifyToggle.classList.add('on');
-      notifyToggle.style.background = '#185FA5';
-      var _th = notifyToggle.firstElementChild;
-      if (_th) { _th.style.transform = 'translateX(14px)'; _th.style.background = '#fff'; }
+    // ★ 2026-11-29：開關拿掉了，一律幫他找滿 5 位。match-partner 找不到人時已經會打開背景搜尋；
+    //   這裡再保險寫一次（例如走前端備援演算法、沒經過 match-partner 存檔的情況）
+    if (showNotifyToggle && _currentHabit && window._supabaseClient && window._currentUser) {
+      window._supabaseClient.from('match_notifications').upsert({
+        user_id: window._currentUser.uid,
+        habit_id: _currentHabit.id,
+        enabled: true,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id,habit_id' })
+        .then(function() { if (window._refreshMatchNotifyState) window._refreshMatchNotifyState(); }, function() {});
+    } else if (showNotifyToggle && window._refreshMatchNotifyState) {
+      setTimeout(window._refreshMatchNotifyState, 300);
     }
-    if (showNotifyToggle && window._refreshMatchNotifyState) setTimeout(window._refreshMatchNotifyState, 300);
   }
 
   window.closeMatchingModal = function() {
@@ -23209,35 +23492,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
   //   而且確認過整份程式碼完全沒有任何地方呼叫它（純死碼）。真正在用的
   //   送出邏輯都在 _mrcInviteCard() 裡。
 
-  // ── Notify toggle for "no match yet" scenario ────────────────────────────
-  window._toggleMatchNotify = function(el) {
-    // ★ 現在畫面上只剩 _renderMatchCard() 產生的 div 版開關（用 classList.toggle('on') 記狀態），
-    //   原本重複的靜態 checkbox 版本（matchNotifyTrack/matchNotifyThumb）已經整個移除，
-    //   這裡不用再判斷元素型態，直接讀 classList。
-    var isOn = el.classList.contains('on');
-
-    el.style.background = isOn ? '#185FA5' : '#222';
-    var innerThumb = el.firstElementChild;
-    if (innerThumb) {
-      innerThumb.style.transform = isOn ? 'translateX(14px)' : 'translateX(0)';
-      innerThumb.style.background = isOn ? '#fff' : '#555';
-    }
-
-    // ★ 不論開或關都要存，之前關閉的狀態完全沒寫回資料庫
-    if (_currentHabit && window._supabaseClient && window._currentUser) {
-      window._supabaseClient.from('match_notifications').upsert({
-        user_id: window._currentUser.uid,
-        habit_id: _currentHabit.id,
-        enabled: isOn,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'user_id,habit_id' })
-        // ★ 2026-10 新增：存完馬上重新抓一次 MainApp 層級的 match_notifications 狀態，
-        //   使用者關掉這個 modal 回到 habit 卡片時，Find Partner 按鈕才能立刻反映
-        //   「現在背景正在幫你找」（反灰），不用等下次重新整理頁面。
-        .then(function(){ if (window._refreshMatchNotifyState) window._refreshMatchNotifyState(); })
-        .catch(function(){});
-    }
-  };
+  // ★ 2026-11-29：「Keep searching for me」開關跟 window._toggleMatchNotify 一起拿掉——一律幫使用者找滿 5 位
 
 })();
 </script>
