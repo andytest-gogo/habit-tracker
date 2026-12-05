@@ -1415,6 +1415,74 @@
         .pw-input-bar { max-width:640px; width:100%; margin:0 auto; box-sizing:border-box; border-top:1px solid var(--gray-150,#e8e8e8); padding:10px 14px; display:flex; gap:8px; align-items:center; background:var(--white); position:sticky; bottom:0; }
         .pw-input { flex:1; border:1px solid var(--gray-200); padding:8px 11px; font-size:12px; outline:none; font-family:var(--font); color:var(--black); background:var(--white); resize:none; }
         .pw-input:focus { border-color:var(--black); }
+        /* ══ ★ 2026-12-05 聊天室改版：深色部分一律用登入頁的經典漸層深藍 ══ */
+        .pw-hdr, .pw-web .pw-hdr, .pw-msg.me .pw-mbub, .pw-send, .pw-side-ai, .pw-req-allow, .pw-mav.dk { background:linear-gradient(165deg,#0D141F 0%,#16212F 45%,#22303F 100%) !important; }
+        .pw-msg.me .pw-mbub { border-color:#16212F; color:#fff; }
+        .pw-mav.dk { color:#7FC8CC; }
+        .pw-send { color:#7FC8CC !important; }
+        .pw-side-ai .pw-side-k { color:#7FC8CC !important; }
+        .pw-web .pw-pair-sub { color:#7FC8CC; }
+        /* 手機版頁首 */
+        .pwm-hdr { position:sticky; top:0; z-index:50; background:linear-gradient(165deg,#0D141F 0%,#16212F 45%,#22303F 100%); padding:10px 10px 10px 4px; }
+        .pwm-hdr-row { display:flex; align-items:center; gap:8px; }
+        .pwm-icon-btn { width:36px; height:36px; display:flex; align-items:center; justify-content:center; background:none; border:none; color:#fff; cursor:pointer; padding:0; flex-shrink:0; }
+        .pwm-avs { position:relative; width:52px; height:36px; flex-shrink:0; }
+        .pwm-av { position:absolute; top:0; width:36px; height:36px; border-radius:50%; border:2px solid #16212F; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; overflow:hidden; box-sizing:border-box; }
+        .pwm-av.them { left:0; background:#2a5a5e; color:#fff; }
+        .pwm-av.them img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+        .pwm-av.you { left:18px; background:#fff; color:#0D141F; font-size:9px; }
+        .pwm-who { flex:1; min-width:0; margin-left:2px; }
+        .pwm-name { color:#fff; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .pwm-sub { color:#7FC8CC; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .pwm-active { color:#8A93A0; }
+        .pwm-stats { display:flex; gap:14px; font-size:12px; color:#8A93A0; margin:8px 0 0 44px; }
+        .pwm-stats b { color:#fff; font-weight:600; }
+        /* 手機版 AI 說明：白底收合一行，點開在原地展開 */
+        .pwm-ai { display:block; width:calc(100% - 20px); margin:10px 10px 0; box-sizing:border-box; text-align:left; background:#fff; border:1px solid #E2E6EA; border-left:3px solid #C7A868; border-radius:8px; padding:9px 12px; cursor:pointer; font-family:var(--font); }
+        .pwm-ai-top { display:flex; align-items:center; justify-content:space-between; }
+        .pwm-ai-lbl { font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:#3E7377; font-weight:600; }
+        .pwm-ai-chev { color:#8A93A0; transition:transform .18s; }
+        .pwm-ai.open .pwm-ai-chev { transform:rotate(180deg); }
+        .pwm-ai-txt { font-size:13px; color:#5C6773; line-height:1.55; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .pwm-ai.open .pwm-ai-txt { white-space:normal; color:#12181F; }
+        /* 手機版聊天內容：圓角氣泡、不顯示頭像、系統訊息改成置中小標籤 */
+        .pw-page:not(.pw-web) .pw-chat { background:#F4F6F8; }
+        .pw-page:not(.pw-web) .pw-chat-label { display:none; }
+        .pw-page:not(.pw-web) .pw-msgs { padding:12px; gap:6px; }
+        .pw-page:not(.pw-web) .pw-mav { display:none; }
+        .pw-page:not(.pw-web) .pw-mbub { max-width:75vw; font-size:14px; padding:8px 12px; border-radius:16px 16px 16px 4px; border-color:#E2E6EA; color:#12181F; }
+        .pw-page:not(.pw-web) .pw-msg.me .pw-mbub { border-radius:16px 16px 4px 16px; color:#fff; }
+        .pw-page:not(.pw-web) .pw-mt { font-size:10px; color:#8A93A0; }
+        .pw-page:not(.pw-web) .pw-sys-msg { align-self:center; font-size:11px; color:#5C6773; background:#E9EDF1; border-radius:12px; padding:3px 12px; margin:2px auto; max-width:85%; }
+        .pw-page:not(.pw-web) .pw-req-card { border-radius:12px; border-color:#E2E6EA; max-width:78vw; }
+        .pw-page:not(.pw-web) .pw-req-allow, .pw-page:not(.pw-web) .pw-req-decline { border-radius:6px; padding:8px; font-size:12px; }
+        .pw-page:not(.pw-web) .pw-mmedia { border-radius:12px; }
+        .pw-day-chip { align-self:center; font-size:11px; color:#8A93A0; background:#E9EDF1; border-radius:12px; padding:2px 12px; margin:6px auto 2px; }
+        /* 手機版輸入列：圓角輸入框＋圓形相機／送出 */
+        .pw-page:not(.pw-web) .pw-input-bar { padding:8px 10px; gap:8px; border-top-color:#E2E6EA; }
+        .pw-page:not(.pw-web) .pw-cam { width:38px; height:38px; border-radius:50%; border:none; background:#F4F6F8; font-size:16px; }
+        .pw-page:not(.pw-web) .pw-input { height:38px; border-radius:19px; background:#F4F6F8; border:1px solid #E2E6EA; padding:0 14px; font-size:14px; }
+        .pw-page:not(.pw-web) .pw-send { width:38px; height:38px; border-radius:50%; font-size:16px; }
+        .pw-send:disabled { opacity:.45; }
+        /* 手機版「⋯」底部選單 */
+        .pwm-sheet-bg { position:fixed; inset:0; z-index:180; background:rgba(13,20,31,.5); display:flex; flex-direction:column; justify-content:flex-end; animation:pwmFade .15s ease; }
+        .pwm-sheet { border-radius:16px 16px 0 0; overflow:hidden; max-height:85vh; overflow-y:auto; animation:pwmUp .22s cubic-bezier(.4,0,.2,1); }
+        .pwm-sheet-top { background:linear-gradient(165deg,#0D141F 0%,#16212F 45%,#22303F 100%); padding:10px 18px 16px; }
+        .pwm-grab { width:36px; height:4px; border-radius:2px; background:#3a4656; margin:0 auto 12px; }
+        .pwm-sheet-lbl { font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:#7FC8CC; font-weight:600; margin-bottom:6px; }
+        .pwm-sheet-ai { font-size:14px; color:#E6ECF1; line-height:1.55; }
+        .pwm-sheet-habit { font-size:17px; color:#fff; font-weight:600; }
+        .pwm-sheet-stats { display:flex; gap:16px; margin-top:6px; font-size:13px; color:#8A93A0; }
+        .pwm-sheet-stats b { color:#7FC8CC; font-weight:600; }
+        .pwm-sheet-body { background:#fff; padding:2px 18px calc(14px + env(safe-area-inset-bottom)); }
+        .pwm-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 0; font-size:14px; color:#12181F; border-bottom:1px solid #E2E6EA; }
+        .pwm-row b { font-weight:500; color:#8A93A0; white-space:nowrap; }
+        .pwm-row b.on { color:#1D9E75; }
+        .pwm-act { display:block; width:100%; text-align:left; background:none; border:none; border-bottom:1px solid #E2E6EA; padding:14px 0; font-size:15px; color:#12181F; cursor:pointer; font-family:var(--font); }
+        .pwm-act:last-child { border-bottom:none; }
+        .pwm-act.danger { color:#C0392B; }
+        @keyframes pwmFade { from { opacity:0; } to { opacity:1; } }
+        @keyframes pwmUp { from { transform:translateY(100%); } to { transform:none; } }
         .pw-send { width:32px; height:32px; background:var(--black); border:none; color:var(--white); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
         .pw-send:disabled { background:var(--gray-300); cursor:not-allowed; }
 
@@ -7588,6 +7656,7 @@ function FeedCard(_ref5) {
    直接重用 FeedCard 顯示影片/留言/檢舉，留言審查（handleSendComment 內建的
    moderate-content 呼叫）跟社群貼文走同一套，不用另外做。 */
 function ClipViewerModal(props) {
+  _useHistoryLayer(props.onClose); // ★ 2026-12-05：上一頁 = 關掉影片
   var post = props.post, onClose = props.onClose, cheered = props.cheered,
     onCheer = props.onCheer, currentUser = props.currentUser;
   // ★ 2026-11-09：影片還在 Bunny 轉檔就先不打開播放器，改跳「處理中」提示。
@@ -7768,6 +7837,107 @@ function renderAiFlagTag() {
     style: { color: '#a16207', fontWeight: 700, cursor: 'help' },
     title: "Several community members reported this as possibly AI-generated. Our team will take a look."
   }, ' \u00b7 \uD83E\uDD16 May be AI-generated');
+}
+
+/* ══ ★ 2026-12-05：瀏覽器「上一頁」回到 App 裡的上一個畫面（不再直接離開網站）══════════════
+   原本切分頁、開子頁面都只改 React state，瀏覽器的上一頁紀錄是空的，一按上一頁就離開 FamStreak。
+   做法：每個「畫面」打開時寫一筆瀏覽器紀錄（history.pushState），按上一頁時關掉最上層的畫面。
+   - 分頁（Home／Feed／Buddies／Profile）：切換時寫一筆，上一頁回到前一個分頁
+   - 子頁面／全螢幕視窗（聊天室、Habit History、影片牆、影片播放、配對結果…）：
+     元件打開時呼叫 _useHistoryLayer(onClose)，上一頁就等於按它自己的返回／關閉
+   - 用 App 自己的返回按鈕關掉時，也會把那筆紀錄退掉，上一頁不會多按一次才有反應
+   - 回到第一筆（剛打開網站的那個畫面）再按上一頁，才會照瀏覽器原本的方式離開網站
+   每筆紀錄記 { fsNav: 序號, tab: 當時的分頁 }，上一頁回到哪一筆，就關掉比它新的畫面、切回它的分頁。 */
+window._fsNav = window._fsNav || (function() {
+  var seq = 0;              // 目前所在紀錄的序號
+  var entries = [];         // App 寫過、還在瀏覽器紀錄裡的每一筆 { seq, type:'tab'|'layer', close, closed }
+  var ignorePops = 0;       // App 自己呼叫 history.go() 造成的 popstate，不用處理
+  var curTab = null;
+  var flushTimer = null;
+  function last() { return entries[entries.length - 1]; }
+  function ensureBase() {
+    if (entries.length) return;
+    entries = [{ seq: 0, type: 'tab' }];
+    try { window.history.replaceState({ fsNav: 0, tab: curTab }, ''); } catch (e) {}
+  }
+  // 把最上面「已經被 App 按鈕關掉」的畫面紀錄一次退掉
+  //   （例如關掉影片牆時，裡面開著的影片也一起關，兩筆一起退，上一頁不會白按）
+  function flush() {
+    flushTimer = null;
+    var n = 0;
+    while (entries.length > 1 && last().type === 'layer' && last().closed) { entries.pop(); n++; }
+    if (n > 0) {
+      seq = last().seq;
+      ignorePops++;
+      try { window.history.go(-n); } catch (e) { ignorePops--; }
+    }
+  }
+  var nav = {
+    onTab: null,            // MainApp 註冊：上一頁回到某個分頁時要怎麼切
+    init: function(tab) {
+      curTab = tab;
+      if (entries.length) return; // 已經初始化過（或有畫面先寫了紀錄）：只更新目前分頁
+      seq = 0;
+      entries = [{ seq: 0, type: 'tab' }];
+      try { window.history.replaceState({ fsNav: 0, tab: tab }, ''); } catch (e) {}
+    },
+    // 使用者自己切分頁 → 寫一筆紀錄
+    pushTab: function(tab) {
+      ensureBase();
+      if (tab === curTab) return;
+      curTab = tab;
+      seq++;
+      entries.push({ seq: seq, type: 'tab' });
+      try { window.history.pushState({ fsNav: seq, tab: tab }, ''); } catch (e) {}
+    },
+    // 打開一個子頁面／全螢幕視窗 → 寫一筆紀錄
+    pushLayer: function(close) {
+      if (flushTimer) { clearTimeout(flushTimer); flush(); } // 先把待退的紀錄退掉，順序才不會亂
+      ensureBase();
+      seq++;
+      var entry = { seq: seq, type: 'layer', close: close, closed: false };
+      entries.push(entry);
+      try { window.history.pushState({ fsNav: seq, tab: curTab, layer: true }, ''); } catch (e) {}
+      return entry;
+    },
+    // 畫面被 App 自己的按鈕關掉（或被卸載）
+    releaseLayer: function(entry) {
+      if (!entry || entry.closed) return;
+      entry.closed = true;
+      if (!flushTimer) flushTimer = setTimeout(flush, 0);
+    }
+  };
+  window.addEventListener('popstate', function(e) {
+    if (ignorePops > 0) { ignorePops--; return; }
+    var st = e.state;
+    if (!st || typeof st.fsNav !== 'number') return; // 不是 App 寫的紀錄（例如網址 # 變化）
+    seq = st.fsNav;
+    // 關掉比這筆新的畫面（由上往下）；已經關掉的只移除紀錄
+    while (entries.length > 1 && last().seq > seq) {
+      var ent = entries.pop();
+      if (ent.type === 'layer' && !ent.closed) {
+        ent.closed = true;
+        try { ent.close && ent.close(); } catch (err) { console.warn('[fsNav] close failed', err); }
+      }
+    }
+    if (st.tab && st.tab !== curTab) {
+      curTab = st.tab;
+      if (typeof nav.onTab === 'function') nav.onTab(st.tab);
+    }
+  });
+  return nav;
+})();
+// 元件用：這個畫面開著的期間佔一筆瀏覽器紀錄，上一頁 = 呼叫 onClose
+//   active 可省略（預設 true：元件掛上就算打開）
+function _useHistoryLayer(onClose, active) {
+  var ref = React.useRef(onClose);
+  ref.current = onClose;
+  var on = active === undefined ? true : !!active;
+  React.useEffect(function() {
+    if (!on) return;
+    var entry = window._fsNav.pushLayer(function() { if (typeof ref.current === 'function') ref.current(); });
+    return function() { window._fsNav.releaseLayer(entry); };
+  }, [on]);
 }
 
 /* ★ 2026-11-29：「我已經檢舉過」的紀錄——同一則貼文／留言每個人只能檢舉一次
@@ -8654,6 +8824,7 @@ function _ClipThumb(props) {
 }
 
 function ClipGridModal(props) {
+  _useHistoryLayer(props.onClose); // ★ 2026-12-05：上一頁 = 關掉影片牆
   var challenger = props.challenger, currentUser = props.currentUser,
     cheered = props.cheered, onCheer = props.onCheer, onClose = props.onClose,
     hideCheer = props.hideCheer, // ★ 新增：看自己的 clip 時傳 true，不顯示 Cheer 按鈕（自己不能幫自己 cheer）
@@ -8907,6 +9078,7 @@ function HistoryClipStrip(props) {
 
 /* ── USER ALL POSTS PAGE ── */
 function UserPostsPage(_ref_upp) {
+  _useHistoryLayer(_ref_upp.onBack); // ★ 2026-12-05
   var user = _ref_upp.user, onBack = _ref_upp.onBack, onPostDeleted = _ref_upp.onPostDeleted,
     isDesktop = !!_ref_upp.isDesktop;
   var POSTS_PER_PAGE = 10;
@@ -9116,6 +9288,7 @@ function UserPostsPage(_ref_upp) {
 function _chunkArr(arr, n) { var out = []; for (var i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; }
 
 function UserCommentsPage(_ref_ucp) {
+  _useHistoryLayer(_ref_ucp.onBack); // ★ 2026-12-05
   var user = _ref_ucp.user, onBack = _ref_ucp.onBack, onCommentDeleted = _ref_ucp.onCommentDeleted,
     isDesktop = !!_ref_ucp.isDesktop;
   var COMMENTS_PER_PAGE = 10;
@@ -10472,6 +10645,7 @@ function isTodayActiveDay(habit, todayKey) {
 
 /* ── HABIT DETAIL VIEW ── */
 function HabitDetailView(_ref11) {
+  _useHistoryLayer(_ref11.onBack); // ★ 2026-12-05
   var habit = _ref11.habit,
     onBack = _ref11.onBack,
     onCount = _ref11.onCount,
@@ -11405,6 +11579,7 @@ function MiniDonut(_ref14) {
 
 /* ── HISTORY PAGE ── */
 function HistoryPage(_ref15) {
+  _useHistoryLayer(_ref15.onBack); // ★ 2026-12-05：上一頁 = 離開 Habit History
   var habits = _ref15.habits,
     archivedHabits = _ref15.archivedHabits,
     percentile = _ref15.percentile,
@@ -12456,7 +12631,9 @@ function MainApp(_ref16) {
     _useStateTABa = _slicedToArray(_useStateTAB, 2),
     activeTab = _useStateTABa[0],
     _setActiveTabRaw = _useStateTABa[1];
-  var setActiveTab = React.useCallback(function(tab){
+  var setActiveTab = React.useCallback(function(tab, _opts){
+    // ★ 2026-12-05：使用者切分頁 → 寫一筆瀏覽器紀錄（從上一頁切回來的不用再寫）
+    if (!(_opts && _opts.fromHistory)) window._fsNav.pushTab(tab);
     // ── Umami: Community time-on-page tracking ──
     var _now = Date.now();
     if (typeof window._communityEnterTime === 'number' && window._activeTabTrack === 'feed') {
@@ -12474,6 +12651,12 @@ function MainApp(_ref16) {
     window._activeTabTrack = tab;
     _setActiveTabRaw(tab);
     try{localStorage.setItem('_ht_tab',tab);}catch(e){}
+  },[]);
+  // ★ 2026-12-05：瀏覽器上一頁／下一頁回到某個分頁
+  useEffect(function(){
+    window._fsNav.init(activeTab);
+    window._fsNav.onTab = function(tab){ setActiveTab(tab, { fromHistory: true }); };
+    return function(){ window._fsNav.onTab = null; };
   },[]);
   /* ── Desktop web layout switch ─────────────────────────────────────────
      ★ 桌面版排版開關：>=1024px 時渲染 DesktopShell（左側常駐導覽 + 頂欄），
@@ -17375,6 +17558,11 @@ window._notifyNewPairMessage = _notifyNewPairMessage;
 
 /* ── PAIR WALL PAGE ── */
 function PairWallPage(_ref_pw) {
+  _useHistoryLayer(_ref_pw.onBack); // ★ 2026-12-05：上一頁 = 回到 Buddies 清單
+  // ★ 2026-12-05 手機版改版：AI 說明可展開收合、右上角「⋯」打開底部選單（上一頁 = 關掉選單）
+  var _pwAiOpenS = useState(false), pwAiOpen = _pwAiOpenS[0], setPwAiOpen = _pwAiOpenS[1];
+  var _pwMenuS = useState(false), pwMenuOpen = _pwMenuS[0], setPwMenuOpen = _pwMenuS[1];
+  _useHistoryLayer(function() { setPwMenuOpen(false); }, pwMenuOpen);
   var user = _ref_pw.user;
   var pair = _ref_pw.pair;
   var onBack = _ref_pw.onBack;
@@ -18105,173 +18293,22 @@ function PairWallPage(_ref_pw) {
     React.createElement('div', { style:{ padding:32, textAlign:'center', fontSize:12, color:'var(--gray-400)' } }, 'Loading...')
   );
 
-  return React.createElement('div', { className: 'pw-page' + (_pwWeb ? ' pw-web' : '') },
-    /* END PARTNERSHIP CONFIRM MODAL */
-    showEndConfirm && React.createElement('div', {
-      style: { position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', zIndex:200, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 24px' }
-    },
-      React.createElement('div', { style: { background:'var(--white)', borderRadius:8, padding:'24px 20px', width:'100%', maxWidth:320 } },
-        React.createElement('div', { style: { fontSize:14, fontWeight:700, color:'var(--black)', marginBottom:8 } }, 'End Partnership?'),
-        React.createElement('div', { style: { fontSize:12, color:'var(--gray-500)', lineHeight:1.6, marginBottom:20 } },
-          'This will end your partnership and remove the shared space. Both of you will be notified. This cannot be undone.'
-        ),
-        React.createElement('div', { style: { display:'flex', gap:8 } },
-          React.createElement('button', {
-            style: { flex:1, padding:'10px', background:'var(--white)', border:'1px solid var(--gray-200)', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' },
-            onClick: function(){ setShowEndConfirm(false); }
-          }, 'Cancel'),
-          React.createElement('button', {
-            style: { flex:1, padding:'10px', background:'#dc2626', color:'#fff', border:'none', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' },
-            disabled: ending,
-            onClick: endPartnership
-          }, ending ? 'Ending...' : 'End Partnership')
-        )
-      )
-    ),
-
-    /* ★ 2026-10-26 REPORT MODAL */
-    showReport && React.createElement('div', {
-      style: { position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', zIndex:200, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 20px' },
-      onClick: function(e) { if (e.target === e.currentTarget && !reportSending) setShowReport(false); }
-    },
-      React.createElement('div', { style: { background:'var(--white)', borderRadius:8, padding:'20px 18px', width:'100%', maxWidth:360, maxHeight:'88vh', overflowY:'auto' } },
-        React.createElement('div', { style: { fontSize:14, fontWeight:700, color:'var(--black)', marginBottom:4 } }, 'Report ' + (partnerName || 'your buddy')),
-        React.createElement('div', { style: { fontSize:11.5, color:'var(--gray-500)', lineHeight:1.55, marginBottom:12 } },
-          "Your report is private — " + (partnerName || 'they') + " won't know you reported them. Our team will review your recent messages together."),
-        REPORT_REASONS.map(function(r) {
-          var on = reportReason === r.code;
-          return React.createElement('button', {
-            key: r.code, onClick: function() { setReportReason(r.code); },
-            style: { display:'block', width:'100%', textAlign:'left', padding:'9px 11px', marginBottom:6, fontSize:12, fontWeight: on ? 700 : 500, fontFamily:'var(--font)', cursor:'pointer',
-                     background: on ? 'var(--black)' : 'var(--white)', color: on ? '#fff' : 'var(--black)', border:'1px solid ' + (on ? 'var(--black)' : 'var(--gray-200)'), borderRadius:6 }
-          }, r.label);
-        }),
-        reportReason === 'SELF_HARM' && React.createElement('div', { style: { fontSize:11, color:'#1e3a8a', background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:6, padding:'8px 10px', margin:'4px 0 8px', lineHeight:1.55 } },
-          "If someone is in immediate danger, contact local emergency services. To talk to someone, " + _helplineSentence()),
-        React.createElement('textarea', {
-          value: reportDetails, maxLength: 500, placeholder: 'Anything else we should know? (optional)',
-          onChange: function(e) { setReportDetails(e.target.value); },
-          style: { width:'100%', boxSizing:'border-box', minHeight:64, marginTop:4, padding:'8px 10px', fontSize:12, fontFamily:'var(--font)', border:'1px solid var(--gray-200)', borderRadius:6, resize:'vertical' }
-        }),
-        React.createElement('label', { style: { display:'flex', alignItems:'center', gap:8, fontSize:12, margin:'10px 0 14px', cursor:'pointer' } },
-          React.createElement('input', { type:'checkbox', checked: reportAlsoBlock, onChange: function(e) { setReportAlsoBlock(e.target.checked); } }),
-          'Also block ' + (partnerName || 'them') + ' (ends this partnership)'),
-        React.createElement('div', { style: { display:'flex', gap:8 } },
-          React.createElement('button', { style: { flex:1, padding:'10px', background:'var(--white)', border:'1px solid var(--gray-200)', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' }, disabled: reportSending, onClick: function(){ setShowReport(false); } }, 'Cancel'),
-          React.createElement('button', {
-            style: { flex:1, padding:'10px', background: reportReason ? '#dc2626' : 'var(--gray-200)', color:'#fff', border:'none', fontSize:12, fontWeight:700, cursor: reportReason ? 'pointer' : 'default', fontFamily:'var(--font)' },
-            disabled: !reportReason || reportSending || blocking,
-            onClick: submitReport
-          }, reportSending || blocking ? 'Sending…' : 'Send report')
-        )
-      )
-    ),
-
-    /* ★ 2026-10-26 BLOCK CONFIRM MODAL */
-    showBlockConfirm && React.createElement('div', {
-      style: { position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', zIndex:200, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 24px' }
-    },
-      React.createElement('div', { style: { background:'var(--white)', borderRadius:8, padding:'24px 20px', width:'100%', maxWidth:320 } },
-        React.createElement('div', { style: { fontSize:14, fontWeight:700, color:'var(--black)', marginBottom:8 } }, 'Block ' + (partnerName || 'your buddy') + '?'),
-        React.createElement('div', { style: { fontSize:12, color:'var(--gray-500)', lineHeight:1.6, marginBottom:20 } },
-          "This ends your partnership. You won't be matched again, and you won't see each other's Community posts or comments. They won't be told you blocked them. You can unblock anytime in Profile."),
-        React.createElement('div', { style: { display:'flex', gap:8 } },
-          React.createElement('button', { style: { flex:1, padding:'10px', background:'var(--white)', border:'1px solid var(--gray-200)', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' }, onClick: function(){ setShowBlockConfirm(false); } }, 'Cancel'),
-          React.createElement('button', {
-            style: { flex:1, padding:'10px', background:'#111', color:'#fff', border:'none', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' },
-            disabled: blocking, onClick: function(){ blockPartner(false); }
-          }, blocking ? 'Blocking…' : 'Block')
-        )
-      )
-    ),
-
-    /* HEADER */
-    React.createElement('div', { className: 'pw-hdr' },
-      React.createElement('div', { className: 'pw-identity' },
-        React.createElement('div', { className: 'pw-avs' },
-          React.createElement('div', { className: 'pw-av you' }, 'YOU'),
-          React.createElement('div', { className: 'pw-av them', style: { position:'relative', overflow:'hidden' } },
-            partnerInitials,
-            partnerAvatarUrl && React.createElement('img', {
-              src: partnerAvatarUrl, alt: '',
-              style: { position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover' },
-              onError: function(e){ e.target.remove(); }
-            })
-          )
-        ),
-        React.createElement('div', { className: 'pw-pair-info' },
-          React.createElement('div', { className: 'pw-pair-name' }, 'You × ' + (partnerName || partnerInitials)),
-          React.createElement('div', { className: 'pw-pair-sub' }, habitName),
-          fmtLastActive(partnerLastActive) && React.createElement('div', {
-            style: { fontSize:9, color:'rgba(255,255,255,0.45)', marginTop:2, display:'flex', alignItems:'center', gap:4 }
-          },
-            React.createElement('span', { style: { width:5, height:5, borderRadius:'50%', background: fmtLastActive(partnerLastActive) && fmtLastActive(partnerLastActive).includes('just now') || fmtLastActive(partnerLastActive) && fmtLastActive(partnerLastActive).includes('m ago') ? '#4ade80' : 'rgba(255,255,255,0.3)', display:'inline-block' } }),
-            'Partner ' + partnerInitials + ' · ' + fmtLastActive(partnerLastActive)
-          )
-        ),
-        React.createElement('div', { style: { display:'flex', flexDirection:'column', alignItems:'flex-end', gap:4 } },
-          React.createElement('div', { className: 'pw-badge' }, fmtPairAge(daysSince))
-        ),
-        React.createElement('button', { className: 'pw-back', onClick: onBack }, '← Back')
-      )
-    ),
-
-    /* END PARTNERSHIP — ★ 改版：從標題列右上角的 9px 小字拉出來，獨立成一整條，
-       固定在標題正下方、位置好找，但用淡色調而不是強烈警示色，避免份量過重。 */
-    // ★ 2026-10-26：同一條加上「Report」「Block」（Apple 規範 1.2），End partnership 維持原本的位置跟樣子
-    !_pwWeb && React.createElement('div', { className: 'pw-end-bar', style: { cursor:'default' } },
-      React.createElement('div', { style: { display:'flex', alignItems:'center', gap:8, cursor:'pointer', flex:1, minWidth:0 }, onClick: function(){ setShowEndConfirm(true); } },
-        React.createElement('div', { className: 'pw-end-icon' }, '✕'),
-        React.createElement('div', { className: 'pw-end-label' }, 'End partnership')
-      ),
-      React.createElement('button', { className: 'pw-safety-btn', onClick: function(){ setReportReason(''); setReportDetails(''); setReportAlsoBlock(true); setShowReport(true); } }, '⚑ Report'),
-      React.createElement('button', { className: 'pw-safety-btn', onClick: function(){ setShowBlockConfirm(true); } }, '⊘ Block')
-    ),
-
-    /* AI INSIGHT — 一兩句話提醒雙方的共同點，直接讀配對當下算好的 ai_match_data.reason
-       （或 pair.ai_insight 手動覆寫），不用再打 pair-insight 重新生成一次 */
-    !_pwWeb && aiInsight && React.createElement('div', { className: 'pw-ai-card' },
-      React.createElement('div', { className: 'pw-ai-dot' }),
-      React.createElement('div', { style: { flex: 1, minWidth: 0 } },
-        React.createElement('div', { className: 'pw-ai-lbl' }, 'AI · Why this match'),
-        React.createElement('div', { className: 'pw-ai-txt' }, aiInsight)
-      )
-    ),
-
-    /* MEDIA CONSENT REQUEST MODAL */
-    showMediaConsentModal && React.createElement('div', {
-      style: { position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', zIndex:200, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 24px' }
-    },
-      React.createElement('div', { style: { background:'var(--white)', borderRadius:8, padding:'24px 20px', width:'100%', maxWidth:320 } },
-        React.createElement('div', { style: { fontSize:14, fontWeight:700, color:'var(--black)', marginBottom:8 } }, 'Share photos & videos?'),
-        React.createElement('div', { style: { fontSize:12, color:'var(--gray-500)', lineHeight:1.6, marginBottom:20 } },
-          'First-time sharing needs your partner\'s OK. Partner ' + partnerInitials + ' will get a request in this chat — once they approve, you can send photos and videos anytime without asking again.'
-        ),
-        React.createElement('div', { style: { display:'flex', gap:8 } },
-          React.createElement('button', {
-            style: { flex:1, padding:'10px', background:'var(--white)', border:'1px solid var(--gray-200)', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' },
-            onClick: function(){ setShowMediaConsentModal(false); }
-          }, 'Cancel'),
-          React.createElement('button', {
-            style: { flex:1, padding:'10px', background:'var(--black)', color:'#fff', border:'none', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' },
-            onClick: requestMediaConsent
-          }, 'Send Request')
-        )
-      )
-    ),
-
-    /* CHAT */
-    canChat && React.createElement('div', { className: 'pw-chat' },
-      React.createElement('div', { className: 'pw-chat-label' }, 'Conversation'),
-      messages.length === 0
-        ? React.createElement('div', { style:{ padding:'16px', fontSize:11, color:'var(--gray-400)', textAlign:'center' } }, 'No messages yet. Say something.')
-        : React.createElement('div', { className: 'pw-msgs' },
-            // ★ 2026-11-22：捲到這裡就載入更早的訊息
-            hasOlderMsgs && React.createElement('div', { ref: _chatTopRef, role: 'status', style: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, padding: '6px 0 10px', fontSize: 11, color: 'var(--gray-400)' } },
-              loadingOlderMsgs ? [React.createElement('span', { key: 's', className: 'inf-spin', 'aria-hidden': 'true' }), 'Loading earlier messages\u2026']
-                : React.createElement('button', { onClick: loadOlderMsgs, style: { background: 'none', border: 'none', color: 'var(--gray-500)', fontSize: 11, cursor: 'pointer', fontFamily: 'var(--font)', textDecoration: 'underline' } }, 'Earlier messages')),
-            !hasOlderMsgs && messages.length >= CHAT_PAGE && React.createElement('div', { style: { textAlign: 'center', padding: '4px 0 10px', fontSize: 10, color: 'var(--gray-400)', textTransform: 'uppercase', letterSpacing: 1 } }, 'Start of conversation'),
-            messages.map(function(m, idx) {
+  // ★ 2026-12-05：配對分數（手機版頁首、選單用；網頁版右欄自己另外算）
+  var _pwScore = (pair.ai_match_data && pair.ai_match_data.score != null) ? pair.ai_match_data.score : (pair.match_score != null ? pair.match_score : null);
+  // ★ 2026-12-05：日期小標籤用
+  var _pwDayKey = function(ts) { if (!ts) return ''; var d = new Date(ts); return isNaN(d) ? '' : (d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()); };
+  var _pwDayLabel = function(ts) {
+    var d = new Date(ts), t = new Date(); t.setHours(0,0,0,0);
+    var d0 = new Date(d.getTime()); d0.setHours(0,0,0,0);
+    var diff = Math.round((t - d0) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    var opts = { weekday: 'short', month: 'short', day: 'numeric' };
+    if (d.getFullYear() !== t.getFullYear()) opts.year = 'numeric';
+    try { return d.toLocaleDateString('en-US', opts); } catch (e) { return d.toDateString(); }
+  };
+  // ★ 2026-12-05：單則訊息的畫法（原本寫在 messages.map 裡面，搬出來才能在換日時插日期標籤；內容沒改）
+  var _pwRenderMsg = function(m, idx) {
               var isMe = m.sender_id === user.uid;
               var isLast = idx === messages.length - 1;
               var isRead = isMe && m.read_at;
@@ -18360,10 +18397,205 @@ function PairWallPage(_ref_pw) {
                   )
                 )
               );
+  };
+
+  return React.createElement('div', { className: 'pw-page' + (_pwWeb ? ' pw-web' : '') },
+    /* END PARTNERSHIP CONFIRM MODAL */
+    showEndConfirm && React.createElement('div', {
+      style: { position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', zIndex:200, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 24px' }
+    },
+      React.createElement('div', { style: { background:'var(--white)', borderRadius:8, padding:'24px 20px', width:'100%', maxWidth:320 } },
+        React.createElement('div', { style: { fontSize:14, fontWeight:700, color:'var(--black)', marginBottom:8 } }, 'End Partnership?'),
+        React.createElement('div', { style: { fontSize:12, color:'var(--gray-500)', lineHeight:1.6, marginBottom:20 } },
+          'This will end your partnership and remove the shared space. Both of you will be notified. This cannot be undone.'
+        ),
+        React.createElement('div', { style: { display:'flex', gap:8 } },
+          React.createElement('button', {
+            style: { flex:1, padding:'10px', background:'var(--white)', border:'1px solid var(--gray-200)', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' },
+            onClick: function(){ setShowEndConfirm(false); }
+          }, 'Cancel'),
+          React.createElement('button', {
+            style: { flex:1, padding:'10px', background:'#dc2626', color:'#fff', border:'none', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' },
+            disabled: ending,
+            onClick: endPartnership
+          }, ending ? 'Ending...' : 'End Partnership')
+        )
+      )
+    ),
+
+    /* ★ 2026-10-26 REPORT MODAL */
+    showReport && React.createElement('div', {
+      style: { position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', zIndex:200, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 20px' },
+      onClick: function(e) { if (e.target === e.currentTarget && !reportSending) setShowReport(false); }
+    },
+      React.createElement('div', { style: { background:'var(--white)', borderRadius:8, padding:'20px 18px', width:'100%', maxWidth:360, maxHeight:'88vh', overflowY:'auto' } },
+        React.createElement('div', { style: { fontSize:14, fontWeight:700, color:'var(--black)', marginBottom:4 } }, 'Report ' + (partnerName || 'your buddy')),
+        React.createElement('div', { style: { fontSize:11.5, color:'var(--gray-500)', lineHeight:1.55, marginBottom:12 } },
+          "Your report is private — " + (partnerName || 'they') + " won't know you reported them. Our team will review your recent messages together."),
+        REPORT_REASONS.map(function(r) {
+          var on = reportReason === r.code;
+          return React.createElement('button', {
+            key: r.code, onClick: function() { setReportReason(r.code); },
+            style: { display:'block', width:'100%', textAlign:'left', padding:'9px 11px', marginBottom:6, fontSize:12, fontWeight: on ? 700 : 500, fontFamily:'var(--font)', cursor:'pointer',
+                     background: on ? 'var(--black)' : 'var(--white)', color: on ? '#fff' : 'var(--black)', border:'1px solid ' + (on ? 'var(--black)' : 'var(--gray-200)'), borderRadius:6 }
+          }, r.label);
+        }),
+        reportReason === 'SELF_HARM' && React.createElement('div', { style: { fontSize:11, color:'#1e3a8a', background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:6, padding:'8px 10px', margin:'4px 0 8px', lineHeight:1.55 } },
+          "If someone is in immediate danger, contact local emergency services. To talk to someone, " + _helplineSentence()),
+        React.createElement('textarea', {
+          value: reportDetails, maxLength: 500, placeholder: 'Anything else we should know? (optional)',
+          onChange: function(e) { setReportDetails(e.target.value); },
+          style: { width:'100%', boxSizing:'border-box', minHeight:64, marginTop:4, padding:'8px 10px', fontSize:12, fontFamily:'var(--font)', border:'1px solid var(--gray-200)', borderRadius:6, resize:'vertical' }
+        }),
+        React.createElement('label', { style: { display:'flex', alignItems:'center', gap:8, fontSize:12, margin:'10px 0 14px', cursor:'pointer' } },
+          React.createElement('input', { type:'checkbox', checked: reportAlsoBlock, onChange: function(e) { setReportAlsoBlock(e.target.checked); } }),
+          'Also block ' + (partnerName || 'them') + ' (ends this partnership)'),
+        React.createElement('div', { style: { display:'flex', gap:8 } },
+          React.createElement('button', { style: { flex:1, padding:'10px', background:'var(--white)', border:'1px solid var(--gray-200)', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' }, disabled: reportSending, onClick: function(){ setShowReport(false); } }, 'Cancel'),
+          React.createElement('button', {
+            style: { flex:1, padding:'10px', background: reportReason ? '#dc2626' : 'var(--gray-200)', color:'#fff', border:'none', fontSize:12, fontWeight:700, cursor: reportReason ? 'pointer' : 'default', fontFamily:'var(--font)' },
+            disabled: !reportReason || reportSending || blocking,
+            onClick: submitReport
+          }, reportSending || blocking ? 'Sending…' : 'Send report')
+        )
+      )
+    ),
+
+    /* ★ 2026-10-26 BLOCK CONFIRM MODAL */
+    showBlockConfirm && React.createElement('div', {
+      style: { position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', zIndex:200, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 24px' }
+    },
+      React.createElement('div', { style: { background:'var(--white)', borderRadius:8, padding:'24px 20px', width:'100%', maxWidth:320 } },
+        React.createElement('div', { style: { fontSize:14, fontWeight:700, color:'var(--black)', marginBottom:8 } }, 'Block ' + (partnerName || 'your buddy') + '?'),
+        React.createElement('div', { style: { fontSize:12, color:'var(--gray-500)', lineHeight:1.6, marginBottom:20 } },
+          "This ends your partnership. You won't be matched again, and you won't see each other's Community posts or comments. They won't be told you blocked them. You can unblock anytime in Profile."),
+        React.createElement('div', { style: { display:'flex', gap:8 } },
+          React.createElement('button', { style: { flex:1, padding:'10px', background:'var(--white)', border:'1px solid var(--gray-200)', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' }, onClick: function(){ setShowBlockConfirm(false); } }, 'Cancel'),
+          React.createElement('button', {
+            style: { flex:1, padding:'10px', background:'#111', color:'#fff', border:'none', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' },
+            disabled: blocking, onClick: function(){ blockPartner(false); }
+          }, blocking ? 'Blocking…' : 'Block')
+        )
+      )
+    ),
+
+    /* ★ 2026-12-05 手機版頁首：返回箭頭／頭像／名字＋習慣／「⋯」，下面一行配對分數＋在一起天數
+       （「1-month pair」跟天數重複，手機版拿掉；網頁版維持原本的頁首） */
+    !_pwWeb && React.createElement('div', { className: 'pwm-hdr' },
+      React.createElement('div', { className: 'pwm-hdr-row' },
+        React.createElement('button', { type: 'button', className: 'pwm-icon-btn', 'aria-label': 'Back', onClick: onBack },
+          React.createElement('svg', { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+            React.createElement('path', { d: 'M15 6l-6 6 6 6' }))),
+        React.createElement('div', { className: 'pwm-avs' },
+          React.createElement('div', { className: 'pwm-av them' },
+            partnerInitials,
+            partnerAvatarUrl && React.createElement('img', { src: partnerAvatarUrl, alt: '', onError: function(e){ e.target.remove(); } })),
+          React.createElement('div', { className: 'pwm-av you' }, 'YOU')),
+        React.createElement('div', { className: 'pwm-who' },
+          React.createElement('div', { className: 'pwm-name' }, partnerName || partnerInitials),
+          React.createElement('div', { className: 'pwm-sub' }, habitName,
+            fmtLastActive(partnerLastActive) && React.createElement('span', { className: 'pwm-active' }, ' \u00b7 ' + fmtLastActive(partnerLastActive)))),
+        React.createElement('button', { type: 'button', className: 'pwm-icon-btn', 'aria-label': 'More options', onClick: function(){ setPwMenuOpen(true); } },
+          React.createElement('svg', { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'currentColor', 'aria-hidden': 'true' },
+            React.createElement('circle', { cx: 5, cy: 12, r: 1.8 }), React.createElement('circle', { cx: 12, cy: 12, r: 1.8 }), React.createElement('circle', { cx: 19, cy: 12, r: 1.8 })))),
+      React.createElement('div', { className: 'pwm-stats' },
+        _pwScore != null && React.createElement('span', null, React.createElement('b', null, _pwScore + '%'), ' match'),
+        React.createElement('span', null, React.createElement('b', null, String(daysSince)), daysSince === 1 ? ' day together' : ' days together'))
+    ),
+
+    /* HEADER（網頁版） */
+    _pwWeb && React.createElement('div', { className: 'pw-hdr' },
+      React.createElement('div', { className: 'pw-identity' },
+        React.createElement('div', { className: 'pw-avs' },
+          React.createElement('div', { className: 'pw-av you' }, 'YOU'),
+          React.createElement('div', { className: 'pw-av them', style: { position:'relative', overflow:'hidden' } },
+            partnerInitials,
+            partnerAvatarUrl && React.createElement('img', {
+              src: partnerAvatarUrl, alt: '',
+              style: { position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover' },
+              onError: function(e){ e.target.remove(); }
+            })
+          )
+        ),
+        React.createElement('div', { className: 'pw-pair-info' },
+          React.createElement('div', { className: 'pw-pair-name' }, 'You × ' + (partnerName || partnerInitials)),
+          React.createElement('div', { className: 'pw-pair-sub' }, habitName),
+          fmtLastActive(partnerLastActive) && React.createElement('div', {
+            style: { fontSize:9, color:'rgba(255,255,255,0.45)', marginTop:2, display:'flex', alignItems:'center', gap:4 }
+          },
+            React.createElement('span', { style: { width:5, height:5, borderRadius:'50%', background: fmtLastActive(partnerLastActive) && fmtLastActive(partnerLastActive).includes('just now') || fmtLastActive(partnerLastActive) && fmtLastActive(partnerLastActive).includes('m ago') ? '#4ade80' : 'rgba(255,255,255,0.3)', display:'inline-block' } }),
+            'Partner ' + partnerInitials + ' · ' + fmtLastActive(partnerLastActive)
+          )
+        ),
+        // ★ 2026-12-05：拿掉「1-MONTH PAIR」徽章——跟右欄的「Days together」重複
+        React.createElement('button', { className: 'pw-back', onClick: onBack }, '← Back')
+      )
+    ),
+
+    /* ★ 2026-12-05：手機版的 End partnership／Report／Block 移到右上角「⋯」選單（見最下面 MOBILE MENU SHEET） */
+
+    /* AI INSIGHT — 一兩句話提醒雙方的共同點，直接讀配對當下算好的 ai_match_data.reason
+       （或 pair.ai_insight 手動覆寫），不用再打 pair-insight 重新生成一次 */
+    // ★ 2026-12-05 手機版：預設收合成一行（白底＋金色左邊線），點一下在原地展開全文（聊天內容照樣看得到）
+    !_pwWeb && aiInsight && React.createElement('button', {
+      type: 'button',
+      className: 'pwm-ai' + (pwAiOpen ? ' open' : ''),
+      'aria-expanded': pwAiOpen ? 'true' : 'false',
+      onClick: function(){ setPwAiOpen(!pwAiOpen); }
+    },
+      React.createElement('div', { className: 'pwm-ai-top' },
+        React.createElement('span', { className: 'pwm-ai-lbl' }, 'AI \u00b7 Why this match'),
+        React.createElement('svg', { className: 'pwm-ai-chev', width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+          React.createElement('path', { d: 'M6 9l6 6 6-6' }))),
+      React.createElement('div', { className: 'pwm-ai-txt' }, aiInsight)
+    ),
+
+    /* MEDIA CONSENT REQUEST MODAL */
+    showMediaConsentModal && React.createElement('div', {
+      style: { position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', zIndex:200, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 24px' }
+    },
+      React.createElement('div', { style: { background:'var(--white)', borderRadius:8, padding:'24px 20px', width:'100%', maxWidth:320 } },
+        React.createElement('div', { style: { fontSize:14, fontWeight:700, color:'var(--black)', marginBottom:8 } }, 'Share photos & videos?'),
+        React.createElement('div', { style: { fontSize:12, color:'var(--gray-500)', lineHeight:1.6, marginBottom:20 } },
+          'First-time sharing needs your partner\'s OK. Partner ' + partnerInitials + ' will get a request in this chat — once they approve, you can send photos and videos anytime without asking again.'
+        ),
+        React.createElement('div', { style: { display:'flex', gap:8 } },
+          React.createElement('button', {
+            style: { flex:1, padding:'10px', background:'var(--white)', border:'1px solid var(--gray-200)', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' },
+            onClick: function(){ setShowMediaConsentModal(false); }
+          }, 'Cancel'),
+          React.createElement('button', {
+            style: { flex:1, padding:'10px', background:'var(--black)', color:'#fff', border:'none', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)' },
+            onClick: requestMediaConsent
+          }, 'Send Request')
+        )
+      )
+    ),
+
+    /* CHAT */
+    canChat && React.createElement('div', { className: 'pw-chat' },
+      React.createElement('div', { className: 'pw-chat-label' }, 'Conversation'),
+      messages.length === 0
+        ? React.createElement('div', { style:{ padding:'16px', fontSize:11, color:'var(--gray-400)', textAlign:'center' } }, 'No messages yet. Say something.')
+        : React.createElement('div', { className: 'pw-msgs' },
+            // ★ 2026-11-22：捲到這裡就載入更早的訊息
+            hasOlderMsgs && React.createElement('div', { ref: _chatTopRef, role: 'status', style: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, padding: '6px 0 10px', fontSize: 11, color: 'var(--gray-400)' } },
+              loadingOlderMsgs ? [React.createElement('span', { key: 's', className: 'inf-spin', 'aria-hidden': 'true' }), 'Loading earlier messages\u2026']
+                : React.createElement('button', { onClick: loadOlderMsgs, style: { background: 'none', border: 'none', color: 'var(--gray-500)', fontSize: 11, cursor: 'pointer', fontFamily: 'var(--font)', textDecoration: 'underline' } }, 'Earlier messages')),
+            !hasOlderMsgs && messages.length >= CHAT_PAGE && React.createElement('div', { style: { textAlign: 'center', padding: '4px 0 10px', fontSize: 10, color: 'var(--gray-400)', textTransform: 'uppercase', letterSpacing: 1 } }, 'Start of conversation'),
+            messages.map(function(m, idx) {
+              // ★ 2026-12-05：換日時在中間插一個日期小標籤（Today／Yesterday／Mon, Nov 30）
+              var _el = _pwRenderMsg(m, idx);
+              var _dk = _pwDayKey(m.created_at), _pdk = idx > 0 ? _pwDayKey(messages[idx - 1].created_at) : '';
+              if (_dk && _dk !== _pdk) {
+                return [React.createElement('div', { key: 'day-' + _dk + '-' + idx, className: 'pw-day-chip' }, _pwDayLabel(m.created_at)), _el];
+              }
+              return _el;
             }),
             React.createElement('div', { ref: msgsEndRef })
           )
     ),
+
 
     /* ★ 新增：上傳進度條——原本上傳完全沒有回饋，使用者只看到相機按鈕變灰、
        不知道是卡住了還是真的在傳，尤其影片比較慢，感覺特別明顯。現在跟
@@ -18403,7 +18635,7 @@ function PairWallPage(_ref_pw) {
       }),
       React.createElement('input', {
         className: 'pw-input',
-        placeholder: 'Message your buddy…',
+        placeholder: _pwWeb ? 'Message your buddy…' : ('Message ' + (partnerName || 'your buddy') + '\u2026'),
         maxLength: CHAT_MAX_LEN,
         value: inputText,
         onChange: function(e){ setInputText(e.target.value); },
@@ -18440,6 +18672,40 @@ function PairWallPage(_ref_pw) {
           React.createElement('button', { type: 'button', className: 'pw-side-btn', onClick: function(){ setReportReason(''); setReportDetails(''); setReportAlsoBlock(true); setShowReport(true); } }, '\u2691 Report'),
           React.createElement('button', { type: 'button', className: 'pw-side-btn', onClick: function(){ setShowBlockConfirm(true); } }, '\u2298 Block'),
           React.createElement('button', { type: 'button', className: 'pw-side-btn danger', onClick: function(){ setShowEndConfirm(true); } }, '\u2715 End partnership')
+        )
+      );
+    })(),
+
+    /* ★ 2026-12-05 MOBILE MENU SHEET：右上角「⋯」打開的底部選單
+       上方深藍漸層：AI 配對說明（沒有的話顯示習慣名稱＋分數＋天數）；下面：照片分享權限、Report、Block、End partnership */
+    !_pwWeb && pwMenuOpen && (function() {
+      var _myShare = (mediaConsent || {})[user.uid];
+      var _theirShare = (mediaConsent || {})[partnerId];
+      var _shareLbl = function(st) { return st === 'approved' ? 'On' : st === 'declined' ? 'Declined' : st === 'pending' ? 'Waiting' : 'Off'; };
+      var _close = function() { setPwMenuOpen(false); };
+      // 點選單項目：先關選單、再開對應的確認視窗
+      var _pick = function(fn) { return function() { _close(); fn(); }; };
+      return React.createElement('div', { className: 'pwm-sheet-bg', onClick: function(e) { if (e.target === e.currentTarget) _close(); } },
+        React.createElement('div', { className: 'pwm-sheet', role: 'dialog', 'aria-label': 'Partnership options' },
+          React.createElement('div', { className: 'pwm-sheet-top' },
+            React.createElement('div', { className: 'pwm-grab', 'aria-hidden': 'true' }),
+            aiInsight
+              ? [React.createElement('div', { key: 'l', className: 'pwm-sheet-lbl' }, 'AI \u00b7 Why this match'),
+                 React.createElement('div', { key: 't', className: 'pwm-sheet-ai' }, aiInsight)]
+              : [React.createElement('div', { key: 'h', className: 'pwm-sheet-habit' }, habitName),
+                 React.createElement('div', { key: 's', className: 'pwm-sheet-stats' },
+                   _pwScore != null && React.createElement('span', null, React.createElement('b', null, _pwScore + '%'), ' match'),
+                   React.createElement('span', null, React.createElement('b', null, String(daysSince)), daysSince === 1 ? ' day together' : ' days together'))]
+          ),
+          React.createElement('div', { className: 'pwm-sheet-body' },
+            React.createElement('div', { className: 'pwm-row' }, React.createElement('span', null, 'You can share photos & videos'),
+              React.createElement('b', { className: _myShare === 'approved' ? 'on' : '' }, _shareLbl(_myShare))),
+            React.createElement('div', { className: 'pwm-row' }, React.createElement('span', null, (partnerName || 'Your buddy') + ' can share'),
+              React.createElement('b', { className: _theirShare === 'approved' ? 'on' : '' }, _shareLbl(_theirShare))),
+            React.createElement('button', { type: 'button', className: 'pwm-act', onClick: _pick(function(){ setReportReason(''); setReportDetails(''); setReportAlsoBlock(true); setShowReport(true); }) }, '\u2691\u2002Report'),
+            React.createElement('button', { type: 'button', className: 'pwm-act', onClick: _pick(function(){ setShowBlockConfirm(true); }) }, '\u2298\u2002Block'),
+            React.createElement('button', { type: 'button', className: 'pwm-act danger', onClick: _pick(function(){ setShowEndConfirm(true); }) }, '\u2715\u2002End partnership')
+          )
         )
       );
     })()
@@ -22263,6 +22529,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
 
     document.getElementById('matchingOverlay').style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    _matchNavOpen();
 
     // ★ 修正：callMatchPartner 的呼叫從這裡移到 _proceedToMatching()。
     //   原本這裡直接打 API，但 openMatchingModal 一開頭（為了消除按下去空白 lag
@@ -22431,16 +22698,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
 
     var _label = document.getElementById('matchResultsLabel');
     if (_label) _label.textContent = matches.length > 1 ? ('Your top ' + matches.length + ' matches') : 'Your best match';
-    var _topup = document.getElementById('matchTopupNote');
-    if (_topup) {
-      var _isFb = matches.some(function(m) { return m && m._isFallback; });
-      if (matches.length < 5 && !_isFb && !_matchAllFound) {
-        _topup.textContent = '\ud83d\udd0e ' + matches.length + ' of 5 found \u2014 we\u2019ll keep looking for ' + (5 - matches.length) + ' more every day and let you know in your \ud83d\udd14 notifications. No extra credits used.';
-        _topup.style.display = '';
-      } else {
-        _topup.style.display = 'none';
-      }
-    }
+    _updateTopupNote();
     // match-partner v19 已經把結果存起來、也決定好背景要不要繼續找 → 更新 Home 習慣卡的按鈕狀態
     if (window._refreshMatchNotifyState) setTimeout(window._refreshMatchNotifyState, 300);
 
@@ -23023,6 +23281,27 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
       });
     }).catch(function() { return null; });
   }
+  // 名單上方的藍色說明：還沒滿 5 位時說「背景會繼續找」；
+  // ★ 2026-12-05：我自己的習慣暫停中 → 改成黃色「搜尋暫停中，打卡後繼續」（背景排程暫停時本來就不補人，文字要一致）
+  function _updateTopupNote() {
+    var _topup = document.getElementById('matchTopupNote');
+    if (!_topup) return;
+    var n = _matchCards.length;
+    var _isFb = _matchCards.some(function(m) { return m && m._isFallback; });
+    if (n >= 5 || _isFb || _matchAllFound) { _topup.style.display = 'none'; return; }
+    if (_matchMyPaused) {
+      _topup.textContent = '\ud83d\udca4 ' + n + ' of 5 found \u2014 search is paused while your habit is paused. Check in or share a clip and we\u2019ll keep looking for ' + (5 - n) + ' more. No extra credits used.';
+      _topup.style.background = '#1f1a0e';
+      _topup.style.borderColor = '#4a3a1a';
+      _topup.style.color = '#e0b860';
+    } else {
+      _topup.textContent = '\ud83d\udd0e ' + n + ' of 5 found \u2014 we\u2019ll keep looking for ' + (5 - n) + ' more every day and let you know in your \ud83d\udd14 notifications. No extra credits used.';
+      _topup.style.background = '#0f1a24';
+      _topup.style.borderColor = '#1c3347';
+      _topup.style.color = '#9cc3e6';
+    }
+    _topup.style.display = '';
+  }
   function _refreshMatchAvailability() {
     var seq = ++_matchCheckSeq;
     var habit = _currentHabit, cards = _matchCards.slice();
@@ -23030,6 +23309,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     _checkMyHabitPaused(habit).then(function(paused) {
       if (seq !== _matchCheckSeq) return;
       _matchMyPaused = !!paused;
+      _updateTopupNote();
       if (paused) _renderMatchCard();
     });
     var dropped = [];
@@ -23383,7 +23663,20 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     }
   }
 
+  // ★ 2026-12-05：配對視窗（含中途換成的價值觀問卷）開著的期間佔一筆瀏覽器紀錄，
+  //   按瀏覽器上一頁 = 關掉配對視窗（跟 React 畫面用的 _useHistoryLayer 同一套）
+  var _matchNavEntry = null;
+  function _matchNavOpen() {
+    if (_matchNavEntry || !window._fsNav) return;
+    _matchNavEntry = window._fsNav.pushLayer(function() {
+      _matchNavEntry = null;          // 上一頁關的：紀錄已經退掉了
+      var sv = document.getElementById('valuesSurveyOverlay');
+      if (sv) sv.style.display = 'none';
+      window.closeMatchingModal();
+    });
+  }
   window.closeMatchingModal = function() {
+    if (_matchNavEntry && window._fsNav) { window._fsNav.releaseLayer(_matchNavEntry); _matchNavEntry = null; }
     document.getElementById('matchingOverlay').style.display = 'none';
     document.body.style.overflow = '';
     _currentHabit = null;
@@ -23402,6 +23695,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
 
     document.getElementById('matchingOverlay').style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    _matchNavOpen();
     document.getElementById('matchingScanning').style.display = 'none';
     document.getElementById('matchingError').style.display = 'none';
     var oldBanner = document.getElementById('matchFallbackBanner');
