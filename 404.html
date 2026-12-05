@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FamStreak</title>
+<!--
+  GitHub Pages 找不到網址時，會自動顯示 repo 根目錄的 404.html。
+  ★ 2026-12-05 用途：把使用者帶回首頁，而且保留網址 # 後面的部分（Supabase 驗證信／重設密碼信的登入憑證就放在那裡）。
+    例如 Supabase 跳轉網址被設定成 famstreak.com/%20#access_token=…（多一個空格），
+    原本會停在 GitHub 的 404 頁；現在會自動轉到 famstreak.com/#access_token=…，App 照常完成登入。
+  也順便處理任何打錯的網址：一律回首頁，不會看到 GitHub 的 404。
+-->
+<script>
+  (function () {
+    var target = '/' + (window.location.search || '') + (window.location.hash || '');
+    window.location.replace(target);
+  })();
+</script>
+<style>
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:#0D141F; font-family:Arial,Helvetica,sans-serif; color:#ffffff; }
+  a { color:#7FC8CC; }
+</style>
+</head>
+<body>
+  <noscript>
+    <p style="text-align:center;">Page not found. <a href="/">Go to FamStreak</a></p>
+  </noscript>
+</body>
+</html>
