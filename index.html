@@ -1481,6 +1481,18 @@
         .pwm-act { display:block; width:100%; text-align:left; background:none; border:none; border-bottom:1px solid #E2E6EA; padding:14px 0; font-size:15px; color:#12181F; cursor:pointer; font-family:var(--font); }
         .pwm-act:last-child { border-bottom:none; }
         .pwm-act.danger { color:#C0392B; }
+        /* ★ 2026-12-05：圖片影片分享——頁首狀態小標籤＋自己的開關 */
+        .pwm-photo, .pw-photo-pill { display:inline-flex; align-items:center; gap:4px; }
+        .pwm-photo { margin-left:auto; color:#8A93A0; }
+        .pwm-photo.on { color:#7FC8CC; }
+        .pw-photo-pill { flex-shrink:0; padding:4px 10px; border-radius:20px; font-size:10px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:#8A93A0; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.04); }
+        .pw-photo-pill.on { color:#7FC8CC; border-color:rgba(127,200,204,.4); }
+        .pw-switch { position:relative; width:44px; height:26px; border-radius:13px; border:none; background:#D5DBE1; cursor:pointer; flex-shrink:0; padding:0; transition:background .18s; }
+        .pw-switch.on { background:#1D9E75; }
+        .pw-switch-knob { position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.2); transition:transform .18s; }
+        .pw-switch.on .pw-switch-knob { transform:translateX(18px); }
+        .pwm-row span { flex:1; min-width:0; }
+        .pw-side-row span { flex:1; min-width:0; padding-right:10px; }
         @keyframes pwmFade { from { opacity:0; } to { opacity:1; } }
         @keyframes pwmUp { from { transform:translateY(100%); } to { transform:none; } }
         .pw-send { width:32px; height:32px; background:var(--black); border:none; color:var(--white); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
@@ -17669,6 +17681,26 @@ function PairWallPage(_ref_pw) {
       .then(function(r) { if (r.data) setMediaConsent(r.data.media_consent || {}); })
       .catch(function(){});
   }
+  // ★ 2026-12-05：分享設定改成各自在選單切換、不再發聊天訊息——對方改了要另外同步：
+  //   pairs 的 realtime UPDATE（有開就即時）＋ 每 30 秒重讀一次（保底）＋ 切回這個分頁時重讀
+  useEffect(function() {
+    if (!pair || !pair.id) return;
+    var ch = null;
+    try {
+      ch = _supabase.channel('pw_pair_' + pair.id)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pairs', filter: 'id=eq.' + pair.id },
+          function(payload) { if (payload && payload.new && payload.new.media_consent) setMediaConsent(payload.new.media_consent); })
+        .subscribe();
+    } catch (e) { ch = null; }
+    var t = setInterval(refreshConsent, 30000);
+    var onVis = function() { if (document.visibilityState === 'visible') refreshConsent(); };
+    document.addEventListener('visibilitychange', onVis);
+    return function() {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', onVis);
+      try { if (ch) _supabase.removeChannel(ch); } catch (e) {}
+    };
+  }, [pair && pair.id]);
 
   /* ★ 原本這裡有一個 useEffect 會在 pair.ai_insight 沒有快取時打 pair-insight
      Edge Function 重新生成一次——已經拿掉了，理由見上面 _aiInsightInitial 那段
@@ -18080,20 +18112,50 @@ function PairWallPage(_ref_pw) {
     _sendText(m.content);
   }
 
-  /* ── Chat media（聊天室傳照片/影片，首次需對方同意）─────────────────── */
+  /* ── Chat media（聊天室傳照片/影片）─────────────────────────────────────
+     ★ 2026-12-05 改版：不再在聊天裡「送出請求 → 對方按 Allow／Decline」。
+       每個人在「⋯」選單（網頁版右欄）自己切換「允許對方傳圖片／影片給我」，對方只看得到結果
+       （頁首顯示 Photos on／off）。資料一樣存在 pairs.media_consent：
+       media_consent[某人的 uid] = 'approved' 代表「這個人可以傳」，由另一個人決定。 */
   function handleChatMediaClick() {
     if (chatMediaSending) return;
-    var status = (mediaConsent || {})[user.uid];
-    if (status === 'approved') {
-      var inp = document.getElementById('pw-chat-media-input');
-      if (inp) inp.click();
-      return;
-    }
-    if (status === 'pending') {
-      alert('Waiting for Partner ' + partnerInitials + ' to approve photo & video sharing.');
-      return;
-    }
-    setShowMediaConsentModal(true); // 未申請過 或 曾被拒絕 → 送出（新的）請求
+    var _open = function() { var inp = document.getElementById('pw-chat-media-input'); if (inp) inp.click(); };
+    if ((mediaConsent || {})[user.uid] === 'approved') { _open(); return; }
+    // 畫面上是關的 → 先跟資料庫確認一次（對方可能剛打開）
+    _supabase.from('pairs').select('media_consent').eq('id', pair.id).single()
+      .then(function(r) {
+        var mc = (r && r.data && r.data.media_consent) || {};
+        setMediaConsent(mc);
+        if (mc[user.uid] === 'approved') { _open(); return; }
+        var msg = (partnerName || 'Your buddy') + " hasn't turned on photo & video sharing yet.";
+        if (typeof _showAppToast === 'function') _showAppToast(msg); else alert(msg);
+      }, function() {});
+  }
+
+  // ★ 2026-12-05：我自己的設定——允許／不允許對方傳圖片影片給我（寫的是對方那一格）
+  //   先讀資料庫最新的 media_consent 再改，避免蓋掉對方同時改的設定
+  var _sharePrefBusyRef = React.useRef(false);
+  function setLetPartnerShare(on) {
+    if (_sharePrefBusyRef.current) return;
+    _sharePrefBusyRef.current = true;
+    var optimistic = Object.assign({}, mediaConsent); optimistic[partnerId] = on ? 'approved' : 'declined';
+    setMediaConsent(optimistic);
+    _supabase.from('pairs').select('media_consent').eq('id', pair.id).single()
+      .then(function(r) {
+        var mc = Object.assign({}, (r && r.data && r.data.media_consent) || {});
+        mc[partnerId] = on ? 'approved' : 'declined';
+        return _supabase.from('pairs').update({ media_consent: mc }).eq('id', pair.id).then(function(u) {
+          if (u && u.error) throw u.error;
+          setMediaConsent(mc);
+        });
+      })
+      .catch(function(e) {
+        console.warn('[PairWall] share setting failed:', e && e.message);
+        refreshConsent();
+        var msg = "Couldn't update your setting. Please try again.";
+        if (typeof _showAppToast === 'function') _showAppToast(msg); else alert(msg);
+      })
+      .then(function() { _sharePrefBusyRef.current = false; });
   }
 
   function requestMediaConsent() {
@@ -18293,6 +18355,27 @@ function PairWallPage(_ref_pw) {
     React.createElement('div', { style:{ padding:32, textAlign:'center', fontSize:12, color:'var(--gray-400)' } }, 'Loading...')
   );
 
+  // ★ 2026-12-05：圖片影片分享狀態
+  //   _pwICanSend：對方有沒有允許我傳（頁首顯示 Photos on／off）
+  //   _pwILetThem：我有沒有允許對方傳（我自己的開關）
+  var _pwICanSend = (mediaConsent || {})[user.uid] === 'approved';
+  var _pwILetThem = (mediaConsent || {})[partnerId] === 'approved';
+  var _pwPhotoPill = function(cls) {
+    return React.createElement('span', { className: cls + (_pwICanSend ? ' on' : ''), title: _pwICanSend
+        ? (partnerName || 'Your buddy') + ' lets you send photos & videos'
+        : (partnerName || 'Your buddy') + " hasn't turned on photo & video sharing" },
+      React.createElement('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+        React.createElement('rect', { x: 3, y: 6, width: 18, height: 14, rx: 2 }), React.createElement('circle', { cx: 12, cy: 13, r: 3.5 }), React.createElement('path', { d: 'M8 6l1.5-2h5L16 6' })),
+      _pwICanSend ? 'Photos on' : 'Photos off');
+  };
+  var _pwSwitch = function() {
+    return React.createElement('button', {
+      type: 'button', role: 'switch', 'aria-checked': _pwILetThem ? 'true' : 'false',
+      'aria-label': 'Let ' + (partnerName || 'your buddy') + ' send you photos and videos',
+      className: 'pw-switch' + (_pwILetThem ? ' on' : ''),
+      onClick: function() { setLetPartnerShare(!_pwILetThem); }
+    }, React.createElement('span', { className: 'pw-switch-knob' }));
+  };
   // ★ 2026-12-05：配對分數（手機版頁首、選單用；網頁版右欄自己另外算）
   var _pwScore = (pair.ai_match_data && pair.ai_match_data.score != null) ? pair.ai_match_data.score : (pair.match_score != null ? pair.match_score : null);
   // ★ 2026-12-05：日期小標籤用
@@ -18308,9 +18391,12 @@ function PairWallPage(_ref_pw) {
     try { return d.toLocaleDateString('en-US', opts); } catch (e) { return d.toDateString(); }
   };
   // ★ 2026-12-05：單則訊息的畫法（原本寫在 messages.map 裡面，搬出來才能在換日時插日期標籤；內容沒改）
+  // ★ 2026-12-05：舊的「分享請求／同意／拒絕」訊息不再顯示（分享改成在選單裡各自設定）
+  var _PW_HIDDEN_TYPES = { media_request: 1, media_consent_granted: 1, media_consent_declined: 1 };
+  var _pwMsgs = messages.filter(function(m) { return !_PW_HIDDEN_TYPES[m.message_type]; });
   var _pwRenderMsg = function(m, idx) {
               var isMe = m.sender_id === user.uid;
-              var isLast = idx === messages.length - 1;
+              var isLast = idx === _pwMsgs.length - 1;
               var isRead = isMe && m.read_at;
               var mType = m.message_type || 'text';
 
@@ -18500,7 +18586,8 @@ function PairWallPage(_ref_pw) {
             React.createElement('circle', { cx: 5, cy: 12, r: 1.8 }), React.createElement('circle', { cx: 12, cy: 12, r: 1.8 }), React.createElement('circle', { cx: 19, cy: 12, r: 1.8 })))),
       React.createElement('div', { className: 'pwm-stats' },
         _pwScore != null && React.createElement('span', null, React.createElement('b', null, _pwScore + '%'), ' match'),
-        React.createElement('span', null, React.createElement('b', null, String(daysSince)), daysSince === 1 ? ' day together' : ' days together'))
+        React.createElement('span', null, React.createElement('b', null, String(daysSince)), daysSince === 1 ? ' day together' : ' days together'),
+        _pwPhotoPill('pwm-photo'))
     ),
 
     /* HEADER（網頁版） */
@@ -18527,7 +18614,8 @@ function PairWallPage(_ref_pw) {
             'Partner ' + partnerInitials + ' · ' + fmtLastActive(partnerLastActive)
           )
         ),
-        // ★ 2026-12-05：拿掉「1-MONTH PAIR」徽章——跟右欄的「Days together」重複
+        // ★ 2026-12-05：拿掉「1-MONTH PAIR」徽章（跟右欄的「Days together」重複），改顯示對方是否允許我傳圖片影片
+        _pwPhotoPill('pw-photo-pill'),
         React.createElement('button', { className: 'pw-back', onClick: onBack }, '← Back')
       )
     ),
@@ -18575,7 +18663,7 @@ function PairWallPage(_ref_pw) {
     /* CHAT */
     canChat && React.createElement('div', { className: 'pw-chat' },
       React.createElement('div', { className: 'pw-chat-label' }, 'Conversation'),
-      messages.length === 0
+      _pwMsgs.length === 0
         ? React.createElement('div', { style:{ padding:'16px', fontSize:11, color:'var(--gray-400)', textAlign:'center' } }, 'No messages yet. Say something.')
         : React.createElement('div', { className: 'pw-msgs' },
             // ★ 2026-11-22：捲到這裡就載入更早的訊息
@@ -18583,10 +18671,10 @@ function PairWallPage(_ref_pw) {
               loadingOlderMsgs ? [React.createElement('span', { key: 's', className: 'inf-spin', 'aria-hidden': 'true' }), 'Loading earlier messages\u2026']
                 : React.createElement('button', { onClick: loadOlderMsgs, style: { background: 'none', border: 'none', color: 'var(--gray-500)', fontSize: 11, cursor: 'pointer', fontFamily: 'var(--font)', textDecoration: 'underline' } }, 'Earlier messages')),
             !hasOlderMsgs && messages.length >= CHAT_PAGE && React.createElement('div', { style: { textAlign: 'center', padding: '4px 0 10px', fontSize: 10, color: 'var(--gray-400)', textTransform: 'uppercase', letterSpacing: 1 } }, 'Start of conversation'),
-            messages.map(function(m, idx) {
+            _pwMsgs.map(function(m, idx) {
               // ★ 2026-12-05：換日時在中間插一個日期小標籤（Today／Yesterday／Mon, Nov 30）
               var _el = _pwRenderMsg(m, idx);
-              var _dk = _pwDayKey(m.created_at), _pdk = idx > 0 ? _pwDayKey(messages[idx - 1].created_at) : '';
+              var _dk = _pwDayKey(m.created_at), _pdk = idx > 0 ? _pwDayKey(_pwMsgs[idx - 1].created_at) : '';
               if (_dk && _dk !== _pdk) {
                 return [React.createElement('div', { key: 'day-' + _dk + '-' + idx, className: 'pw-day-chip' }, _pwDayLabel(m.created_at)), _el];
               }
@@ -18664,9 +18752,10 @@ function PairWallPage(_ref_pw) {
           React.createElement('div', { className: 'pw-side-k' }, 'AI \u00b7 Why this match'),
           React.createElement('p', null, aiInsight)
         ),
+        // ★ 2026-12-05：上面是我自己的開關，下面是對方的設定（只能看）
         React.createElement('div', null,
-          React.createElement('div', { className: 'pw-side-row' }, React.createElement('span', null, 'You can share photos & videos'), React.createElement('b', { style: { color: _myShare === 'approved' ? '#15803d' : 'var(--gray-600)' } }, _shareLbl(_myShare))),
-          React.createElement('div', { className: 'pw-side-row' }, React.createElement('span', null, (partnerName || 'Buddy') + ' can share'), React.createElement('b', { style: { color: _theirShare === 'approved' ? '#15803d' : 'var(--gray-600)' } }, _shareLbl(_theirShare)))
+          React.createElement('div', { className: 'pw-side-row' }, React.createElement('span', null, 'Let ' + (partnerName || 'your buddy') + ' send you photos & videos'), _pwSwitch()),
+          React.createElement('div', { className: 'pw-side-row' }, React.createElement('span', null, 'You can send photos & videos'), React.createElement('b', { style: { color: _pwICanSend ? '#15803d' : 'var(--gray-600)' } }, _pwICanSend ? 'On' : 'Off'))
         ),
         React.createElement('div', { className: 'pw-side-actions' },
           React.createElement('button', { type: 'button', className: 'pw-side-btn', onClick: function(){ setReportReason(''); setReportDetails(''); setReportAlsoBlock(true); setShowReport(true); } }, '\u2691 Report'),
@@ -18698,10 +18787,10 @@ function PairWallPage(_ref_pw) {
                    React.createElement('span', null, React.createElement('b', null, String(daysSince)), daysSince === 1 ? ' day together' : ' days together'))]
           ),
           React.createElement('div', { className: 'pwm-sheet-body' },
-            React.createElement('div', { className: 'pwm-row' }, React.createElement('span', null, 'You can share photos & videos'),
-              React.createElement('b', { className: _myShare === 'approved' ? 'on' : '' }, _shareLbl(_myShare))),
-            React.createElement('div', { className: 'pwm-row' }, React.createElement('span', null, (partnerName || 'Your buddy') + ' can share'),
-              React.createElement('b', { className: _theirShare === 'approved' ? 'on' : '' }, _shareLbl(_theirShare))),
+            // ★ 2026-12-05：上面是我自己的開關，下面是對方的設定（只能看）
+            React.createElement('div', { className: 'pwm-row' }, React.createElement('span', null, 'Let ' + (partnerName || 'your buddy') + ' send you photos & videos'), _pwSwitch()),
+            React.createElement('div', { className: 'pwm-row' }, React.createElement('span', null, 'You can send photos & videos'),
+              React.createElement('b', { className: _pwICanSend ? 'on' : '' }, _pwICanSend ? 'On' : 'Off')),
             React.createElement('button', { type: 'button', className: 'pwm-act', onClick: _pick(function(){ setReportReason(''); setReportDetails(''); setReportAlsoBlock(true); setShowReport(true); }) }, '\u2691\u2002Report'),
             React.createElement('button', { type: 'button', className: 'pwm-act', onClick: _pick(function(){ setShowBlockConfirm(true); }) }, '\u2298\u2002Block'),
             React.createElement('button', { type: 'button', className: 'pwm-act danger', onClick: _pick(function(){ setShowEndConfirm(true); }) }, '\u2715\u2002End partnership')
