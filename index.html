@@ -558,6 +558,18 @@
         .fs-switch{ text-align:center; font-size:14px; color:#5C6773; margin-top:22px; }
         .fs-switch a{ color:#12181F; font-weight:700; text-decoration:none; cursor:pointer; }
         .fs-forgot{ text-align:center; font-size:12.5px; color:#5C6773; margin-top:12px; text-decoration:underline; cursor:pointer; }
+        /* ★ 2026-12-05：「查收驗證信」畫面（跟登入頁同一套左右分欄） */
+        .fs-btn-ghost{ background:#fff; color:#12181F; border:1.5px solid #D5DBE1; }
+        .fs-btn-ghost:hover:not(:disabled){ border-color:#3E7377; color:#3E7377; }
+        .fs-btn-ghost:disabled{ color:#8A93A0; cursor:not-allowed; }
+        .fs-mailcard{ display:flex; align-items:center; gap:14px; background:#fff; border:1px solid #E2E6EA; border-radius:10px; padding:16px 18px; margin-bottom:22px; }
+        .fs-mailcard-ico{ width:44px; height:44px; border-radius:10px; background:#0D141F; color:#7FC8CC; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .fs-mailcard-lbl{ font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.7px; color:#8A93A0; margin-bottom:3px; }
+        .fs-mailcard-addr{ font-size:15px; font-weight:700; color:#12181F; word-break:break-all; }
+        .fs-tips{ margin-top:22px; background:#fff; border:1px solid #E2E6EA; border-left:3px solid #C7A868; border-radius:6px; padding:14px 16px; }
+        .fs-tips b{ display:block; font-size:12.5px; color:#12181F; margin-bottom:8px; }
+        .fs-tips ul{ margin:0; padding-left:18px; font-size:12.5px; color:#5C6773; line-height:1.85; }
+        .fs-tips ul strong{ color:#12181F; font-weight:600; }
 
         /* ── HEADER ── */
         .header {
@@ -6117,111 +6129,73 @@ function AuthPage(_ref2) {
   };
 
   /* ── Verification email sent screen ── */
+  // ★ 2026-12-05：改成跟登入頁同一套 FamStreak 左右分欄（左：深藍品牌區＋3 步驟；右：信箱、按鈕、找不到信的提示）
+  //   功能不變：Sign in（回登入頁）、Resend（含倒數）、錯誤訊息；多一個「Wrong email? Sign up again」回註冊頁
   if (verificationSent) {
-    return /*#__PURE__*/React.createElement("div", {
-      className: "auth-page"
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        width: 64,
-        height: 64,
-        background: 'var(--black)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        margin: '0 auto 20px',
-        fontSize: 28
-      }
-    }, "\u2709\uFE0F"), /*#__PURE__*/React.createElement("div", {
-      className: "auth-logo",
-      style: {
-        textAlign: 'center',
-        marginBottom: 8
-      }
-    }, "Verification Email Sent"), /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 13,
-        color: 'var(--gray-500)',
-        textAlign: 'center',
-        marginBottom: 16,
-        lineHeight: 1.7,
-        maxWidth: 320
-      }
-    }, "We've sent a verification email to", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("strong", {
-      style: {
-        color: 'var(--black)'
-      }
-    }, sentEmail)), /*#__PURE__*/React.createElement("div", {
-      style: {
-        width: '100%',
-        maxWidth: 360,
-        marginBottom: 20,
-        padding: '14px 16px',
-        background: '#FFF8E1',
-        border: '1px solid #FFD54F',
-        borderRadius: 0,
-        fontSize: 12,
-        color: '#5D4037',
-        lineHeight: 1.9,
-        textAlign: 'left'
-      }
-    }, /*#__PURE__*/React.createElement("strong", {
-      style: {
-        color: '#E65100',
-        fontSize: 13
-      }
-    }, "\u26A0\uFE0F Check your spam / junk folder first!"), /*#__PURE__*/React.createElement("br", null), "The verification email may be in your ", /*#__PURE__*/React.createElement("strong", null, "Spam or Junk"), " folder.", /*#__PURE__*/React.createElement("br", null), "If found, mark it as Not spam, then click the ", /*#__PURE__*/React.createElement("strong", null, "verification link"), "."), error && /*#__PURE__*/React.createElement("div", {
-      className: "error-message",
-      style: {
-        maxWidth: 360,
-        width: '100%',
-        marginBottom: 16
-      }
-    }, error), /*#__PURE__*/React.createElement("div", {
-      style: {
-        width: '100%',
-        maxWidth: 360
-      }
-    }, /*#__PURE__*/React.createElement("button", {
-      className: "button button-primary",
-      onClick: function onClick() {
-        setVerificationSent(false);
-        setIsLogin(true);
-        setPassword('');
-      }
-    }, "Verified \u2014 Sign In Now"), /*#__PURE__*/React.createElement("button", {
-      className: "button button-secondary",
-      onClick: handleResend,
-      disabled: resendCooldown > 0,
-      style: {
-        marginTop: 0
-      }
-    }, resendCooldown > 0 ? "Resend Email (".concat(resendCooldown, "s)") : 'Resend Verification Email'), /*#__PURE__*/React.createElement("div", {
-      style: {
-        marginTop: 16,
-        padding: '12px 16px',
-        background: 'var(--gray-50)',
-        border: '1px solid var(--gray-200)',
-        fontSize: 11,
-        color: 'var(--gray-500)',
-        lineHeight: 1.9
-      }
-    }, /*#__PURE__*/React.createElement("strong", {
-      style: {
-        color: 'var(--gray-700)'
-      }
-    }, "Didn't receive it? Check in order:"), /*#__PURE__*/React.createElement("br", null), "\u2460 ", /*#__PURE__*/React.createElement("strong", {
-      style: {
-        color: 'var(--gray-800)'
-      }
-    }, "Spam or Junk"), " (most common)", /*#__PURE__*/React.createElement("br", null), "\u2461 Gmail's ", /*#__PURE__*/React.createElement("strong", {
-      style: {
-        color: 'var(--gray-800)'
-      }
-    }, "Promotions tab"), "", /*#__PURE__*/React.createElement("br", null), "\u2462 Gmail's ", /*#__PURE__*/React.createElement("strong", {
-      style: {
-        color: 'var(--gray-800)'
-      }
-    }, "Updates tab"), "", /*#__PURE__*/React.createElement("br", null), "\u2463 Double-check your email address is correct", /*#__PURE__*/React.createElement("br", null), "\u2464 Verification link expires after 24 hours")));
+    var _vsStep = function(n, title, desc) {
+      return /*#__PURE__*/React.createElement("div", { className: "fs-feat" },
+        /*#__PURE__*/React.createElement("div", { className: "fs-feat-ico" }, n),
+        /*#__PURE__*/React.createElement("div", { className: "fs-feat-txt" },
+          /*#__PURE__*/React.createElement("b", null, title),
+          /*#__PURE__*/React.createElement("span", null, desc)));
+    };
+    return /*#__PURE__*/React.createElement("div", { className: "fs-split" },
+      // ── 左：品牌區 ──
+      /*#__PURE__*/React.createElement("div", { className: "fs-hero" },
+        /*#__PURE__*/React.createElement("div", { className: "fs-chain" },
+          /*#__PURE__*/React.createElement("i", { className: "lit" }), /*#__PURE__*/React.createElement("i", null), /*#__PURE__*/React.createElement("i", null),
+          /*#__PURE__*/React.createElement("i", null), /*#__PURE__*/React.createElement("i", null), /*#__PURE__*/React.createElement("i", null), /*#__PURE__*/React.createElement("i", null),
+          /*#__PURE__*/React.createElement("span", null, "Day 1 starts soon")),
+        /*#__PURE__*/React.createElement("div", { className: "fs-wordmark" }, "Fam", /*#__PURE__*/React.createElement("em", null, "Streak")),
+        /*#__PURE__*/React.createElement("div", { className: "fs-tag" }, "One quick step before your first streak."),
+        /*#__PURE__*/React.createElement("div", { className: "fs-feat-list" },
+          _vsStep("01", "Open the email from FamStreak", "Sent from noreply@send.famstreak.com."),
+          _vsStep("02", "Tap “Confirm my email”", "The link works for 24 hours."),
+          _vsStep("03", "Come back and sign in", "Then create your first habit challenge."))),
+      // ── 右：內容 ──
+      /*#__PURE__*/React.createElement("div", { className: "fs-panel" },
+        /*#__PURE__*/React.createElement("div", { className: "fs-form-col" },
+          /*#__PURE__*/React.createElement("div", { className: "fs-eyebrow" }, "Almost there"),
+          /*#__PURE__*/React.createElement("div", { className: "fs-h2" }, "Check your inbox"),
+          /*#__PURE__*/React.createElement("div", { className: "fs-sub" }, "We sent a confirmation link to your email. Open it to activate your account."),
+          /*#__PURE__*/React.createElement("div", { className: "fs-mailcard" },
+            /*#__PURE__*/React.createElement("div", { className: "fs-mailcard-ico", "aria-hidden": "true" },
+              /*#__PURE__*/React.createElement("svg", { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" },
+                /*#__PURE__*/React.createElement("rect", { x: 3, y: 5, width: 18, height: 14, rx: 2 }),
+                /*#__PURE__*/React.createElement("path", { d: "M3 7l9 6 9-6" }))),
+            /*#__PURE__*/React.createElement("div", { style: { minWidth: 0 } },
+              /*#__PURE__*/React.createElement("div", { className: "fs-mailcard-lbl" }, "Sent to"),
+              /*#__PURE__*/React.createElement("div", { className: "fs-mailcard-addr" }, sentEmail))),
+          error && /*#__PURE__*/React.createElement("div", { className: "error-message", style: { maxWidth: 'none' } }, error),
+          /*#__PURE__*/React.createElement("button", {
+            type: "button",
+            className: "fs-btn fs-btn-primary",
+            onClick: function onClick() {
+              setVerificationSent(false);
+              setIsLogin(true);
+              setPassword('');
+            }
+          }, "I've confirmed — Sign in"),
+          /*#__PURE__*/React.createElement("button", {
+            type: "button",
+            className: "fs-btn fs-btn-ghost",
+            onClick: handleResend,
+            disabled: resendCooldown > 0
+          }, resendCooldown > 0 ? "Resend email (".concat(resendCooldown, "s)") : "Resend email"),
+          /*#__PURE__*/React.createElement("div", { className: "fs-tips" },
+            /*#__PURE__*/React.createElement("b", null, "Can't find it?"),
+            /*#__PURE__*/React.createElement("ul", null,
+              /*#__PURE__*/React.createElement("li", null, "Check your ", /*#__PURE__*/React.createElement("strong", null, "Spam or Junk"), " folder — if it's there, mark it as Not spam"),
+              /*#__PURE__*/React.createElement("li", null, "In Gmail, look in the ", /*#__PURE__*/React.createElement("strong", null, "Promotions"), " and ", /*#__PURE__*/React.createElement("strong", null, "Updates"), " tabs"),
+              /*#__PURE__*/React.createElement("li", null, "It can take a minute or two to arrive"))),
+          /*#__PURE__*/React.createElement("div", { className: "fs-switch" }, "Wrong email? ",
+            /*#__PURE__*/React.createElement("a", {
+              onClick: function onClick() {
+                setVerificationSent(false);
+                setIsLogin(false);
+                setPassword('');
+              }
+            }, "Sign up again")))));
   }
 
   /* ── Login / Sign Up screen (FamStreak split-screen redesign) ── */
