@@ -1767,43 +1767,43 @@
         /* ── PROFILE PAGE ── */
         /* ══ ★ 2026-12-06 Profile 改版 ══ */
         .pf-wrap { padding-top:12px; }
-        .pf-card { display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; padding:22px 16px 18px; border-radius:14px; background:linear-gradient(165deg,#0D141F 0%,#16212F 45%,#22303F 100%); }
+        .pf-card { display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; padding:10px 16px 18px; background:none; border-bottom:1px solid #E2E6EA; } /* ★ 2026-12-06：拿掉深藍大色塊，改白底 */
         .pf-av { margin-bottom:10px; }
         .pf-name-row { display:flex; align-items:center; justify-content:center; gap:6px; max-width:100%; }
-        .pf-pencil { background:none; border:none; color:#8A93A0; cursor:pointer; padding:4px; display:flex; border-radius:50%; }
-        .pf-pencil:hover { color:#7FC8CC; background:rgba(255,255,255,.08); }
+        .pf-pencil { background:none; border:none; color:#8A93A0; min-height:0; cursor:pointer; padding:4px; display:flex; border-radius:50%; }
+        .pf-pencil:hover { color:#3E7377; background:#F4F6F8; }
         .pf-pencil svg { width:15px; height:15px; }
         .pf-name-edit { width:100%; max-width:320px; }
         .pf-name-inrow { display:flex; gap:6px; align-items:center; }
-        .pf-name-input { flex:1; min-width:0; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:10px; color:#fff; font-size:16px; font-weight:700; padding:7px 10px; text-align:center; font-family:var(--font); outline:none; }
-        .pf-name-input:focus { border-color:#7FC8CC; }
-        .pf-name-input.ok { border-color:#5DCAA5; } .pf-name-input.bad { border-color:#F09595; }
-        .pf-name-btn { width:34px; height:34px; min-height:0; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:none; color:#fff; font-size:14px; cursor:pointer; flex-shrink:0; }
-        .pf-name-btn.save { background:#7FC8CC; border-color:#7FC8CC; color:#0D141F; font-weight:700; }
+        .pf-name-input { flex:1; min-width:0; background:#fff; border:1px solid #D5DBE1; border-radius:10px; color:#12181F; font-size:16px; font-weight:700; padding:7px 10px; text-align:center; font-family:var(--font); outline:none; }
+        .pf-name-input:focus { border-color:#3E7377; }
+        .pf-name-input.ok { border-color:#1D9E75; } .pf-name-input.bad { border-color:#E24B4A; }
+        .pf-name-btn { width:34px; height:34px; min-height:0; border-radius:50%; border:1px solid #D5DBE1; background:#fff; color:#5C6773; font-size:14px; cursor:pointer; flex-shrink:0; }
+        .pf-name-btn.save { background:#0D141F; border-color:#0D141F; color:#fff; font-weight:700; }
         .pf-name-btn:disabled { opacity:.35; cursor:not-allowed; }
         .pf-name-msg { font-size:11.5px; color:#8A93A0; margin-top:6px; }
-        .pf-name-msg.available { color:#5DCAA5; } .pf-name-msg.taken, .pf-name-msg.invalid, .pf-name-msg.error, .pf-name-msg.bad { color:#F09595; }
-        .pf-details-link { background:none; border:none; color:#7FC8CC; font-size:12px; font-weight:600; cursor:pointer; padding:0 0 0 6px; text-decoration:underline; font-family:var(--font); min-height:0; }
+        .pf-name-msg.available { color:#1D9E75; } .pf-name-msg.taken, .pf-name-msg.invalid, .pf-name-msg.error, .pf-name-msg.bad { color:#C0392B; }
+        .pf-details-link { background:none; border:none; color:#3E7377; font-size:12px; font-weight:600; cursor:pointer; padding:0 0 0 6px; text-decoration:underline; font-family:var(--font); min-height:0; }
         .pf-details { width:100%; max-width:340px; margin-top:12px; display:flex; flex-direction:column; gap:10px; text-align:left; }
-        .pf-field { display:flex; flex-direction:column; gap:4px; font-size:11px; color:#8A93A0; font-weight:600; min-height:0; }
-        .pf-field select, .pf-field input { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); border-radius:10px; color:#fff; padding:8px 10px; font-size:14px; font-family:var(--font); color-scheme:dark; }
+        .pf-field { display:flex; flex-direction:column; gap:4px; font-size:11px; color:#5C6773; font-weight:600; min-height:0; }
+        .pf-field select, .pf-field input { background:#fff; border:1px solid #D5DBE1; border-radius:10px; color:#12181F; padding:8px 10px; font-size:14px; font-family:var(--font); }
         .pf-field select option { color:#12181F; }
-        .pf-field-ro { color:#fff; font-size:14px; font-weight:500; display:flex; flex-direction:column; gap:2px; }
+        .pf-field-ro { color:#12181F; font-size:14px; font-weight:500; display:flex; flex-direction:column; gap:2px; }
         .pf-field-ro small { color:#8A93A0; font-size:11px; font-weight:400; }
-        .pf-toggle { display:flex; align-items:center; gap:8px; color:#C9D2DB; font-size:12.5px; min-height:0; cursor:pointer; }
-        .pf-toggle input { min-height:0; width:16px; height:16px; accent-color:#7FC8CC; }
+        .pf-toggle { display:flex; align-items:center; gap:8px; color:#5C6773; font-size:12.5px; min-height:0; cursor:pointer; }
+        .pf-toggle input { min-height:0; width:16px; height:16px; accent-color:#3E7377; }
         .pf-details-btns { display:flex; gap:8px; justify-content:flex-end; }
-        .pf-dbtn { min-height:0; padding:8px 16px; border-radius:10px; border:1px solid rgba(255,255,255,.25); background:none; color:#fff; font-size:13px; font-weight:600; cursor:pointer; font-family:var(--font); }
-        .pf-dbtn.primary { background:#7FC8CC; border-color:#7FC8CC; color:#0D141F; }
+        .pf-dbtn { min-height:0; padding:8px 16px; border-radius:10px; border:1px solid #D5DBE1; background:#fff; color:#12181F; font-size:13px; font-weight:600; cursor:pointer; font-family:var(--font); }
+        .pf-dbtn.primary { background:#0D141F; border-color:#0D141F; color:#fff; }
         .pf-dbtn:disabled { opacity:.5; }
         .pf-av { position:relative; width:84px; height:84px; border-radius:50%; border:2px solid #7FC8CC; background:#2a5a5e; color:#fff; font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; padding:0; cursor:pointer; overflow:visible; }
         .pf-av img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
-        .pf-av-edit { position:absolute; right:-2px; bottom:-2px; width:24px; height:24px; border-radius:50%; background:#fff; color:#0D141F; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,.3); }
+        .pf-av-edit { position:absolute; right:-2px; bottom:-2px; width:26px; height:26px; border-radius:50%; background:#fff; color:#0D141F; display:flex; align-items:center; justify-content:center; border:1px solid #E2E6EA; box-shadow:0 1px 4px rgba(0,0,0,.12); }
         .pf-av-edit svg { width:13px; height:13px; }
         .pf-who { flex:1; min-width:0; }
-        .pf-name { color:#fff; font-size:20px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .pf-since { color:#7FC8CC; font-size:12px; margin-top:2px; }
-        .pf-basics { color:#C9D2DB; font-size:12.5px; margin-top:6px; display:flex; align-items:center; justify-content:center; gap:4px; flex-wrap:wrap; }
+        .pf-name { color:#12181F; font-size:20px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .pf-since { color:#3E7377; font-size:12px; margin-top:2px; }
+        .pf-basics { color:#5C6773; font-size:12.5px; margin-top:6px; display:flex; align-items:center; justify-content:center; gap:4px; flex-wrap:wrap; }
         .pf-eye { display:inline-flex; color:#8A93A0; }
         .pf-eye svg { width:13px; height:13px; }
         .pf-edit { flex-shrink:0; align-self:flex-start; background:none; color:#fff; border:1px solid rgba(255,255,255,.28); border-radius:14px; padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:var(--font); }
@@ -4529,7 +4529,8 @@ function _fsBasicsText(b) {
   var parts = [];
   if (b.age_years != null) parts.push(String(b.age_years));
   if (b.gender) parts.push(b.gender === 'male' ? 'Male' : b.gender === 'female' ? 'Female' : String(b.gender));
-  if (b.country) parts.push((fsCountryFlag(b.country) + ' ' + fsCountryName(b.country)).trim());
+  // ★ 2026-12-06：不顯示國旗——Windows 不支援國旗表情符號，會變成「us United States」這種兩個字母
+  if (b.country) parts.push(fsCountryName(b.country));
   return parts.join(' \u00b7 ');
 }
 window._fsFillMatchBasics = function(elId, uid) {
@@ -12893,6 +12894,25 @@ function DesktopTopbar(props) {
 /* ★ 2026-12-06：桌面版除了 Home 以外的頁面（Community／Buddies／Profile／子頁面），
    右上角也有小鈴鐺。Home 右側欄本來就有完整通知區，所以 Home 不重複放。
    點開是右上角的下拉面板，內容跟 Home 右側欄同一份清單。 */
+function DesktopNotifPanel(props) {
+  var notifs = props.notifs || [];
+  var unreadCount = notifs.filter(function(n) { return !n.is_read; }).length;
+  return React.createElement(React.Fragment, null,
+    React.createElement("div", { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 } },
+      React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+        React.createElement("span", { "aria-hidden": "true", style: { fontSize: 16 } }, "\uD83D\uDD14"),
+        React.createElement("span", { style: { fontFamily: 'var(--din)', fontWeight: 700, fontSize: 12, textTransform: 'uppercase', letterSpacing: '.5px' } }, "Notifications"),
+        unreadCount > 0 && React.createElement("span", { className: "notif-bell-badge", style: { position: 'static' } }, unreadCount > 9 ? '9+' : unreadCount)
+      ),
+      unreadCount > 0 && React.createElement("button", { className: "notif-mark-all-btn", onClick: props.onMarkAllNotifs }, "Mark all read")
+    ),
+    // 固定高度、裡面捲動（不會一直往下長，跟左邊內容對不齊）
+    React.createElement("div", { className: "notif-side-scroll", style: { border: '1px solid var(--gray-200)', borderRadius: 12, overflowY: 'auto', overflowX: 'hidden', maxHeight: props.maxHeight || 'min(560px, calc(100vh - 200px))', marginBottom: props.marginBottom != null ? props.marginBottom : 36 } },
+      React.createElement(NotificationList, { notifs: notifs, pageSize: 30, onItemClick: props.onNotifClick })
+    ));
+}
+
+/* （舊）右上角鈴鐺下拉：2026-12-06 改成每頁右側直接顯示通知欄後已不使用，保留以備手機寬度以外的特殊版面 */
 function DesktopBellBar(props) {
   var _o = useState(false), open = _o[0], setOpen = _o[1];
   var wrapRef = useRef(null);
@@ -12955,19 +12975,8 @@ function DesktopHomeSidebar(props) {
   });
   var catList = Object.keys(byCategory).map(function(c) { return { name: c, count: byCategory[c], color: catColour(c) }; });
   return React.createElement("div", { className: "desktop-sidebar" },
-    // ── 通知（原本 Buddies 頁鈴鐺的內容）──
-    React.createElement("div", { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 } },
-      React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 8 } },
-        React.createElement("span", { "aria-hidden": "true", style: { fontSize: 16 } }, "🔔"),
-        React.createElement("span", { style: { fontFamily: 'var(--din)', fontWeight: 700, fontSize: 12, textTransform: 'uppercase', letterSpacing: '.5px' } }, "Notifications"),
-        unreadCount > 0 && React.createElement("span", { className: "notif-bell-badge", style: { position: 'static' } }, unreadCount > 9 ? '9+' : unreadCount)
-      ),
-      unreadCount > 0 && React.createElement("button", { className: "notif-mark-all-btn", onClick: props.onMarkAllNotifs }, "Mark all read")
-    ),
-    // ★ 2026-11-09：右側欄的通知改成固定高度、裡面捲動（原本按 Show more 會一直往下長，跟左邊的習慣卡片對不齊）
-    React.createElement("div", { className: "notif-side-scroll", style: { border: '1px solid var(--gray-200)', borderRadius: 12, overflowY: 'auto', overflowX: 'hidden', maxHeight: 'min(560px, calc(100vh - 200px))', marginBottom: 36 } },
-      React.createElement(NotificationList, { notifs: notifs, pageSize: 30, onItemClick: props.onNotifClick }) // ★ 2026-12-06：保留 100 則，但先顯示 30 則，其餘按 Show more
-    ),
+    // ── 通知（★ 2026-12-06：抽成 DesktopNotifPanel，桌面版每個頁面右側共用）──
+    React.createElement(DesktopNotifPanel, { notifs: notifs, onNotifClick: props.onNotifClick, onMarkAllNotifs: props.onMarkAllNotifs }),
     catList.length > 0 && React.createElement("div", { style: { height: 1, background: 'var(--gray-100)', marginBottom: 28 } }),
     // ── By category（歷史累計，含手動刪除）──
     catList.length > 0 && React.createElement("div", { style: { fontFamily: 'var(--din)', fontWeight: 700, fontSize: 12, textTransform: 'uppercase', letterSpacing: '.5px', color: 'var(--gray-400)', marginBottom: 14 } }, "By category"),
@@ -12986,8 +12995,11 @@ function DesktopHomeSidebar(props) {
 function DesktopBuddiesSidebar(props) {
   var habits = props.habits || [];
   var stats = props.stats || {};
-  if (habits.length === 0) return null;
+  // ★ 2026-12-06：通知放在最上面；沒有習慣時也要顯示通知
+  if (habits.length === 0) return props.notifPanel ? React.createElement("div", { className: "desktop-sidebar" }, props.notifPanel) : null;
   return React.createElement("div", { className: "desktop-sidebar" },
+    props.notifPanel || null,
+    props.notifPanel ? React.createElement("div", { style: { height: 1, background: 'var(--gray-100)', marginBottom: 22 } }) : null,
     stats.longestTogether > 0 && React.createElement(React.Fragment, null,
       React.createElement("div", { style: { fontFamily: 'var(--din)', fontWeight: 700, fontSize: 26 } }, stats.longestTogether),
       React.createElement("div", { style: { fontSize: 11, color: 'var(--gray-400)', marginTop: 2, marginBottom: 24 } }, "day longest streak together"),
@@ -17849,6 +17861,19 @@ function MainApp(_ref16) {
     }
     setShowModal(true);
   }
+  // ★ 2026-12-06：桌面版每個頁面右側都直接顯示通知（跟 Home 一樣）；手機版仍是 Home 上方的小鈴鐺
+  var _notifSide = function() {
+    return React.createElement(DesktopNotifPanel, {
+      notifs: window._myNotifications || [],
+      onNotifClick: handleHomeNotifClick,
+      onMarkAllNotifs: function() { if (window._markNotificationsRead) window._markNotificationsRead(); }
+    });
+  };
+  var _withNotifSide = function(node) {
+    if (!isDesktop) return node;
+    return React.createElement("div", { className: "desktop-home-grid" }, node,
+      React.createElement("div", { className: "desktop-sidebar" }, _notifSide()));
+  };
   var _desktopMainContent = /*#__PURE__*/React.createElement("div", {
     className: isDesktop ? "desktop-content" : "content"
   }, activeTab === 'home' && (isDesktop && !selectedHabit
@@ -17858,8 +17883,9 @@ function MainApp(_ref16) {
         onNotifClick: handleHomeNotifClick,
         onMarkAllNotifs: function() { if (window._markNotificationsRead) window._markNotificationsRead(); }
       }))
-    : renderHome()
-  ), activeTab === 'feed' && renderFeed(), activeTab === 'profile' && renderProfile(), activeTab === 'buddies' && /*#__PURE__*/React.createElement(BuddiesPage, { user: user, habits: habits, isDesktop: isDesktop,
+    : _withNotifSide(renderHome())
+  ), activeTab === 'feed' && _withNotifSide(renderFeed()), activeTab === 'profile' && _withNotifSide(renderProfile()), activeTab === 'buddies' && /*#__PURE__*/React.createElement(BuddiesPage, { user: user, habits: habits, isDesktop: isDesktop,
+    notifPanel: isDesktop ? _notifSide() : null, // ★ 2026-12-06：放在 Buddies 右側欄最上面
     // ★ 2026-10：從小鈴鐺打開的聊天室／邀請報告，關掉後回到原本的畫面
     onReturnFromNotif: function() {
       var r = window._notifReturn; window._notifReturn = null;
@@ -17913,12 +17939,6 @@ function MainApp(_ref16) {
     setSelectedHabit: setSelectedHabit, user: user, onLogout: onLogout, onAddHabit: handleAddHabitClick }),
   // ★ 2026-11-22：警告承諾視窗／申訴通過的歡迎視窗（用 portal 蓋在畫面最上面）
   React.createElement(AccountNoticeGate, { user: user }), /*#__PURE__*/React.createElement("div", { className: isDesktop ? "desktop-main-col" : undefined },
-  // ★ 2026-12-06：桌面版非 Home 頁面右上角的小鈴鐺（Home 右側欄已經有通知區）
-  isDesktop && (activeTab !== 'home' || !!selectedHabit || !!_subPage) && React.createElement(DesktopBellBar, {
-    notifs: window._myNotifications || [],
-    onNotifClick: handleHomeNotifClick,
-    onMarkAllNotifs: function() { if (window._markNotificationsRead) window._markNotificationsRead(); }
-  }),
   !isDesktop && /*#__PURE__*/React.createElement("div", {
     className: "header"
   }, /*#__PURE__*/React.createElement("div", {
@@ -17972,7 +17992,7 @@ function MainApp(_ref16) {
     }, "Sign Out")
   )),
   // ★ 2026-10-29：桌面版上方搜尋列（DesktopTopbar）拿掉——搜尋從來沒接上真正的功能，新增按鈕已移到左側選單
-  (isDesktop && _subPage) ? /*#__PURE__*/React.createElement("div", { className: "desktop-content" }, _subPage) : _desktopMainContent), /*#__PURE__*/React.createElement(CheerDetailPanel, null), showModal && /*#__PURE__*/React.createElement(AddHabitModal, {
+  (isDesktop && _subPage) ? /*#__PURE__*/React.createElement("div", { className: "desktop-content" }, _withNotifSide(_subPage)) : _desktopMainContent), /*#__PURE__*/React.createElement(CheerDetailPanel, null), showModal && /*#__PURE__*/React.createElement(AddHabitModal, {
     prefill: addPrefill,
     onClose: function onClose() {
       setAddPrefill(null);
@@ -20996,7 +21016,7 @@ function BuddiesPage(_ref_buddies) {
   if (isDesktop) {
     return React.createElement("div", { className: "desktop-home-grid" },
       mainContent,
-      React.createElement(DesktopBuddiesSidebar, { habits: habits, stats: _pairSidebarStats })
+      React.createElement(DesktopBuddiesSidebar, { habits: habits, stats: _pairSidebarStats, notifPanel: _ref_buddies.notifPanel })
     );
   }
   return mainContent;
