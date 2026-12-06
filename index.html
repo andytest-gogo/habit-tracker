@@ -1293,6 +1293,14 @@
             font-size:9px; font-weight:800; display:flex; align-items:center;
             justify-content:center; font-family:var(--din); line-height:1;
         }
+        /* ★ 2026-12-06：桌面版非 Home 頁面的右上角鈴鐺 */
+        .dk-bellbar { display:flex; justify-content:flex-end; padding:14px 28px 0; position:relative; z-index:60; }
+        .dk-bell-btn { width:38px; height:38px; font-size:17px; background:var(--white); border:1px solid var(--gray-200); }
+        .dk-bell-btn:hover { background:var(--gray-50); }
+        .dk-bell-panel { position:absolute; top:46px; right:0; width:380px; background:var(--white); border:1px solid var(--gray-200); border-radius:14px; box-shadow:0 12px 32px rgba(13,20,31,.16); overflow:hidden; z-index:70; }
+        .dk-bell-hd { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--gray-100); }
+        .dk-bell-hd b { font-size:14px; font-weight:700; }
+        .dk-bell-body { max-height:min(560px, calc(100vh - 160px)); overflow-y:auto; overflow-x:hidden; }
         .notif-panel {
             position:absolute; top:42px; right:0; width:300px; max-height:360px;
             overflow-y:auto; background:var(--white); border:1px solid var(--gray-200);
@@ -1759,20 +1767,48 @@
         /* ── PROFILE PAGE ── */
         /* ══ ★ 2026-12-06 Profile 改版 ══ */
         .pf-wrap { padding-top:12px; }
-        .pf-card { display:flex; align-items:center; gap:14px; padding:18px 16px; border-radius:14px; background:linear-gradient(165deg,#0D141F 0%,#16212F 45%,#22303F 100%); }
-        .pf-av { position:relative; width:66px; height:66px; border-radius:50%; border:2px solid #7FC8CC; background:#2a5a5e; color:#fff; font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; padding:0; cursor:pointer; overflow:visible; }
+        .pf-card { display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; padding:22px 16px 18px; border-radius:14px; background:linear-gradient(165deg,#0D141F 0%,#16212F 45%,#22303F 100%); }
+        .pf-av { margin-bottom:10px; }
+        .pf-name-row { display:flex; align-items:center; justify-content:center; gap:6px; max-width:100%; }
+        .pf-pencil { background:none; border:none; color:#8A93A0; cursor:pointer; padding:4px; display:flex; border-radius:50%; }
+        .pf-pencil:hover { color:#7FC8CC; background:rgba(255,255,255,.08); }
+        .pf-pencil svg { width:15px; height:15px; }
+        .pf-name-edit { width:100%; max-width:320px; }
+        .pf-name-inrow { display:flex; gap:6px; align-items:center; }
+        .pf-name-input { flex:1; min-width:0; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:10px; color:#fff; font-size:16px; font-weight:700; padding:7px 10px; text-align:center; font-family:var(--font); outline:none; }
+        .pf-name-input:focus { border-color:#7FC8CC; }
+        .pf-name-input.ok { border-color:#5DCAA5; } .pf-name-input.bad { border-color:#F09595; }
+        .pf-name-btn { width:34px; height:34px; min-height:0; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:none; color:#fff; font-size:14px; cursor:pointer; flex-shrink:0; }
+        .pf-name-btn.save { background:#7FC8CC; border-color:#7FC8CC; color:#0D141F; font-weight:700; }
+        .pf-name-btn:disabled { opacity:.35; cursor:not-allowed; }
+        .pf-name-msg { font-size:11.5px; color:#8A93A0; margin-top:6px; }
+        .pf-name-msg.available { color:#5DCAA5; } .pf-name-msg.taken, .pf-name-msg.invalid, .pf-name-msg.error, .pf-name-msg.bad { color:#F09595; }
+        .pf-details-link { background:none; border:none; color:#7FC8CC; font-size:12px; font-weight:600; cursor:pointer; padding:0 0 0 6px; text-decoration:underline; font-family:var(--font); min-height:0; }
+        .pf-details { width:100%; max-width:340px; margin-top:12px; display:flex; flex-direction:column; gap:10px; text-align:left; }
+        .pf-field { display:flex; flex-direction:column; gap:4px; font-size:11px; color:#8A93A0; font-weight:600; min-height:0; }
+        .pf-field select, .pf-field input { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); border-radius:10px; color:#fff; padding:8px 10px; font-size:14px; font-family:var(--font); color-scheme:dark; }
+        .pf-field select option { color:#12181F; }
+        .pf-field-ro { color:#fff; font-size:14px; font-weight:500; display:flex; flex-direction:column; gap:2px; }
+        .pf-field-ro small { color:#8A93A0; font-size:11px; font-weight:400; }
+        .pf-toggle { display:flex; align-items:center; gap:8px; color:#C9D2DB; font-size:12.5px; min-height:0; cursor:pointer; }
+        .pf-toggle input { min-height:0; width:16px; height:16px; accent-color:#7FC8CC; }
+        .pf-details-btns { display:flex; gap:8px; justify-content:flex-end; }
+        .pf-dbtn { min-height:0; padding:8px 16px; border-radius:10px; border:1px solid rgba(255,255,255,.25); background:none; color:#fff; font-size:13px; font-weight:600; cursor:pointer; font-family:var(--font); }
+        .pf-dbtn.primary { background:#7FC8CC; border-color:#7FC8CC; color:#0D141F; }
+        .pf-dbtn:disabled { opacity:.5; }
+        .pf-av { position:relative; width:84px; height:84px; border-radius:50%; border:2px solid #7FC8CC; background:#2a5a5e; color:#fff; font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; padding:0; cursor:pointer; overflow:visible; }
         .pf-av img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
         .pf-av-edit { position:absolute; right:-2px; bottom:-2px; width:24px; height:24px; border-radius:50%; background:#fff; color:#0D141F; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,.3); }
         .pf-av-edit svg { width:13px; height:13px; }
         .pf-who { flex:1; min-width:0; }
-        .pf-name { color:#fff; font-size:19px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .pf-name { color:#fff; font-size:20px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .pf-since { color:#7FC8CC; font-size:12px; margin-top:2px; }
-        .pf-basics { color:#C9D2DB; font-size:12.5px; margin-top:5px; display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+        .pf-basics { color:#C9D2DB; font-size:12.5px; margin-top:6px; display:flex; align-items:center; justify-content:center; gap:4px; flex-wrap:wrap; }
         .pf-eye { display:inline-flex; color:#8A93A0; }
         .pf-eye svg { width:13px; height:13px; }
         .pf-edit { flex-shrink:0; align-self:flex-start; background:none; color:#fff; border:1px solid rgba(255,255,255,.28); border-radius:14px; padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:var(--font); }
         .pf-edit:hover { border-color:#7FC8CC; color:#7FC8CC; }
-        .pf-basics-note { font-size:11px; color:#8A93A0; margin:7px 4px 0; }
+        .pf-basics-note { font-size:11px; color:#8A93A0; margin:7px 4px 0; text-align:center; }
         .pf-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:14px; }
         .pf-stat { background:#F4F6F8; border:1px solid transparent; border-radius:12px; padding:11px 4px 10px; text-align:center; cursor:pointer; font-family:var(--font); display:flex; flex-direction:column; align-items:center; gap:1px; transition:border-color .15s, background .15s; }
         .pf-stat:hover { border-color:#D5DBE1; background:#EEF2F5; }
@@ -3292,12 +3328,17 @@ if (isFirebaseConfigured) {
           return { user: _makeUser(r.data.user) };
         });
     },
-    createUserWithEmailAndPassword: function(email, password) {
+    // ★ 2026-12-06：第三個參數 metadata 會在註冊當下一起存進 user_metadata（signUp 的 options.data）。
+    //   以前是註冊完再呼叫 updateUser() 補存，但要先驗證 Email 才有登入狀態，updateUser() 一定失敗，
+    //   名字／生日／性別／國家全部遺失——只剩 localStorage 備份，換瀏覽器或在 Gmail App 裡點驗證連結
+    //   就讀不到，最後名字只好用 Email @ 前面那段，年齡性別國家也是空的。
+    createUserWithEmailAndPassword: function(email, password, metadata) {
       return _supabase.auth.signUp({
         email: email,
         password: password,
         options: {
-          emailRedirectTo: window.location.origin + window.location.pathname
+          emailRedirectTo: window.location.origin + window.location.pathname,
+          data: metadata || undefined
         }
       }).then(function(r) {
           if (r.error) { var e = new Error(r.error.message); e.code = _sbErrToCode(r.error); throw e; }
@@ -6230,7 +6271,15 @@ function AuthPage(_ref2) {
 
         // Create Supabase Auth account
         _registering = true;
-        var _r = await auth.createUserWithEmailAndPassword(email, password);
+        var _r = await auth.createUserWithEmailAndPassword(email, password, {
+          full_name: displayName.trim(),
+          username_key: usernameKey,
+          signup_display_name: displayName.trim(),
+          signup_age: ageNum,
+          signup_dob: dobInput,
+          signup_gender: gender,
+          signup_country: country
+        });
 
         try {
           // 4. Store displayName + usernameKey in Supabase user_metadata.
@@ -8126,10 +8175,63 @@ function _useHistoryLayer(onClose, active) {
    ProfilePostsTabs：Posts／Comments 分頁（貼文排成 3 欄小格、留言顯示最近 3 則）
    數字更新時機：打開 Profile 時、App 從背景切回來時、自己刪影片／刪貼文之後 */
 function _pfWeekStart(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return x; }
+/* ★ 2026-12-06：改使用者名稱（Profile 卡片上直接改）
+   同步更新所有存了名字副本的地方：
+     users（後台／配對報告讀這裡）、usernames（唯一性保留）、Auth metadata、
+     posts.user、comments.userName、reports.reportedUserName、
+     habits.display_name（Challengers 卡片和 AI 配對找人時用的是這欄——以前漏改，舊名字會一直留著）。
+   每 30 天只能改一次（users.username_changed_at）。 */
+var FS_USERNAME_COOLDOWN_DAYS = 30;
+function _fsUsernameKey(name) { return String(name || '').trim().toLowerCase().replace(/\s+/g, '_'); }
+function _fsValidateUsername(name) {
+  if (name.length < 2 || name.length > 30) return 'Username must be 2–30 characters.';
+  if (!/^[a-zA-Z0-9_\u4e00-\u9fff\s]+$/.test(name)) return 'Only letters, numbers, underscores and spaces.';
+  return '';
+}
+function _fsCheckUsernameAvailable(uid, name) {
+  var key = _fsUsernameKey(name);
+  return db.collection('usernames').doc(key).get().then(function(d) {
+    if (!d.exists) return true;
+    var linked = d.data() && d.data().uid;
+    if (!linked || linked === uid) return true;
+    return db.collection('users').doc(linked).get().then(function(u) { return !u.exists; });
+  });
+}
+async function _fsRenameUsername(uid, oldName, name) {
+  var newKey = _fsUsernameKey(name), oldKey = _fsUsernameKey(oldName);
+  var batch = db.batch();
+  batch.set(db.collection('usernames').doc(newKey), { uid: uid, displayName: name, createdAt: FieldValue.serverTimestamp() });
+  if (oldKey && oldKey !== newKey) batch.delete(db.collection('usernames').doc(oldKey));
+  batch.update(db.collection('users').doc(uid), { displayName: name, displayName_lower: newKey });
+  await batch.commit();
+  // 以下各自獨立：其中一項失敗（例如某張表沒有那一欄）不影響其他項
+  var c = window._supabaseClient;
+  var soft = function(p, label) { return Promise.resolve(p).then(function(r) { if (r && r.error) console.warn('[rename] ' + label + ':', r.error.message); }, function(e) { console.warn('[rename] ' + label + ':', e && e.message); }); };
+  await Promise.all([
+    soft(c && c.from('users').update({ username_changed_at: new Date().toISOString() }).eq('id', uid), 'username_changed_at'),
+    soft(c && c.from('upload_quotas').update({ display_name: name }).eq('id', uid), 'upload_quotas'),
+    soft(c && c.from('habits').update({ display_name: name }).eq('user_id', uid), 'habits.display_name'),
+    soft(c && c.from('posts').update({ user: name }).eq('user_id', uid), 'posts'),
+    soft(c && c.from('comments').update({ user_name: name }).eq('user_id', uid), 'comments'),
+    soft(c && c.from('reports').update({ reported_user_name: name }).eq('reported_user_id', uid), 'reports'),
+    // 註冊名字（signup_display_name）也一起換掉，避免登入流程拿到舊的註冊名字
+    soft(c && c.auth.updateUser({ data: { full_name: name, name: name, signup_display_name: name, username_key: newKey } }), 'auth metadata')
+  ]);
+  if (auth._cachedUser) auth._cachedUser.displayName = name;
+}
+
 function ProfileOverview(props) {
   var user = props.user;
-  var _st = useState({ buddies: null, cheers: null, clips: null, basics: null, showBasics: true, since: null });
+  var _st = useState({ buddies: null, basics: null, showBasics: true, since: null, me: null });
   var stats = _st[0], setStats = _st[1];
+  // ★ 2026-12-06：名字直接在卡片上改；年齡／性別／國家在卡片裡的「Edit details」改
+  var _en = useState(false), editingName = _en[0], setEditingName = _en[1];
+  var _nv = useState(''), nameVal = _nv[0], setNameVal = _nv[1];
+  var _ns = useState(''), nameStatus = _ns[0], setNameStatus = _ns[1]; // ''|checking|available|taken|invalid|saving|cooldown|error
+  var _nm = useState(''), nameMsg = _nm[0], setNameMsg = _nm[1];
+  var _ed = useState(false), editingDetails = _ed[0], setEditingDetails = _ed[1];
+  var _df = useState({ gender: '', country: '', dob: '', show: true }), dForm = _df[0], setDForm = _df[1];
+  var _dsv = useState(''), dStatus = _dsv[0], setDStatus = _dsv[1];
   var _tk = useState(0), tick = _tk[0], setTick = _tk[1];
   React.useEffect(function() {
     var onVis = function() { if (document.visibilityState === 'visible') setTick(function(n) { return n + 1; }); };
@@ -8145,16 +8247,58 @@ function ProfileOverview(props) {
     var cnt = function(q) { return q.then(function(r) { return (r && !r.error && r.count != null) ? r.count : null; }, function() { return null; }); };
     Promise.all([
       cnt(c.from('pairs').select('id', { count: 'exact', head: true }).or('user_id.eq.' + uid + ',partner_id.eq.' + uid).eq('status', 'active')),
-      cnt(c.from('habit_cheers').select('id', { count: 'exact', head: true }).eq('recipient_id', uid)),
-      cnt(c.from('posts').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('is_habit_clip', true)),
-      c.from('users').select('created_at, show_basics').eq('id', uid).maybeSingle().then(function(r) { return (r && r.data) || null; }, function() { return null; }),
-      c.rpc('get_match_basics', { p_ids: [String(uid)] }).then(function(r) { return (r && !r.error && r.data && r.data[0]) || null; }, function() { return null; })
+      // ★ 2026-12-06：自己的年齡／性別／國家直接讀自己的 users 列（不經過 get_match_basics——
+      //   那個函式在「不顯示」時什麼都不回，自己就看不到自己的資料了）
+      c.from('users').select('created_at, show_basics, dob, gender, country, username_changed_at').eq('id', uid).maybeSingle().then(function(r) {
+        if (r && r.error) return c.from('users').select('created_at, show_basics, dob, gender, country').eq('id', uid).maybeSingle().then(function(r2) { return (r2 && r2.data) || null; }, function() { return null; });
+        return (r && r.data) || null;
+      }, function() { return null; })
     ]).then(function(res) {
       if (!alive) return;
-      setStats({ buddies: res[0], cheers: res[1], clips: res[2], basics: res[4], showBasics: !(res[3] && res[3].show_basics === false), since: res[3] && res[3].created_at });
+      var me = res[1] || {};
+      var age = null;
+      if (me.dob) { var bd = new Date(me.dob); if (!isNaN(bd)) { var t = new Date(); age = t.getFullYear() - bd.getFullYear(); var md = t.getMonth() - bd.getMonth(); if (md < 0 || (md === 0 && t.getDate() < bd.getDate())) age--; } }
+      setStats({ buddies: res[0], basics: { age_years: age, gender: me.gender || null, country: me.country || null }, showBasics: me.show_basics !== false, since: me.created_at, me: me });
     });
     return function() { alive = false; };
   }, [user && user.uid, tick]);
+
+  // ★ 2026-12-06：Done today——跟首頁 active habits 用同一份 habits 資料（props.habits），
+  //   在首頁打卡後回到 Profile 立刻同步。只算「今天該做」的習慣：已開始、還沒到期、
+  //   今天是排定日（隔天型習慣的休息日不算）。打滿每日目標次數才算完成，跟首頁卡片一致。
+  var _pfToday = toISODay();
+  var _pfDue = (props.habits || []).filter(function(h) {
+    var tr = parseTimeRange(h.timeRange);
+    if (tr.start && tr.start > _pfToday) return false;
+    if (tr.end && tr.end < _pfToday) return false;
+    return isTodayActiveDay(h, _pfToday);
+  });
+  var _pfDoneToday = _pfDue.filter(function(h) {
+    var target = h.dailyTarget || 1;
+    var n = (h.todayCounts || {})[_pfToday] || 0;
+    return n >= target || (h.checkedDates || []).some(function(d) { return String(d).slice(0, 10) === _pfToday; });
+  }).length;
+  // ★ 2026-12-06：Habits finished——執行期間走完、而且最終完成率 ≥ 70% 的習慣。
+  //   來源跟 Habit History 一樣：habits 表裡已到期的 ＋ archived_habits（舊資料／手動刪除的）。
+  //   中途刪掉的習慣（刪除日早於結束日）不算「走完」，不列入。
+  var PF_FINISH_RATE = 70;
+  var _pfFinished = (function() {
+    var seen = {}, n = 0;
+    (props.habits || []).forEach(function(h) {
+      var e = parseTimeRange(h.timeRange).end;
+      if (!e || e >= _pfToday) return;
+      seen[h.id] = true;
+      if ((h.finalRate || calcCompletionRate(h)) >= PF_FINISH_RATE) n++;
+    });
+    (props.archivedHabits || []).forEach(function(h) {
+      if (seen[h.id]) return;
+      var e = parseTimeRange(h.timeRange).end;
+      var at = h.archivedAt ? String(h.archivedAt).slice(0, 10) : '';
+      if (!e || !at || at < e) return; // 沒有結束日，或還沒走完就刪掉
+      if ((h.finalRate || 0) >= PF_FINISH_RATE) n++;
+    });
+    return n;
+  })();
 
   // 每週打卡次數（最近 12 週，週一開始）：每個習慣每天打過卡算 1 次
   var weeks = (function() {
@@ -8183,6 +8327,70 @@ function ProfileOverview(props) {
   var basicsTxt = (typeof _fsBasicsText === 'function') ? _fsBasicsText(stats.basics) : '';
   var sinceTxt = '';
   if (stats.since) { try { sinceTxt = 'Member since ' + new Date(stats.since).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); } catch (e) {} }
+  // ── 改名字 ──
+  var _nameTimer = useRef(null);
+  var startEditName = function() {
+    var last = stats.me && stats.me.username_changed_at ? new Date(stats.me.username_changed_at) : null;
+    var daysLeft = last && !isNaN(last) ? Math.ceil(FS_USERNAME_COOLDOWN_DAYS - (Date.now() - last.getTime()) / 86400000) : 0;
+    if (daysLeft > 0) {
+      var msg = "You changed your username recently. You can change it again in " + daysLeft + " day" + (daysLeft === 1 ? "" : "s") + ".";
+      if (typeof _showAppToast === 'function') _showAppToast(msg); else alert(msg);
+      return;
+    }
+    setNameVal(name); setNameStatus(''); setNameMsg(''); setEditingName(true);
+  };
+  var onNameChange = function(v) {
+    setNameVal(v);
+    if (_nameTimer.current) clearTimeout(_nameTimer.current);
+    var t = v.trim();
+    if (!t || t === name.trim()) { setNameStatus(''); setNameMsg(''); return; }
+    var bad = _fsValidateUsername(t);
+    if (bad) { setNameStatus('invalid'); setNameMsg(bad); return; }
+    setNameStatus('checking'); setNameMsg('Checking…');
+    // 打字停 400ms 才查，不用等離開輸入框（以前要先點別處才會查，Save 按鈕一直是灰的）
+    _nameTimer.current = setTimeout(function() {
+      _fsCheckUsernameAvailable(user.uid, t).then(function(ok) {
+        setNameStatus(ok ? 'available' : 'taken');
+        setNameMsg(ok ? '\u2713 Available' : 'That username is taken.');
+      }, function() { setNameStatus('error'); setNameMsg("Couldn't check right now. Try again."); });
+    }, 400);
+  };
+  var saveName = function() {
+    if (nameStatus !== 'available') return;
+    var t = nameVal.trim();
+    setNameStatus('saving'); setNameMsg('Saving…');
+    _fsRenameUsername(user.uid, name, t).then(function() {
+      setEditingName(false);
+      if (props.onRenamed) props.onRenamed(t);
+      setTick(function(n) { return n + 1; });
+      if (typeof _showAppToast === 'function') _showAppToast('Username updated');
+    }, function(e) { setNameStatus('error'); setNameMsg('Save failed: ' + ((e && e.message) || 'please try again')); });
+  };
+  // ── 改年齡／性別／國家 ──
+  var startEditDetails = function() {
+    var me = stats.me || {};
+    setDForm({ gender: me.gender || '', country: me.country || '', dob: '', show: me.show_basics !== false });
+    setDStatus(''); setEditingDetails(true);
+  };
+  var saveDetails = function() {
+    var c = window._supabaseClient;
+    if (!c || !user) return;
+    var patch = { gender: dForm.gender || null, country: dForm.country || null, show_basics: !!dForm.show };
+    if (!(stats.me && stats.me.dob) && dForm.dob) {
+      var bd = new Date(dForm.dob), t = new Date();
+      var age = t.getFullYear() - bd.getFullYear(); var md = t.getMonth() - bd.getMonth();
+      if (md < 0 || (md === 0 && t.getDate() < bd.getDate())) age--;
+      if (isNaN(bd) || age < SIGNUP_MIN_AGE || age > 120) { setDStatus('Please enter a valid date of birth (you must be ' + SIGNUP_MIN_AGE + ' or older).'); return; }
+      patch.dob = dForm.dob; // 只有原本沒有生日的帳號可以補填一次
+    }
+    setDStatus('saving');
+    c.from('users').update(patch).eq('id', user.uid).then(function(r) {
+      if (r && r.error) { setDStatus("Couldn't save: " + r.error.message); return; }
+      try { if (window._fsBasicsCache) delete window._fsBasicsCache[String(user.uid)]; } catch (e) {}
+      setEditingDetails(false); setDStatus('');
+      setTick(function(n) { return n + 1; });
+    }, function() { setDStatus("Couldn't save right now. Try again."); });
+  };
   var stat = function(icon, val, label, onClick, accent) {
     return React.createElement("button", { type: "button", className: "pf-stat", onClick: onClick },
       React.createElement("span", { className: "pf-stat-ico", "aria-hidden": "true" }, icon),
@@ -8193,26 +8401,65 @@ function ProfileOverview(props) {
   var delta = thisW - lastW;
 
   return React.createElement("div", { className: "pf-wrap" },
-    // ── 個人資料卡 ──
+    // ── 個人資料卡（★ 2026-12-06：置中排版；名字點鉛筆直接改；Edit details 改年齡／性別／國家）──
     React.createElement("div", { className: "pf-card" },
       React.createElement("button", { type: "button", className: "pf-av", title: "Change photo", "aria-label": "Change profile photo",
         onClick: function(e) { e.preventDefault(); window._triggerFilePicker("_mpi_avatar"); } },
         props.avatarUrl ? React.createElement("img", { src: props.avatarUrl, alt: "" }) : React.createElement("span", null, props.uploadingAvatar ? '⟳' : name.slice(0, 1).toUpperCase()),
         React.createElement("span", { className: "pf-av-edit", "aria-hidden": "true" }, svg(["M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z", "M12 17a4 4 0 100-8 4 4 0 000 8z"]))),
-      React.createElement("div", { className: "pf-who" },
-        React.createElement("div", { className: "pf-name" }, name),
-        sinceTxt && React.createElement("div", { className: "pf-since" }, sinceTxt),
-        React.createElement("div", { className: "pf-basics", title: stats.showBasics ? "Shown on your match reports" : "Hidden from your match reports" },
-          stats.showBasics
-            ? [basicsTxt || "Add your age, gender and country in Privacy", " ", React.createElement("span", { key: "e", className: "pf-eye" }, svg(["M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z", "M12 15a3 3 0 100-6 3 3 0 000 6z"]))]
-            : [React.createElement("span", { key: "e", className: "pf-eye" }, svg(["M17.9 17.9A10 10 0 0112 20c-7 0-10-8-10-8a18 18 0 015-6", "M9.9 4.2A9 9 0 0112 4c7 0 10 8 10 8a18 18 0 01-2.2 3.2", "M1 1l22 22"])), " Hidden from match reports"])),
-      React.createElement("button", { type: "button", className: "pf-edit", onClick: props.onEditName }, "Edit")),
-    React.createElement("div", { className: "pf-basics-note" }, stats.showBasics ? "Your age, gender and country are shown on your match reports · change in Privacy" : "Turn on in Privacy to show your age, gender and country on match reports"),
+      !editingName
+        ? React.createElement("div", { className: "pf-name-row" },
+            React.createElement("div", { className: "pf-name" }, name),
+            React.createElement("button", { type: "button", className: "pf-pencil", "aria-label": "Edit username", title: "Edit username", onClick: startEditName },
+              svg(["M12 20h9", "M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"])))
+        : React.createElement("div", { className: "pf-name-edit" },
+            React.createElement("div", { className: "pf-name-inrow" },
+              React.createElement("input", {
+                type: "text", maxLength: 30, autoFocus: true, value: nameVal, "aria-label": "New username",
+                className: "pf-name-input" + (nameStatus === 'taken' || nameStatus === 'invalid' ? ' bad' : nameStatus === 'available' ? ' ok' : ''),
+                onChange: function(e) { onNameChange(e.target.value); },
+                onKeyDown: function(e) { if (e.key === 'Enter') saveName(); if (e.key === 'Escape') setEditingName(false); }
+              }),
+              React.createElement("button", { type: "button", className: "pf-name-btn save", disabled: nameStatus !== 'available', onClick: saveName, "aria-label": "Save username" }, nameStatus === 'saving' ? '…' : '✓'),
+              React.createElement("button", { type: "button", className: "pf-name-btn", onClick: function() { setEditingName(false); }, "aria-label": "Cancel" }, '✕')),
+            React.createElement("div", { className: "pf-name-msg " + nameStatus }, nameMsg || "You can change your username once every " + FS_USERNAME_COOLDOWN_DAYS + " days.")),
+      sinceTxt && React.createElement("div", { className: "pf-since" }, sinceTxt),
+      !editingDetails && React.createElement("div", { className: "pf-basics" },
+        React.createElement("span", null, basicsTxt || "Add your age, gender and country"),
+        React.createElement("span", { className: "pf-eye", title: stats.showBasics ? "Shown on your match reports" : "Hidden from your match reports" },
+          stats.showBasics ? svg(["M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z", "M12 15a3 3 0 100-6 3 3 0 000 6z"]) : svg(["M17.9 17.9A10 10 0 0112 20c-7 0-10-8-10-8a18 18 0 015-6", "M9.9 4.2A9 9 0 0112 4c7 0 10 8 10 8a18 18 0 01-2.2 3.2", "M1 1l22 22"])),
+        React.createElement("button", { type: "button", className: "pf-details-link", onClick: startEditDetails }, "Edit details")),
+      editingDetails && React.createElement("div", { className: "pf-details" },
+        React.createElement("label", { className: "pf-field" }, React.createElement("span", null, "Gender"),
+          React.createElement("select", { value: dForm.gender, onChange: function(e) { setDForm(Object.assign({}, dForm, { gender: e.target.value })); } },
+            React.createElement("option", { value: "" }, "Select…"),
+            React.createElement("option", { value: "male" }, "Male"),
+            React.createElement("option", { value: "female" }, "Female"))),
+        React.createElement("label", { className: "pf-field" }, React.createElement("span", null, "Country"),
+          React.createElement("select", { value: dForm.country, onChange: function(e) { setDForm(Object.assign({}, dForm, { country: e.target.value })); } },
+            [React.createElement("option", { key: "_", value: "" }, "Select…")].concat(fsCountryOptions().map(function(o) { return React.createElement("option", { key: o.code, value: o.code }, o.name); })))),
+        React.createElement("label", { className: "pf-field" }, React.createElement("span", null, "Date of birth"),
+          stats.me && stats.me.dob
+            ? React.createElement("div", { className: "pf-field-ro" }, (stats.basics && stats.basics.age_years != null ? stats.basics.age_years + " years old" : String(stats.me.dob).slice(0, 10)), React.createElement("small", null, "Set at sign-up · can't be changed"))
+            : React.createElement("input", { type: "date", value: dForm.dob, max: toISODay(), onChange: function(e) { setDForm(Object.assign({}, dForm, { dob: e.target.value })); } })),
+        React.createElement("label", { className: "pf-toggle" },
+          React.createElement("input", { type: "checkbox", checked: dForm.show, onChange: function(e) { setDForm(Object.assign({}, dForm, { show: e.target.checked })); } }),
+          React.createElement("span", null, "Show age, gender and country on my match reports")),
+        dStatus && dStatus !== 'saving' && React.createElement("div", { className: "pf-name-msg bad" }, dStatus),
+        React.createElement("div", { className: "pf-details-btns" },
+          React.createElement("button", { type: "button", className: "pf-dbtn", onClick: function() { setEditingDetails(false); setDStatus(''); } }, "Cancel"),
+          React.createElement("button", { type: "button", className: "pf-dbtn primary", disabled: dStatus === 'saving', onClick: saveDetails }, dStatus === 'saving' ? "Saving…" : "Save")))),
+    React.createElement("div", { className: "pf-basics-note" }, stats.showBasics ? "Your age, gender and country are shown on your match reports" : "Your age, gender and country are hidden from match reports"),
     // ── 四格統計（可點）──
     React.createElement("div", { className: "pf-stats" },
       stat(svg(["M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2", "M9 11a4 4 0 100-8 4 4 0 000 8z", "M23 21v-2a4 4 0 00-3-3.87", "M16 3.13a4 4 0 010 7.75"]), stats.buddies, stats.buddies === 1 ? "Buddy" : "Buddies", function() { props.onGoTab('buddies'); }),
-      stat(svg(["M13 2L4 14h7l-1 8 9-12h-7z"]), stats.cheers, "Cheers received", function() { props.onGoTab('home'); }),
-      stat(svg(["M23 7l-7 5 7 5V7z", "M14 5H3a2 2 0 00-2 2v10a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2z"]), stats.clips, "Clips shared", function() { props.onGoTab('home'); }),
+      stat(svg(["M22 11.08V12a10 10 0 11-5.93-9.14", "M22 4L12 14.01l-3-3"]), _pfDue.length ? (_pfDoneToday + "/" + _pfDue.length) : "—", "Done today", function() {
+        if (!_pfDue.length && typeof _showAppToast === 'function') _showAppToast("Nothing scheduled for today — enjoy the rest day.");
+        props.onGoTab('home');
+      }),
+      stat(svg(["M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z", "M4 22v-7"]), _pfFinished, _pfFinished === 1 ? "Habit finished" : "Habits finished", function() {
+        if (typeof props.onOpenHistory === 'function') props.onOpenHistory(); else props.onGoTab('home');
+      }),
       stat(svg(["M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"]), props.aiCredits != null ? (props.aiCredits + "/" + props.aiMax) : null, "AI credits", function() {
         var msg = "You get 1 AI credit each day you log in (up to " + props.aiMax + "). Each Find Partner search uses 1.";
         if (typeof _showAppToast === 'function') _showAppToast(msg); else alert(msg);
@@ -12643,6 +12890,40 @@ function DesktopTopbar(props) {
    habits（進行中 + 自然到期未刪除）∪ archivedHabits（手動刪除的）取聯集去重，
    不分成功失敗、也不管有沒有解鎖過 Find Partner，單純統計「這個分類建立過幾個
    習慣」，跟 HistoryPage 原本 allExpired 的合併邏輯是同一套。 */
+/* ★ 2026-12-06：桌面版除了 Home 以外的頁面（Community／Buddies／Profile／子頁面），
+   右上角也有小鈴鐺。Home 右側欄本來就有完整通知區，所以 Home 不重複放。
+   點開是右上角的下拉面板，內容跟 Home 右側欄同一份清單。 */
+function DesktopBellBar(props) {
+  var _o = useState(false), open = _o[0], setOpen = _o[1];
+  var wrapRef = useRef(null);
+  var notifs = props.notifs || [];
+  var unreadCount = notifs.filter(function(n) { return !n.is_read; }).length;
+  React.useEffect(function() {
+    if (!open) return;
+    var onDoc = function(e) { if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false); };
+    var onKey = function(e) { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return function() { document.removeEventListener('mousedown', onDoc); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  return React.createElement("div", { className: "dk-bellbar" },
+    React.createElement("div", { className: "notif-bell-wrap", ref: wrapRef },
+      React.createElement("button", {
+        type: "button", className: "notif-bell-btn dk-bell-btn",
+        "aria-label": "Notifications" + (unreadCount > 0 ? ' (' + unreadCount + ' unread)' : ''),
+        "aria-expanded": open ? 'true' : 'false',
+        onClick: function() { setOpen(function(v) { return !v; }); }
+      },
+        React.createElement("span", { "aria-hidden": "true" }, "\uD83D\uDD14"),
+        unreadCount > 0 && React.createElement("span", { className: "notif-bell-badge" }, unreadCount > 9 ? '9+' : unreadCount)),
+      open && React.createElement("div", { className: "dk-bell-panel", role: "dialog", "aria-label": "Notifications" },
+        React.createElement("div", { className: "dk-bell-hd" },
+          React.createElement("b", null, "Notifications"),
+          unreadCount > 0 && React.createElement("button", { type: "button", className: "notif-mark-all-btn", onClick: props.onMarkAllNotifs }, "Mark all read")),
+        React.createElement("div", { className: "dk-bell-body" },
+          React.createElement(NotificationList, { notifs: notifs, pageSize: 30, onItemClick: function(n) { setOpen(false); if (props.onNotifClick) props.onNotifClick(n); } })))));
+}
+
 function DesktopHomeSidebar(props) {
   var habits = props.habits || [];
   var archivedHabits = props.archivedHabits || [];
@@ -12685,7 +12966,7 @@ function DesktopHomeSidebar(props) {
     ),
     // ★ 2026-11-09：右側欄的通知改成固定高度、裡面捲動（原本按 Show more 會一直往下長，跟左邊的習慣卡片對不齊）
     React.createElement("div", { className: "notif-side-scroll", style: { border: '1px solid var(--gray-200)', borderRadius: 12, overflowY: 'auto', overflowX: 'hidden', maxHeight: 'min(560px, calc(100vh - 200px))', marginBottom: 36 } },
-      React.createElement(NotificationList, { notifs: notifs, pageSize: NOTIF_KEEP_MAX, onItemClick: props.onNotifClick })
+      React.createElement(NotificationList, { notifs: notifs, pageSize: 30, onItemClick: props.onNotifClick }) // ★ 2026-12-06：保留 100 則，但先顯示 30 則，其餘按 Show more
     ),
     catList.length > 0 && React.createElement("div", { style: { height: 1, background: 'var(--gray-100)', marginBottom: 28 } }),
     // ── By category（歷史累計，含手動刪除）──
@@ -13655,7 +13936,7 @@ function MainApp(_ref16) {
       // ★ 2026-10：原本沒有 order 就 limit(50)，通知一多，最新的那幾則可能根本沒被撈到；
       //   先依 created_at 新到舊排序再取 50 筆，排序失敗（欄位不存在）才退回不排序。
       _supabase.from('notifications').select('*').eq('user_id', user.uid)
-        .order('created_at', { ascending: false }).limit(50)
+        .order('created_at', { ascending: false }).limit(NOTIF_KEEP_MAX + 50)
         .then(function(r) {
           if (r && r.error) return _supabase.from('notifications').select('*').eq('user_id', user.uid).limit(100);
           return r;
@@ -13671,9 +13952,22 @@ function MainApp(_ref16) {
             return tb - ta;
           });
           // ★ 2026-11-09：通知最多保留 NOTIF_KEEP_MAX 則，超過的從最舊的開始刪掉（資料庫也一起清）
+          // ★ 2026-12-06：超過上限時「先刪已讀的舊通知」，未讀的盡量保留——
+          //   只有未讀本身就超過上限時，才從最舊的未讀開始刪。很久沒登入的人回來，
+          //   沒看過的通知不會因為清理被默默刪掉。
           if (list.length > NOTIF_KEEP_MAX) {
-            var _old = list.slice(NOTIF_KEEP_MAX).map(function(x) { return x.id; }).filter(Boolean);
-            list = list.slice(0, NOTIF_KEEP_MAX);
+            var _over = list.length - NOTIF_KEEP_MAX;
+            var _dropIds = {};
+            for (var _i = list.length - 1; _i >= 0 && _over > 0; _i--) {
+              if (list[_i].is_read && list[_i].id != null) { _dropIds[list[_i].id] = true; _over--; }
+            }
+            // ★ 2026-12-06：重要通知「沒讀過就永遠不刪」——配對邀請、帳號警告／停權申訴結果、
+            //   貼文／影片被審查處理、檢舉結果、關心訊息。就算未讀超過上限，也只刪一般未讀通知。
+            for (var _j = list.length - 1; _j >= 0 && _over > 0; _j--) {
+              if (!_dropIds[list[_j].id] && list[_j].id != null && !NOTIF_PROTECTED_TYPES[list[_j].type]) { _dropIds[list[_j].id] = true; _over--; }
+            }
+            var _old = Object.keys(_dropIds).map(function(k) { var m = list.find(function(x) { return String(x.id) === k; }); return m ? m.id : null; }).filter(function(x) { return x != null; });
+            list = list.filter(function(x) { return !(x.id != null && _dropIds[x.id]); });
             if (_old.length) {
               _supabase.from('notifications').delete().eq('user_id', user.uid).in('id', _old)
                 .then(function(rr) { if (rr && rr.error) console.warn('[Notif] trim skipped:', rr.error.message); })
@@ -14147,10 +14441,8 @@ function MainApp(_ref16) {
   //   進 Habit History，用不著再靠這個 21 天數字額外判斷一次）。
   //   ★ 2026-10 更新：配對點數（matching_credits / awardDailyLoginCredit）已經整套拿掉，
   //   AI Credit 只剩每日 AI 搜尋次數一套。
-  //   CHALLENGE_COMPLETE_DAYS 現在只剩一個用途：CheerDetailPanel 決定鼓勵
-  //   訊息要顯示「今天」還是「整段旅程」的文案，跟配對點數/名額/Habit History
-  //   都無關了。
-  var CHALLENGE_COMPLETE_DAYS = 21;
+  //   ★ 2026-12-06：最後一個用到 21 天的地方（CheerDetailPanel）也改成看習慣是否到期，
+  //   原本的 21 天常數已經整個移除，系統裡不再有 21 天規則。
 
   // ── fetchHabitsNow: 強制從 Supabase 重新抓習慣（不依賴 Realtime 訂閱）──
   // 用於 visibilitychange 回前台、pull-to-refresh 觸發
@@ -16729,9 +17021,11 @@ function MainApp(_ref16) {
     if (!ph) return null;
     var pc = habitCheers[cheerPanelHabitId] || { todayCount: 0, totalCount: 0 };
     var cheererList = habitCheerers[cheerPanelHabitId] || []; // 最新在前，已在 loadMyHabitCheers 排好序
+    // ★ 2026-12-06：原本「打滿 21 天＝旅程完成」。21 天規則已取消，改成跟 Habit History
+    //   一致：習慣的執行期間結束了（到期）才算完成旅程，顯示累計 Cheer 數。
     var isQualifiedHabit = (function() {
-      var nc = (ph.checkedDates || []).map(function(d) { var p = new Date(d); return isNaN(p) ? null : toISODay(p); }).filter(Boolean);
-      return new Set(nc).size >= CHALLENGE_COMPLETE_DAYS;
+      var _end = parseTimeRange(ph.timeRange).end;
+      return !!(_end && _end < toISODay());
     })();
     var panelMsg = isQualifiedHabit
       ? 'People who cheered your completed journey'
@@ -17163,46 +17457,19 @@ function MainApp(_ref16) {
     React.createElement(ProfileOverview, {
       user: user, avatarUrl: avatarUrl, uploadingAvatar: uploadingAvatar,
       displayName: (auth.currentUser && auth.currentUser.displayName) || user.displayName || 'User',
-      aiCredits: aiCredits, aiMax: AI_CREDIT_MAX, habits: habits,
+      aiCredits: aiCredits, aiMax: AI_CREDIT_MAX, habits: habits, archivedHabits: archivedHabits,
       onGoTab: function(t) { setActiveTab(t); },
-      onEditName: function() {
-        setNewUsername((auth.currentUser && auth.currentUser.displayName) || user.displayName || '');
-        setUsernameEditStatus('');
-        setUsernameEditError('');
-        setShowUsernameEdit(true);
+      onOpenHistory: function() { setShowHistory(true); },
+      onRenamed: function(nm) {
+        // ★ 2026-12-06：改名後畫面上的名字立刻換掉（自己的貼文、Community 列表）
+        try { user.displayName = nm; } catch (e) {}
+        setFeedPosts(function(prev) { return prev.map(function(p) { return p.userId === user.uid ? Object.assign({}, p, { user: nm }) : p; }); });
+        setMyPosts(function(prev) { return prev.map(function(p) { return p.userId === user.uid ? Object.assign({}, p, { user: nm }) : p; }); });
+        setAvatarUrl(function(prev) { return prev; });
       }
     }),
-    // 編輯使用者名稱（按卡片上的 Edit 才出現；表單沿用原本的）
-    showUsernameEdit && /*#__PURE__*/React.createElement("div", { style:{ padding:'0 16px 12px', width:'100%', maxWidth:320, margin:'0 auto' } },
-          /*#__PURE__*/React.createElement("div", { style:{ fontSize:10, fontWeight:700, textTransform:'uppercase', letterSpacing:1, color:'var(--gray-500)', marginBottom:6, display:'flex', justifyContent:'space-between', alignItems:'center' } },
-            "Edit Username",
-            usernameEditStatus==='checking' && /*#__PURE__*/React.createElement("span", { style:{ fontSize:10, color:'var(--gray-400)', fontWeight:400 } }, "Checking…"),
-            usernameEditStatus==='available' && /*#__PURE__*/React.createElement("span", { style:{ fontSize:10, color:'#38a169', fontWeight:600 } }, "✓ Available"),
-            usernameEditStatus==='taken'     && /*#__PURE__*/React.createElement("span", { style:{ fontSize:10, color:'#e53e3e', fontWeight:600 } }, "✗ Already taken")
-          ),
-          /*#__PURE__*/React.createElement("input", {
-            type:"text", maxLength:30,
-            style:{ width:'100%', padding:'9px 12px', border:'1px solid '+(usernameEditStatus==='taken'?'#e53e3e':usernameEditStatus==='available'?'#38a169':'var(--gray-200)'), fontSize:14, fontFamily:'var(--font)', outline:'none', marginBottom:8, boxSizing:'border-box' },
-            value: newUsername, autoFocus: true,
-            onChange: function(e){ setNewUsername(e.target.value); setUsernameEditStatus(''); setUsernameEditError(''); },
-            onBlur: handleUsernameCheckAvailability,
-            onKeyDown: function(e){ if(e.key==='Escape'){ setShowUsernameEdit(false); } },
-            placeholder:"New username"
-          }),
-          usernameEditError && /*#__PURE__*/React.createElement("div", { style:{ fontSize:11, color:'#e53e3e', marginBottom:6 } }, usernameEditError),
-          /*#__PURE__*/React.createElement("div", { style:{ display:'flex', gap:6 } },
-            /*#__PURE__*/React.createElement("button", {
-              style:{ flex:1, padding:'8px', background:usernameEditStatus==='available'?'var(--black)':'var(--gray-300)', color:'var(--white)', border:'none', fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:1, cursor:usernameEditStatus==='available'?'pointer':'not-allowed', fontFamily:'var(--font)' },
-              disabled: usernameEditStatus!=='available',
-              onClick: handleUsernameSave
-            }, usernameEditStatus==='saving'?'Saving…':'Save'),
-            /*#__PURE__*/React.createElement("button", {
-              style:{ padding:'8px 14px', background:'none', border:'1px solid var(--gray-200)', fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:1, cursor:'pointer', fontFamily:'var(--font)', color:'var(--gray-500)' },
-              onClick: function(){ setShowUsernameEdit(false); setNewUsername(''); setUsernameEditStatus(''); setUsernameEditError(''); }
-            }, "Cancel")
-          ),
-
-        ), /*#__PURE__*/React.createElement("div", {
+    // ★ 2026-12-06：舊的「Edit Username」表單拿掉，改成在 Profile 卡片上直接改（見 ProfileOverview）
+    null, /*#__PURE__*/React.createElement("div", {
       className: "composer-wrap"
     }, /*#__PURE__*/React.createElement("textarea", {
       className: "composer-textarea",
@@ -17645,7 +17912,14 @@ function MainApp(_ref16) {
     setActiveTab: function(t) { setShowHistory(false); setShowAllPosts(false); setShowAllComments(false); setActiveTab(t); },
     setSelectedHabit: setSelectedHabit, user: user, onLogout: onLogout, onAddHabit: handleAddHabitClick }),
   // ★ 2026-11-22：警告承諾視窗／申訴通過的歡迎視窗（用 portal 蓋在畫面最上面）
-  React.createElement(AccountNoticeGate, { user: user }), /*#__PURE__*/React.createElement("div", { className: isDesktop ? "desktop-main-col" : undefined }, !isDesktop && /*#__PURE__*/React.createElement("div", {
+  React.createElement(AccountNoticeGate, { user: user }), /*#__PURE__*/React.createElement("div", { className: isDesktop ? "desktop-main-col" : undefined },
+  // ★ 2026-12-06：桌面版非 Home 頁面右上角的小鈴鐺（Home 右側欄已經有通知區）
+  isDesktop && (activeTab !== 'home' || !!selectedHabit || !!_subPage) && React.createElement(DesktopBellBar, {
+    notifs: window._myNotifications || [],
+    onNotifClick: handleHomeNotifClick,
+    onMarkAllNotifs: function() { if (window._markNotificationsRead) window._markNotificationsRead(); }
+  }),
+  !isDesktop && /*#__PURE__*/React.createElement("div", {
     className: "header"
   }, /*#__PURE__*/React.createElement("div", {
     className: "header-title"
@@ -19408,7 +19682,16 @@ function _notifTitle(n) {
 //   - 每則左邊有類型小圖示；時間寫完整日期與時刻
 //   - grouped=true（手機通知整頁）→ 依 Today／Yesterday／Earlier 分組
 // ★ 2026-11-09：通知最多保留幾則（超過的從最舊的刪掉）
-var NOTIF_KEEP_MAX = 30;
+var NOTIF_KEEP_MAX = 100; // ★ 2026-12-06：30 → 100
+// ★ 2026-12-06：這些類型的通知沒讀過就不會被自動清理刪掉（見 fetchMyNotifications）
+var NOTIF_PROTECTED_TYPES = {
+  partner_request: true,
+  account_warning: true, account_appeal_approved: true, account_appeal_denied: true,
+  moderation_appeal_approved: true, moderation_appeal_denied_deleted: true, moderation_appeal_denied_kept: true,
+  ai_content_removed: true, video_removed: true,
+  report_actioned: true, report_reviewed: true, content_reported: true,
+  support_checkin: true
+};
 function NotificationList(props) {
   var notifs = props.notifs || [];
   var pageSize = props.pageSize || 5;
@@ -20921,13 +21204,19 @@ function App() {
           // Resolve final displayName — repair if it looks like an email
           var existingName = existing.displayName || '';
           var isExistingNameBad = existingName.indexOf('@') !== -1;
+          // ★ 2026-12-06：優先順序修正。以前「註冊時的名字」永遠優先，結果使用者在 Profile 改過名字，
+          //   下次登入又被蓋回註冊時的名字。現在：資料庫已經有正常名字就保留（含改過的名字）；
+          //   只有資料庫沒有名字、或名字只是 Email @ 前面那段（舊註冊 bug 造成的）而註冊時其實填了別的名字，
+          //   才用註冊時的名字。
+          var _emailPrefix = u.email ? u.email.split('@')[0] : '';
+          var _existingIsEmailPrefix = !!existingName && !!_emailPrefix && existingName.toLowerCase() === _emailPrefix.toLowerCase();
           var resolvedDisplayName;
-          if (signupDisplayName) {
-            // Fresh signup or recovered — always use the signup name
-            resolvedDisplayName = signupDisplayName;
-          } else if (existingName && !isExistingNameBad) {
-            // Returning user with a good name — keep it
+          if (existingName && !isExistingNameBad && !(_existingIsEmailPrefix && signupDisplayName && signupDisplayName.toLowerCase() !== _emailPrefix.toLowerCase())) {
+            // Returning user with a good name (including one they changed in Profile) — keep it
             resolvedDisplayName = existingName;
+          } else if (signupDisplayName) {
+            // Fresh signup, or repairing an account that got the email-prefix fallback
+            resolvedDisplayName = signupDisplayName;
           } else {
             // Fallback: email prefix (never full email)
             resolvedDisplayName = u.email ? u.email.split('@')[0] : '';
