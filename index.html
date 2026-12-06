@@ -907,6 +907,59 @@
         .cheer-btn { padding:7px 18px; background:#fff; color:#000; border:none; border-radius:20px; font-size:11px; font-weight:700; font-family:var(--font); cursor:pointer; transition:.15s; letter-spacing:.3px; }
         .cheer-btn:hover { opacity:.85; }
         .cheer-btn.done { background:rgba(255,255,255,.15); color:rgba(255,255,255,.55); cursor:default; }
+        /* ══ ★ 2026-12-06 Challengers 改版（影片格＋精選列） ══ */
+        .chx-sec-hd { font-size:13px; font-weight:700; color:var(--text-primary,#12181F); margin:4px 2px 10px; }
+        .chx-feat { margin-bottom:18px; }
+        .chx-feat-wrap { position:relative; }
+        .chx-feat-row { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding:2px; }
+        .chx-feat-row::-webkit-scrollbar { display:none; }
+        .chx-feat-row > .chx-tile { flex:0 0 46%; max-width:220px; scroll-snap-align:start; }
+        .chx-arrow { position:absolute; top:50%; transform:translateY(-50%); z-index:3; width:36px; height:36px; border-radius:50%; border:none; background:rgba(255,255,255,.95); color:#12181F; box-shadow:0 2px 8px rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+        .chx-arrow.left { left:-6px; } .chx-arrow.right { right:-6px; }
+        .chx-arrow:hover { background:#fff; }
+        .chx-tools { display:flex; align-items:center; gap:10px; margin:0 0 12px; }
+        .chx-chips { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; flex:1; min-width:0; }
+        .chx-chips::-webkit-scrollbar { display:none; }
+        .chx-chip { flex-shrink:0; font-size:12px; padding:6px 12px; border-radius:16px; border:1px solid #D5DBE1; background:#fff; color:#5C6773; cursor:pointer; font-family:var(--font); }
+        .chx-chip.on { background:#0D141F; color:#fff; border-color:#0D141F; }
+        .chx-sort { flex-shrink:0; font-size:12px; border:1px solid #D5DBE1; border-radius:8px; padding:6px 8px; background:#fff; color:#12181F; font-family:var(--font); cursor:pointer; }
+        .chx-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+        .chx-tile { position:relative; aspect-ratio:9 / 14; border-radius:12px; overflow:hidden; background:#16212F; cursor:pointer; }
+        .chx-tile.noclip { cursor:default; }
+        .chx-tile > div:first-child img, .chx-tile img:not(.chx-av) { width:100%; height:100%; object-fit:cover; display:block; }
+        .chx-tile > *:first-child:not(.chx-initials):not(.chx-badge) { position:absolute; inset:0; width:100%; height:100%; }
+        .chx-preview { position:absolute !important; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; animation:chxFade .25s ease; }
+        @keyframes chxFade { from { opacity:0; } to { opacity:1; } }
+        .chx-initials { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:800; font-family:var(--din,'Barlow Condensed',sans-serif); opacity:.85; }
+        .chx-badge { position:absolute; top:8px; left:8px; z-index:2; font-size:9.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; background:#C7A868; color:#2C2C2A; padding:3px 8px; border-radius:10px; }
+        .chx-badge.partner { background:#fff; color:#0D141F; }
+        .chx-count { position:absolute; top:8px; right:8px; z-index:2; display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:700; color:#fff; background:rgba(13,20,31,.55); padding:3px 7px; border-radius:10px; }
+        .chx-ov { position:absolute; left:0; right:0; bottom:0; z-index:2; padding:28px 10px 9px; background:linear-gradient(to top, rgba(13,20,31,.94) 0%, rgba(13,20,31,.6) 55%, rgba(13,20,31,0) 100%); }
+        .chx-who { display:flex; align-items:center; gap:6px; min-width:0; }
+        .chx-av { width:20px; height:20px; border-radius:50%; object-fit:cover; flex-shrink:0; border:1px solid rgba(255,255,255,.5); }
+        .chx-name { color:#fff; font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .chx-habit { color:#7FC8CC; font-size:11px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .chx-foot { display:flex; align-items:center; justify-content:space-between; margin-top:6px; gap:6px; }
+        .chx-cat { font-size:9.5px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:rgba(255,255,255,.6); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .chx-cheer { display:inline-flex; align-items:center; gap:4px; flex-shrink:0; font-size:11.5px; font-weight:700; color:#fff; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); border-radius:14px; padding:4px 9px; cursor:pointer; font-family:var(--font); }
+        .chx-cheer.done { color:#7FC8CC; border-color:rgba(127,200,204,.5); background:rgba(127,200,204,.12); cursor:default; }
+        .chx-tile.big { aspect-ratio:9 / 15; }
+        .chx-tile.big .chx-name { font-size:14px; }
+        .chx-also { margin-top:18px; border-top:1px solid #E2E6EA; padding-top:12px; }
+        .chx-also-hd { font-size:11px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:#8A93A0; margin-bottom:8px; }
+        .chx-also-list { display:flex; flex-direction:column; gap:6px; }
+        .chx-also-item { display:flex; align-items:center; gap:10px; padding:6px 2px; }
+        .chx-also-av { width:30px; height:30px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0; }
+        .chx-also-av img { width:100%; height:100%; object-fit:cover; }
+        .chx-also-txt { flex:1; min-width:0; font-size:13px; color:#5C6773; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .chx-also-txt b { color:#12181F; }
+        .chx-also-cheer { display:inline-flex; align-items:center; gap:4px; flex-shrink:0; font-size:11.5px; font-weight:700; color:#12181F; background:#fff; border:1px solid #D5DBE1; border-radius:14px; padding:4px 10px; cursor:pointer; font-family:var(--font); }
+        .chx-also-cheer.done { color:#3E7377; border-color:#9FE1CB; cursor:default; }
+        @media (min-width:1024px) {
+          .chx-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+          .chx-feat-row > .chx-tile { flex:0 0 calc(25% - 8px); max-width:none; }
+          .chx-arrow.left { left:-18px; } .chx-arrow.right { right:-18px; }
+        }
         .challengers-seg-label { font-size:10px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--gray-400); display:flex; align-items:center; gap:8px; margin:16px 0 10px; }
         .challengers-seg-label::after { content:""; flex:1; height:1px; background:var(--gray-100); }
         .challenger-card { border:1px solid var(--gray-200); background:var(--bg-card); margin-bottom:10px; transition:border-color .15s; }
@@ -1487,11 +1540,14 @@
         .pwm-photo.on { color:#7FC8CC; }
         .pw-photo-pill { flex-shrink:0; padding:4px 10px; border-radius:20px; font-size:10px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:#8A93A0; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.04); }
         .pw-photo-pill.on { color:#7FC8CC; border-color:rgba(127,200,204,.4); }
-        .pw-switch { position:relative; width:44px; height:26px; border-radius:13px; border:none; background:#D5DBE1; cursor:pointer; flex-shrink:0; padding:0; transition:background .18s; }
+        .pw-switch { position:relative; width:44px; height:26px; min-height:0; min-width:0; box-sizing:border-box; border-radius:13px; border:none; background:#D5DBE1; cursor:pointer; flex-shrink:0; padding:0; transition:background .18s; }
         .pw-switch.on { background:#1D9E75; }
         .pw-switch-knob { position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.2); transition:transform .18s; }
         .pw-switch.on .pw-switch-knob { transform:translateX(18px); }
         .pwm-row span { flex:1; min-width:0; }
+        /* ★ 2026-12-06：分享開關——全站 button 的 min-height:44px 和列上 span 的樣式會把開關撐成大方塊，這裡還原成標準 44×26 */
+        .pwm-row .pw-switch, .pw-side-row .pw-switch { min-height:0; height:26px; width:44px; flex:0 0 44px; align-self:center; }
+        .pwm-row .pw-switch-knob, .pw-side-row .pw-switch-knob { flex:none; padding:0; min-width:0; }
         .pw-side-row span { flex:1; min-width:0; padding-right:10px; }
         @keyframes pwmFade { from { opacity:0; } to { opacity:1; } }
         @keyframes pwmUp { from { transform:translateY(100%); } to { transform:none; } }
@@ -1634,6 +1690,17 @@
         .feed-habit-tag { display:inline-block; padding:3px 9px; background:var(--gray-100); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--gray-600); }
         .feed-media { margin-top:12px; border:1px solid var(--gray-100); overflow:hidden; }
         .feed-media img { width:auto; max-width:100%; height:auto; max-height:460px; margin:0 auto; display:block; }
+        /* ★ 2026-12-06：Community Peek 收合（文字 3 行＋圖影限高預覽，按 more 整則展開） */
+        .feed-peek-clamp { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+        .feed-peek-more { display:inline-block; margin-top:2px; color:var(--gray-500); font-weight:700; font-size:12px; cursor:pointer; user-select:none; }
+        .feed-peek-less { display:inline-block; margin-top:8px; color:var(--gray-500); font-weight:700; font-size:12px; cursor:pointer; user-select:none; }
+        .feed-peek { position:relative; display:block; width:calc(100% + 28px); margin:10px -14px 0; height:170px; padding:0; border:0; background:var(--gray-100); overflow:hidden; cursor:pointer; }
+        .feed-peek-img { display:block; width:100%; height:100%; object-fit:cover; }
+        .feed-peek-novid { background:linear-gradient(160deg,#1c3b4a,#0d141f); }
+        .feed-peek-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.95); color:#0d141f; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 10px rgba(0,0,0,.2); z-index:1; }
+        .feed-peek-play svg { margin-left:3px; }
+        .feed-peek-fade { position:absolute; left:0; right:0; bottom:0; height:70px; background:linear-gradient(to top, var(--white), rgba(255,255,255,0)); pointer-events:none; }
+        body[data-theme="dark"] .feed-peek-fade { display:none; }
         .feed-media-placeholder { width:100%; height:160px; background:var(--gray-100); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; color:var(--gray-400); font-size:12px; }
         .feed-actions { padding:10px 14px; border-top:1px solid var(--gray-50); display:flex; gap:18px; align-items:center; }
         .feed-action-report { margin-left:auto; opacity:.45; transition:.15s; }
@@ -1690,6 +1757,55 @@
         .feed-action.liked { color:var(--black); }
 
         /* ── PROFILE PAGE ── */
+        /* ══ ★ 2026-12-06 Profile 改版 ══ */
+        .pf-wrap { padding-top:12px; }
+        .pf-card { display:flex; align-items:center; gap:14px; padding:18px 16px; border-radius:14px; background:linear-gradient(165deg,#0D141F 0%,#16212F 45%,#22303F 100%); }
+        .pf-av { position:relative; width:66px; height:66px; border-radius:50%; border:2px solid #7FC8CC; background:#2a5a5e; color:#fff; font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; padding:0; cursor:pointer; overflow:visible; }
+        .pf-av img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+        .pf-av-edit { position:absolute; right:-2px; bottom:-2px; width:24px; height:24px; border-radius:50%; background:#fff; color:#0D141F; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,.3); }
+        .pf-av-edit svg { width:13px; height:13px; }
+        .pf-who { flex:1; min-width:0; }
+        .pf-name { color:#fff; font-size:19px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .pf-since { color:#7FC8CC; font-size:12px; margin-top:2px; }
+        .pf-basics { color:#C9D2DB; font-size:12.5px; margin-top:5px; display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+        .pf-eye { display:inline-flex; color:#8A93A0; }
+        .pf-eye svg { width:13px; height:13px; }
+        .pf-edit { flex-shrink:0; align-self:flex-start; background:none; color:#fff; border:1px solid rgba(255,255,255,.28); border-radius:14px; padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:var(--font); }
+        .pf-edit:hover { border-color:#7FC8CC; color:#7FC8CC; }
+        .pf-basics-note { font-size:11px; color:#8A93A0; margin:7px 4px 0; }
+        .pf-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:14px; }
+        .pf-stat { background:#F4F6F8; border:1px solid transparent; border-radius:12px; padding:11px 4px 10px; text-align:center; cursor:pointer; font-family:var(--font); display:flex; flex-direction:column; align-items:center; gap:1px; transition:border-color .15s, background .15s; }
+        .pf-stat:hover { border-color:#D5DBE1; background:#EEF2F5; }
+        .pf-stat-ico { color:#3E7377; display:flex; margin-bottom:3px; }
+        .pf-stat b { font-size:18px; color:#12181F; font-weight:700; line-height:1.2; }
+        .pf-stat > span:last-child { font-size:10.5px; color:#5C6773; line-height:1.25; }
+        .pf-act { margin-top:18px; border:1px solid #E2E6EA; border-radius:14px; padding:14px 14px 10px; }
+        .pf-act-hd { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+        .pf-act-hd b { font-size:14px; color:#12181F; }
+        .pf-act-hd span { font-size:11px; color:#8A93A0; }
+        .pf-act-nums { display:flex; gap:22px; margin-bottom:12px; }
+        .pf-act-nums b { display:block; font-size:21px; font-weight:700; color:#12181F; line-height:1.1; }
+        .pf-act-nums span { font-size:11px; color:#5C6773; }
+        .pf-bars { display:flex; align-items:flex-end; gap:5px; height:90px; border-bottom:1px solid #E2E6EA; }
+        .pf-bar { flex:1; background:#9FE1CB; border-radius:3px 3px 0 0; min-height:3px; }
+        .pf-bar.now { background:#0D141F; }
+        .pf-bars-x { display:flex; justify-content:space-between; font-size:10.5px; color:#8A93A0; margin-top:5px; }
+        .pf-tabs-wrap { margin:18px 0 8px; }
+        .pf-tabs { display:flex; border-bottom:1px solid #E2E6EA; }
+        .pf-tabs button { flex:1; background:none; border:none; border-bottom:2px solid transparent; padding:10px 0; font-size:13px; color:#8A93A0; cursor:pointer; font-family:var(--font); margin-bottom:-1px; }
+        .pf-tabs button.on { color:#12181F; font-weight:700; border-bottom-color:#0D141F; }
+        .pf-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin-top:10px; }
+        .pf-cell { position:relative; aspect-ratio:1; border:none; padding:0; border-radius:6px; overflow:hidden; background:#F4F6F8; cursor:pointer; font-family:var(--font); }
+        .pf-cell img { width:100%; height:100%; object-fit:cover; display:block; }
+        .pf-cell-txt { position:absolute; inset:0; padding:8px; font-size:11.5px; color:#5C6773; line-height:1.4; text-align:left; overflow:hidden; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; }
+        .pf-cell-play { position:absolute; top:5px; right:6px; color:#fff; font-size:11px; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+        .pf-cell-all { display:flex; align-items:center; justify-content:center; font-size:12.5px; color:#3E7377; font-weight:600; }
+        .pf-coms { display:flex; flex-direction:column; margin-top:6px; }
+        .pf-com { display:flex; align-items:center; gap:10px; padding:11px 2px; border-bottom:1px solid #E2E6EA; }
+        .pf-com-txt { flex:1; min-width:0; font-size:13px; color:#12181F; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .pf-com-date { font-size:11px; color:#8A93A0; flex-shrink:0; }
+        .pf-more { background:none; border:none; color:#3E7377; font-size:13px; font-weight:600; padding:12px 2px; text-align:left; cursor:pointer; font-family:var(--font); }
+        .pf-empty { text-align:center; font-size:13px; color:#8A93A0; padding:24px 10px; }
         .profile-header { padding:28px 0 20px; text-align:center; border-bottom:1px solid var(--gray-100); }
         .profile-avatar { width:72px; height:72px; background:var(--gray-100); border:2px solid var(--black); margin:0 auto 14px; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:700; }
         .profile-name { font-size:20px; font-weight:700; margin-bottom:4px; }
@@ -3140,7 +3256,22 @@ if (isFirebaseConfigured) {
         if (rawUser && !rawUser.email_confirmed_at && rawUser.confirmed_at) {
           rawUser = Object.assign({}, rawUser, { email_confirmed_at: rawUser.confirmed_at });
         }
-        auth._cachedUser = rawUser ? _makeUser(rawUser) : null;
+        // ★ 2026-12-06：修正「切到別的分頁／App 再切回來，畫面會閃白頁、Buddies 閃成沒配對、
+        //   聊天室閃錯內容」。原因：Supabase v2 在分頁回到前台時會自動檢查 session，
+        //   常常再發一次 SIGNED_IN（或重複的 INITIAL_SESSION）——人根本沒換。
+        //   以前每次都 _makeUser() 做一個「全新的 user 物件」丟給 App，App 又整套重跑
+        //   （讀 users 表、寫資料、setUser），全站所有依賴 [user] 的畫面就以為換了使用者，
+        //   一起清空重抓，於是整個網站閃一下。
+        //   現在：同一個人、驗證狀態也沒變的話，只默默更新快取，不通知 App。
+        //   真正的登入（之前沒人）、登出、換帳號、剛完成 Email 驗證、USER_UPDATED 都照常通知。
+        var _nextUser = rawUser ? _makeUser(rawUser) : null;
+        var _prevUser = auth._cachedUser;
+        if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && _prevUser && _nextUser &&
+            _prevUser.uid === _nextUser.uid && !!_prevUser.emailVerified === !!_nextUser.emailVerified) {
+          auth._cachedUser = _nextUser;
+          return;
+        }
+        auth._cachedUser = _nextUser;
         cb(auth._cachedUser);
       });
       return function() { subscription.unsubscribe(); };
@@ -6497,6 +6628,13 @@ function FeedCard(_ref5) {
   var _useStateMediaOpen = useState(!collapsibleMedia),
     mediaOpen = _useStateMediaOpen[0],
     setMediaOpen = _useStateMediaOpen[1];
+  // ★ 2026-12-06：Community「Peek」收合——文字最多 3 行、圖影限高預覽；
+  //   按「… more」或點預覽圖，整則貼文（全文＋完整圖影）一起展開。
+  //   用實際量測判斷文字有沒有超過 3 行（不靠字數估計），才決定要不要出現「… more」。
+  var _peekTextRef = useRef(null);
+  var _useStatePeekOverflow = useState(false),
+    peekTextOverflow = _useStatePeekOverflow[0],
+    setPeekTextOverflow = _useStatePeekOverflow[1];
   _useMyReportedTick(currentUser && currentUser.uid); // ★ 2026-11-29：檢舉過的貼文／留言 Report 按鈕變成「Reported」
   var isOwner = !!(currentUser && post.userId && currentUser.uid === post.userId);
   // [FIX 2026-09] hidden+color-tag moderation instead of blocking at submit time —
@@ -7182,6 +7320,18 @@ function FeedCard(_ref5) {
     });
   };
   var likeCount = post.likes + (post.liked ? 0 : 0); // likes already updated by parent
+  // ★ 2026-12-06：量測 Peek 模式文字是否超過 3 行（收合狀態下 scrollHeight 比可見高度大）。
+  //   展開時不重量（保留展開前的結果），這樣「Show less」不會因為展開後量不到而消失。
+  useEffect(function() {
+    if (!collapsibleMedia || mediaOpen) return;
+    var el = _peekTextRef.current;
+    if (!el) { setPeekTextOverflow(false); return; }
+    var measure = function() { setPeekTextOverflow(el.scrollHeight - el.clientHeight > 2); };
+    measure();
+    var ro = (typeof ResizeObserver !== 'undefined') ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(el);
+    return function() { if (ro) ro.disconnect(); };
+  }, [collapsibleMedia, mediaOpen, effectiveText]);
 
   return /*#__PURE__*/React.createElement("div", {
     className: "feed-card",
@@ -7224,7 +7374,22 @@ function FeedCard(_ref5) {
     : /*#__PURE__*/React.createElement(React.Fragment, null,
   effectiveText && /*#__PURE__*/React.createElement("div", {
     className: "feed-text"
-  }, (function() {
+  }, collapsibleMedia ? (function() {
+    // ★ 2026-12-06：Community Peek 模式——收合時 CSS 夾成 3 行，展開就整段顯示
+    return [
+      /*#__PURE__*/React.createElement("div", {
+        key: "txt",
+        ref: _peekTextRef,
+        className: !mediaOpen ? 'feed-peek-clamp' : undefined,
+        style: { whiteSpace: 'pre-wrap' }
+      }, effectiveText),
+      !mediaOpen && peekTextOverflow ? /*#__PURE__*/React.createElement("span", {
+        key: "more",
+        className: "feed-peek-more",
+        onClick: function(e) { e.stopPropagation(); setMediaOpen(true); }
+      }, '\u2026 more') : null
+    ];
+  })() : (function() {
     var postNeedsTrunc = needsTruncation(effectiveText, POST_LINE_LIMIT);
     var displayText = postNeedsTrunc && !showFullPostText ? truncateText(effectiveText, POST_LINE_LIMIT) : effectiveText;
     return [
@@ -7238,18 +7403,21 @@ function FeedCard(_ref5) {
   })()), post.habit && /*#__PURE__*/React.createElement("span", {
     className: "feed-habit-tag"
   }, post.habit),
-  // ★ 2026-11-08：收合狀態——一行精簡列（小縮圖＋「Photo / Video · Tap to view」）
+  // ★ 2026-12-06：收合狀態改成「Peek」——直接顯示真實畫面（限高 170px、底部漸淡），
+  //   影片顯示封面＋播放鍵。點一下整則貼文展開（全文＋完整圖影）。
   !mediaOpen && ((effectiveHasImage || effectiveHasVideo) && effectiveMediaUrl) && /*#__PURE__*/React.createElement("button", {
     type: "button",
-    className: "feed-media-collapsed",
-    onClick: function(e) { e.stopPropagation(); setMediaOpen(true); },
-    style: { marginTop: 10, width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: 6, background: 'var(--gray-50)', border: '1px solid var(--gray-100)', borderRadius: 8, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit' }
+    className: "feed-peek",
+    "aria-label": effectiveHasVideo ? 'Show full post and play video' : 'Show full post and photo',
+    onClick: function(e) { e.stopPropagation(); setMediaOpen(true); }
   },
     (effectiveHasImage || post.thumbnailUrl)
-      ? /*#__PURE__*/React.createElement("img", { src: effectiveHasImage ? effectiveMediaUrl : post.thumbnailUrl, alt: "", loading: "lazy", style: { width: 44, height: 44, objectFit: 'cover', borderRadius: 6, flexShrink: 0, background: 'var(--gray-200)' } })
-      : /*#__PURE__*/React.createElement("span", { style: { width: 44, height: 44, borderRadius: 6, background: '#111', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 } }, /*#__PURE__*/React.createElement(VideoIcon, { style: { width: 18, height: 18 } })),
-    /*#__PURE__*/React.createElement("span", { style: { fontSize: 12, fontWeight: 700, color: 'var(--gray-700)' } }, effectiveHasVideo ? 'Video' : 'Photo'),
-    /*#__PURE__*/React.createElement("span", { style: { fontSize: 11, color: 'var(--gray-500)', marginLeft: 'auto', paddingRight: 6 } }, effectiveHasVideo ? 'Tap to play \u25BE' : 'Tap to view \u25BE')
+      ? /*#__PURE__*/React.createElement("img", { src: effectiveHasImage ? effectiveMediaUrl : post.thumbnailUrl, alt: "", loading: "lazy", className: "feed-peek-img" })
+      : /*#__PURE__*/React.createElement("span", { className: "feed-peek-img feed-peek-novid" }),
+    effectiveHasVideo && /*#__PURE__*/React.createElement("span", { className: "feed-peek-play", "aria-hidden": "true" },
+      /*#__PURE__*/React.createElement("svg", { width: 18, height: 18, viewBox: "0 0 24 24", fill: "currentColor" },
+        /*#__PURE__*/React.createElement("path", { d: "M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" }))),
+    /*#__PURE__*/React.createElement("span", { className: "feed-peek-fade", "aria-hidden": "true" })
   ),
   mediaOpen && effectiveHasImage && effectiveMediaUrl && /*#__PURE__*/React.createElement("div", {
     className: "feed-media"
@@ -7273,11 +7441,11 @@ function FeedCard(_ref5) {
   }, /*#__PURE__*/React.createElement(ImageIcon, null), /*#__PURE__*/React.createElement("span", null, "Photo"))), mediaOpen && effectiveHasVideo && effectiveMediaUrl && /*#__PURE__*/React.createElement("div", {
     className: "feed-media"
   }, renderPostVideo(effectiveMediaUrl, { videoProps: { preload: "metadata" }, style: { width:'100%', height:260, objectFit:'contain', display:'block', background:'#000' }, wrapStyle: { maxHeight: 460 } })),
-  // 展開後可以再收起來（只有 Community 列表會出現）
-  collapsibleMedia && mediaOpen && ((effectiveHasImage || effectiveHasVideo) && effectiveMediaUrl) && /*#__PURE__*/React.createElement("span", {
-    onClick: function(e) { e.stopPropagation(); setMediaOpen(false); },
-    style: { display: 'inline-block', marginTop: 6, fontSize: 11, fontWeight: 700, color: 'var(--gray-500)', cursor: 'pointer', userSelect: 'none' }
-  }, 'Hide ' + (effectiveHasVideo ? 'video' : 'photo') + ' \u25B4')) ), !isEditingPost && /*#__PURE__*/React.createElement("div", {
+  // ★ 2026-12-06：展開後一個「Show less」把全文和圖影一起收回 Peek（只有 Community 列表會出現）
+  collapsibleMedia && mediaOpen && (peekTextOverflow || ((effectiveHasImage || effectiveHasVideo) && effectiveMediaUrl)) && /*#__PURE__*/React.createElement("span", {
+    className: "feed-peek-less",
+    onClick: function(e) { e.stopPropagation(); setMediaOpen(false); }
+  }, 'Show less')) ), !isEditingPost && /*#__PURE__*/React.createElement("div", {
     className: "feed-actions"
   }, !hideLikeAction && /*#__PURE__*/React.createElement("div", {
     className: "feed-action".concat((cheerMode ? cheered : post.liked) ? ' liked' : ''),
@@ -7747,7 +7915,8 @@ function ClipViewerModal(props) {
       defaultShowComments: true, // ★ 2026-11-08：習慣影片留言預設展開
       hideLikeAction: true,
       onReport: null,
-      onDelete: (!props.readOnly && currentUser && post.userId === currentUser.uid) ? handleDeleteClip : null,
+      // ★ 2026-12-06：Habit History 的影片唯讀（不能編輯），但本人可以刪除（allowDelete）
+      onDelete: ((!props.readOnly || props.allowDelete) && currentUser && post.userId === currentUser.uid) ? handleDeleteClip : null,
       readOnly: !!props.readOnly
     })
   ));
@@ -7950,6 +8119,165 @@ function _useHistoryLayer(onClose, active) {
     var entry = window._fsNav.pushLayer(function() { if (typeof ref.current === 'function') ref.current(); });
     return function() { window._fsNav.releaseLayer(entry); };
   }, [on]);
+}
+
+/* ══ ★ 2026-12-06 Profile 改版 ══════════════════════════════════════════════════
+   ProfileOverview：深藍個人資料卡＋四格統計（可點）＋每週打卡長條圖
+   ProfilePostsTabs：Posts／Comments 分頁（貼文排成 3 欄小格、留言顯示最近 3 則）
+   數字更新時機：打開 Profile 時、App 從背景切回來時、自己刪影片／刪貼文之後 */
+function _pfWeekStart(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return x; }
+function ProfileOverview(props) {
+  var user = props.user;
+  var _st = useState({ buddies: null, cheers: null, clips: null, basics: null, showBasics: true, since: null });
+  var stats = _st[0], setStats = _st[1];
+  var _tk = useState(0), tick = _tk[0], setTick = _tk[1];
+  React.useEffect(function() {
+    var onVis = function() { if (document.visibilityState === 'visible') setTick(function(n) { return n + 1; }); };
+    var onDel = function() { setTick(function(n) { return n + 1; }); };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('famstreak:clipDeleted', onDel);
+    return function() { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('famstreak:clipDeleted', onDel); };
+  }, []);
+  React.useEffect(function() {
+    var c = window._supabaseClient;
+    if (!c || !user || !user.uid) return;
+    var uid = user.uid, alive = true;
+    var cnt = function(q) { return q.then(function(r) { return (r && !r.error && r.count != null) ? r.count : null; }, function() { return null; }); };
+    Promise.all([
+      cnt(c.from('pairs').select('id', { count: 'exact', head: true }).or('user_id.eq.' + uid + ',partner_id.eq.' + uid).eq('status', 'active')),
+      cnt(c.from('habit_cheers').select('id', { count: 'exact', head: true }).eq('recipient_id', uid)),
+      cnt(c.from('posts').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('is_habit_clip', true)),
+      c.from('users').select('created_at, show_basics').eq('id', uid).maybeSingle().then(function(r) { return (r && r.data) || null; }, function() { return null; }),
+      c.rpc('get_match_basics', { p_ids: [String(uid)] }).then(function(r) { return (r && !r.error && r.data && r.data[0]) || null; }, function() { return null; })
+    ]).then(function(res) {
+      if (!alive) return;
+      setStats({ buddies: res[0], cheers: res[1], clips: res[2], basics: res[4], showBasics: !(res[3] && res[3].show_basics === false), since: res[3] && res[3].created_at });
+    });
+    return function() { alive = false; };
+  }, [user && user.uid, tick]);
+
+  // 每週打卡次數（最近 12 週，週一開始）：每個習慣每天打過卡算 1 次
+  var weeks = (function() {
+    var now = new Date(), ws0 = _pfWeekStart(now), out = [];
+    for (var i = 11; i >= 0; i--) { var w = new Date(ws0); w.setDate(w.getDate() - i * 7); out.push({ start: w, n: 0 }); }
+    var first = out[0].start;
+    (props.habits || []).forEach(function(h) {
+      var days = new Set((h.checkedDates || []).filter(Boolean).map(function(d) { return String(d).slice(0, 10); }));
+      var tc = h.todayCounts || {};
+      Object.keys(tc).forEach(function(k) { if ((tc[k] || 0) >= 1) days.add(String(k).slice(0, 10)); });
+      days.forEach(function(iso) {
+        var d = dateFromISO(iso);
+        if (!d || d < first) return;
+        var idx = Math.floor((_pfWeekStart(d) - first) / (7 * 86400000));
+        if (idx >= 0 && idx < 12) out[idx].n++;
+      });
+    });
+    return out;
+  })();
+  var thisW = weeks[11].n, lastW = weeks[10].n;
+  var avg = Math.round(weeks.slice(0, 11).reduce(function(a, w) { return a + w.n; }, 0) / 11 * 10) / 10;
+  var maxW = Math.max(1, weeks.reduce(function(a, w) { return Math.max(a, w.n); }, 0));
+  var monthLbl = function(d) { try { return d.toLocaleDateString('en-US', { month: 'short' }); } catch (e) { return ''; } };
+
+  var name = props.displayName || 'User';
+  var basicsTxt = (typeof _fsBasicsText === 'function') ? _fsBasicsText(stats.basics) : '';
+  var sinceTxt = '';
+  if (stats.since) { try { sinceTxt = 'Member since ' + new Date(stats.since).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); } catch (e) {} }
+  var stat = function(icon, val, label, onClick, accent) {
+    return React.createElement("button", { type: "button", className: "pf-stat", onClick: onClick },
+      React.createElement("span", { className: "pf-stat-ico", "aria-hidden": "true" }, icon),
+      React.createElement("b", { style: accent ? { color: '#3E7377' } : undefined }, val == null ? "—" : val),
+      React.createElement("span", null, label));
+  };
+  var svg = function(d) { return React.createElement("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }, d.map(function(x, i) { return React.createElement("path", { key: i, d: x }); })); };
+  var delta = thisW - lastW;
+
+  return React.createElement("div", { className: "pf-wrap" },
+    // ── 個人資料卡 ──
+    React.createElement("div", { className: "pf-card" },
+      React.createElement("button", { type: "button", className: "pf-av", title: "Change photo", "aria-label": "Change profile photo",
+        onClick: function(e) { e.preventDefault(); window._triggerFilePicker("_mpi_avatar"); } },
+        props.avatarUrl ? React.createElement("img", { src: props.avatarUrl, alt: "" }) : React.createElement("span", null, props.uploadingAvatar ? '⟳' : name.slice(0, 1).toUpperCase()),
+        React.createElement("span", { className: "pf-av-edit", "aria-hidden": "true" }, svg(["M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z", "M12 17a4 4 0 100-8 4 4 0 000 8z"]))),
+      React.createElement("div", { className: "pf-who" },
+        React.createElement("div", { className: "pf-name" }, name),
+        sinceTxt && React.createElement("div", { className: "pf-since" }, sinceTxt),
+        React.createElement("div", { className: "pf-basics", title: stats.showBasics ? "Shown on your match reports" : "Hidden from your match reports" },
+          stats.showBasics
+            ? [basicsTxt || "Add your age, gender and country in Privacy", " ", React.createElement("span", { key: "e", className: "pf-eye" }, svg(["M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z", "M12 15a3 3 0 100-6 3 3 0 000 6z"]))]
+            : [React.createElement("span", { key: "e", className: "pf-eye" }, svg(["M17.9 17.9A10 10 0 0112 20c-7 0-10-8-10-8a18 18 0 015-6", "M9.9 4.2A9 9 0 0112 4c7 0 10 8 10 8a18 18 0 01-2.2 3.2", "M1 1l22 22"])), " Hidden from match reports"])),
+      React.createElement("button", { type: "button", className: "pf-edit", onClick: props.onEditName }, "Edit")),
+    React.createElement("div", { className: "pf-basics-note" }, stats.showBasics ? "Your age, gender and country are shown on your match reports · change in Privacy" : "Turn on in Privacy to show your age, gender and country on match reports"),
+    // ── 四格統計（可點）──
+    React.createElement("div", { className: "pf-stats" },
+      stat(svg(["M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2", "M9 11a4 4 0 100-8 4 4 0 000 8z", "M23 21v-2a4 4 0 00-3-3.87", "M16 3.13a4 4 0 010 7.75"]), stats.buddies, stats.buddies === 1 ? "Buddy" : "Buddies", function() { props.onGoTab('buddies'); }),
+      stat(svg(["M13 2L4 14h7l-1 8 9-12h-7z"]), stats.cheers, "Cheers received", function() { props.onGoTab('home'); }),
+      stat(svg(["M23 7l-7 5 7 5V7z", "M14 5H3a2 2 0 00-2 2v10a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2z"]), stats.clips, "Clips shared", function() { props.onGoTab('home'); }),
+      stat(svg(["M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"]), props.aiCredits != null ? (props.aiCredits + "/" + props.aiMax) : null, "AI credits", function() {
+        var msg = "You get 1 AI credit each day you log in (up to " + props.aiMax + "). Each Find Partner search uses 1.";
+        if (typeof _showAppToast === 'function') _showAppToast(msg); else alert(msg);
+      }, true)),
+    // ── 每週打卡長條圖 ──
+    React.createElement("div", { className: "pf-act" },
+      React.createElement("div", { className: "pf-act-hd" }, React.createElement("b", null, "Your activity"), React.createElement("span", null, "Check-ins · last 12 weeks")),
+      React.createElement("div", { className: "pf-act-nums" },
+        React.createElement("div", null, React.createElement("b", null, thisW), React.createElement("span", null, "this week")),
+        React.createElement("div", null, React.createElement("b", { style: { color: delta > 0 ? '#1D9E75' : delta < 0 ? '#C0392B' : undefined } }, (delta > 0 ? '+' : '') + delta), React.createElement("span", null, "vs last week")),
+        React.createElement("div", null, React.createElement("b", null, avg), React.createElement("span", null, "weekly avg"))),
+      React.createElement("div", { className: "pf-bars", role: "img", "aria-label": "Weekly check-ins for the last 12 weeks: " + weeks.map(function(w) { return w.n; }).join(", ") },
+        weeks.map(function(w, i) {
+          return React.createElement("div", { key: i, className: "pf-bar" + (i === 11 ? " now" : ""), style: { height: Math.max(3, Math.round(w.n / maxW * 100)) + '%' }, title: monthLbl(w.start) + ' ' + w.start.getDate() + ': ' + w.n + ' check-ins' });
+        })),
+      React.createElement("div", { className: "pf-bars-x" },
+        React.createElement("span", null, monthLbl(weeks[0].start)),
+        React.createElement("span", null, monthLbl(weeks[4].start)),
+        React.createElement("span", null, monthLbl(weeks[8].start)),
+        React.createElement("span", null, "This wk")))
+  );
+}
+function ProfilePostsTabs(props) {
+  var user = props.user;
+  var _t = useState('posts'), tab = _t[0], setTab = _t[1];
+  var _c = useState({ list: null, total: null }), com = _c[0], setCom = _c[1];
+  React.useEffect(function() {
+    var c = window._supabaseClient;
+    if (!c || !user || !user.uid) return;
+    var alive = true;
+    c.from('comments').select('id, text, created_at, post_id', { count: 'exact' }).eq('user_id', user.uid).order('created_at', { ascending: false }).limit(3)
+      .then(function(r) { if (alive && r && !r.error) setCom({ list: r.data || [], total: r.count != null ? r.count : (r.data || []).length }); }, function() {});
+    return function() { alive = false; };
+  }, [user && user.uid, props.reloadKey]);
+  var posts = props.posts || [];
+  var postTotal = props.postTotal != null ? props.postTotal : posts.length;
+  var shown = posts.slice(0, 5);
+  var ago = function(ts) { try { return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
+  return React.createElement("div", { className: "pf-tabs-wrap" },
+    React.createElement("div", { className: "pf-tabs", role: "tablist" },
+      React.createElement("button", { type: "button", role: "tab", "aria-selected": tab === 'posts' ? "true" : "false", className: tab === 'posts' ? "on" : "", onClick: function() { setTab('posts'); } }, "Posts · " + postTotal),
+      React.createElement("button", { type: "button", role: "tab", "aria-selected": tab === 'comments' ? "true" : "false", className: tab === 'comments' ? "on" : "", onClick: function() { setTab('comments'); } }, "Comments · " + (com.total == null ? "…" : com.total))),
+    tab === 'posts'
+      ? (posts.length === 0
+          ? React.createElement("div", { className: "pf-empty" }, "No posts yet — share your first update above.")
+          : React.createElement("div", { className: "pf-grid" },
+              shown.map(function(p) {
+                var img = p.hasImage ? (p.mediaUrl || p.media_url) : null;
+                var vthumb = p.hasVideo ? (p.thumbnailUrl || p.thumbnail_url) : null;
+                return React.createElement("button", { key: p.id, type: "button", className: "pf-cell", onClick: props.onShowAllPosts, "aria-label": "Open your posts" },
+                  (img || vthumb) ? React.createElement("img", { src: img || vthumb, alt: "", loading: "lazy", onError: function(e) { e.target.style.display = 'none'; } })
+                    : React.createElement("span", { className: "pf-cell-txt" }, p.text || ''),
+                  p.hasVideo && React.createElement("span", { className: "pf-cell-play", "aria-hidden": "true" }, "▶"));
+              }),
+              React.createElement("button", { type: "button", className: "pf-cell pf-cell-all", onClick: props.onShowAllPosts }, "View all")))
+      : (com.list && com.list.length === 0
+          ? React.createElement("div", { className: "pf-empty" }, "No comments yet.")
+          : React.createElement("div", { className: "pf-coms" },
+              (com.list || []).map(function(cm) {
+                return React.createElement("div", { key: cm.id, className: "pf-com" },
+                  React.createElement("span", { className: "pf-com-txt" }, cm.text || '(photo or video)'),
+                  React.createElement("span", { className: "pf-com-date" }, ago(cm.created_at)));
+              }),
+              React.createElement("button", { type: "button", className: "pf-more", onClick: props.onShowAllComments }, "View all comments ›")))
+  );
 }
 
 /* ★ 2026-11-29：「我已經檢舉過」的紀錄——同一則貼文／留言每個人只能檢舉一次
@@ -8930,6 +9258,7 @@ function ClipGridModal(props) {
       post: viewingPost,
       currentUser: currentUser,
       readOnly: readOnly,
+      allowDelete: !!props.allowDelete, // ★ 2026-12-06
       // ★ 2026-11-08：從 Home 影片牆直接點開某一支的話，關掉影片就回到 Home（不停在影片牆）
       onClose: function() { if (props.initialPostId) { onClose && onClose(); } else { setViewingPost(null); } }
     })
@@ -8945,7 +9274,7 @@ function _globalFormatTime(date) {
   if (diff < 60) return 'Just now';
   if (diff < 3600) return Math.floor(diff / 60) + ' min ago';
   if (diff < 86400) return Math.floor(diff / 3600) + ' hr ago';
-  return Math.floor(diff / 86400) + ' day ago';
+  var _d = Math.floor(diff / 86400); return _d + (_d === 1 ? ' day ago' : ' days ago');
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -11894,7 +12223,9 @@ function HistoryPage(_ref15) {
     );
   }
 
-  // ★ 2026-11-07：唯讀影片牆（點影片區打開；不能刪除、不能編輯）
+  // ★ 2026-11-07：唯讀影片牆（點影片區打開；不能編輯）
+  // ★ 2026-12-06：可以刪除自己的單支影片（挑戰已結束所以不能編輯；刪除是使用者對自己內容的基本權利，
+  //   原本只能刪整個帳號）。刪掉後 famstreak:clipDeleted 事件會通知這頁更新影片數。
   var _clipWall = viewingClipsHabit && React.createElement(ClipGridModal, {
     challenger: {
       userId: user.uid,
@@ -11911,6 +12242,7 @@ function HistoryPage(_ref15) {
     cheered: true,
     hideCheer: true,
     readOnly: true,
+    allowDelete: true,
     initialPostId: viewingClipId,
     onCheer: function() {},
     onClose: function() { setViewingClipsHabit(null); setViewingClipId(null); }
@@ -13651,6 +13983,42 @@ function MainApp(_ref16) {
   });
   var [challengersLoaded, setChallengersLoaded] = React.useState(false);
   var [challengerShown, setChallengerShown] = React.useState(20); // ★ 2026-11-22：Challengers 無限滾動，目前顯示幾位
+  // ★ 2026-12-06 Challengers 改版：分類篩選、排序、精選橫向列（左右箭頭捲動用）
+  var [chCat, setChCat] = React.useState('All');
+  var [chSort, setChSort] = React.useState('trending'); // trending | new | consistent
+  var chFeatRef = React.useRef(null);
+  // ★ 2026-12-06：Challengers 動態預覽——同一時間只有一格在動
+  //   電腦（有滑鼠）：滑鼠移到哪一格就動哪一格；手機（觸控）：最靠近螢幕中間的那一格
+  var [chFocusKey, setChFocusKey] = React.useState(null);
+  var _chHoverDevice = React.useMemo(function() {
+    try { return window.matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (e) { return false; }
+  }, []);
+  React.useEffect(function() {
+    if (feedSubTab !== 'challengers' || _chHoverDevice) return;
+    var raf = 0;
+    function pick() {
+      raf = 0;
+      var tiles = document.querySelectorAll('.chx-tile[data-ckey]');
+      var mid = window.innerHeight / 2, midX = window.innerWidth / 2, best = null, bestD = Infinity;
+      for (var i = 0; i < tiles.length; i++) {
+        var r = tiles[i].getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) continue; // 不在畫面上
+        var d = Math.abs((r.top + r.bottom) / 2 - mid) * 1.0 + Math.abs((r.left + r.right) / 2 - midX) * 0.6;
+        if (d < bestD) { bestD = d; best = tiles[i].getAttribute('data-ckey'); }
+      }
+      setChFocusKey(function(prev) { return prev === best ? prev : best; });
+    }
+    function onScroll() { if (!raf) raf = requestAnimationFrame(pick); }
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true }); // capture：精選列的橫向捲動也算
+    window.addEventListener('resize', onScroll);
+    var t = setTimeout(pick, 300);
+    return function() {
+      clearTimeout(t);
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll, { capture: true });
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [feedSubTab, challengers.length, _chHoverDevice]);
   var [cheerMap, setCheerMap] = React.useState({});
   var [viewingChallengerKey, setViewingChallengerKey] = React.useState(null); // Challenger 卡片影片全螢幕檢視（Concept B）
   var [showClipShareForHabit, setShowClipShareForHabit] = React.useState(null); // Home 頁「Add a clip」開啟的分享設定 modal，存目前的 habit 物件
@@ -13842,6 +14210,9 @@ function MainApp(_ref16) {
       var result = [];
       Object.keys(byUser).forEach(function(uid) {
         var arr = byUser[uid];
+        // ★ 2026-12-06：這個人有被設成精選的習慣 → 一律顯示那一個（不輪替）
+        var feat = arr.filter(function(h) { return h.featured; });
+        if (feat.length) arr = feat;
         // ★ 2026-11-22：影片改成可有可無後，同一個人有好幾個習慣時優先輪替「有公開影片」的那些
         var withClip = arr.filter(function(h) { return h._clipCount > 0; });
         if (withClip.length) arr = withClip;
@@ -13879,7 +14250,11 @@ function MainApp(_ref16) {
               challengeVisibility: row.challenge_visibility,
               todayCheerCount: row.today_cheer_count || 0,
               displayName: row.display_name || '',
-              userAvatar: row.user_avatar || null
+              userAvatar: row.user_avatar || null,
+              // ★ 2026-12-06：後台設定的精選（featured_challengers.sql）
+              featured: !!row.featured,
+              featuredLabel: row.featured_label === 'partner' ? 'partner' : 'featured',
+              featuredRank: row.featured_rank != null ? Number(row.featured_rank) : 0
             };
           });
         })
@@ -13963,8 +14338,9 @@ function MainApp(_ref16) {
 
       // ── Filter 2: 累計打卡 < CHALLENGER_UNLOCK_DAYS（還沒解鎖 AI 配對的挑戰者；滿 7 天就「畢業」）──
       //   2026-11-02：拿掉「至少 1 天」——只有上傳影片、還沒按過打卡的新挑戰者也能上榜
+      //   ★ 2026-12-06：精選的人不受這條限制（打卡滿 7 次也繼續顯示在精選列）
       list = list.filter(function(h) {
-        return activeDayCount(h) < CHALLENGER_UNLOCK_DAYS;
+        return h.featured || activeDayCount(h) < CHALLENGER_UNLOCK_DAYS;
       });
       console.log('[Challenger DEBUG] Filter2 後(累計打卡 < ' + CHALLENGER_UNLOCK_DAYS + '):', list.length, list.map(function(h){return h.name + '(days=' + activeDayCount(h) + ')';}));
 
@@ -14835,7 +15211,7 @@ function MainApp(_ref16) {
     if (diff < 60) return 'Just now';
     if (diff < 3600) return "".concat(Math.floor(diff / 60), " min ago");
     if (diff < 86400) return "".concat(Math.floor(diff / 3600), " hr ago");
-    return "".concat(Math.floor(diff / 86400), " day ago");
+    var _d = Math.floor(diff / 86400); return _d + (_d === 1 ? ' day ago' : ' days ago');
   }
   var handleLikeFeed = /*#__PURE__*/function () {
     var _ref24 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee8(postId) {
@@ -16568,119 +16944,180 @@ function MainApp(_ref16) {
         var d = Math.round((dateFromISO(toISODay()) - dateFromISO(toISODay(new Date(iso)))) / 86400000);
         return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d + ' days ago';
       }
-      var almostUnlocking = challengers.filter(function(c) { return _chDays(c) >= 5; });
-      var buildingMomentum = challengers.filter(function(c) { var d = _chDays(c); return d >= 3 && d < 5; });
-      var justStarted = challengers.filter(function(c) { return _chDays(c) < 3; });
-      // ★ 2026-11-22：每個分段裡，有公開影片（沒被隱藏）的人排在前面；同一組裡維持原本的順序
+      // ══ ★ 2026-12-06 Challengers 改版：影片為主角 ══════════════════════════════
+      //   1) 最上面「Featured challengers」：後台設成精選的人，大張直式影片卡、左右箭頭捲動
+      //   2) 分類篩選＋排序（Trending 今天收到最多 Cheer／New 最近開始／Most consistent 打卡最穩定）
+      //   3) 有影片的人排成直式影片格（手機 2 欄、電腦 4 欄）；沒影片的人收在最下面一行
+      //   4) 卡片上顯示「Day N」（挑戰第幾天），取代原本「離解鎖 AI 配對還差幾次」
       function _chHasClip(c) {
         var all = Array.isArray(c.clips) ? c.clips : (c.clip ? [c.clip] : []);
         return all.some(function(p) { return p && p.moderation_status !== 'hidden' && !_isReportHidden(p); });
       }
-      function _clipFirst(arr) {
-        return arr.map(function(c, i) { return { c: c, i: i, v: _chHasClip(c) ? 0 : 1 }; })
-          .sort(function(a, b) { return a.v - b.v || a.i - b.i; })
-          .map(function(x) { return x.c; });
+      function _chVisibleClips(c) {
+        var all = Array.isArray(c.clips) ? c.clips : (c.clip ? [c.clip] : []);
+        return all.filter(function(p) { return p && p.moderation_status !== 'hidden' && !_isReportHidden(p); });
       }
-      almostUnlocking = _clipFirst(almostUnlocking);
-      buildingMomentum = _clipFirst(buildingMomentum);
-      justStarted = _clipFirst(justStarted);
-      // ★ 2026-11-22：照「快解鎖 → 累積中 → 剛開始」的順序只畫前 challengerShown 位，滑到底再多 20 位
-      var _chOrdered = almostUnlocking.concat(buildingMomentum, justStarted);
-      var _chShownSet = new Set(_chOrdered.slice(0, challengerShown));
-      almostUnlocking = almostUnlocking.filter(function(c) { return _chShownSet.has(c); });
-      buildingMomentum = buildingMomentum.filter(function(c) { return _chShownSet.has(c); });
-      justStarted = justStarted.filter(function(c) { return _chShownSet.has(c); });
-      // ★ 2026-11-22：卡片改版（方案 A）——左邊直式影片縮圖、右邊名字／習慣／打卡天數＋7 格進度條／Cheer
-      function ChallengerCard(props) {
-        var c = props.challenger;
+      // 挑戰第幾天：從習慣開始日算（沒有開始日就用累計打卡天數）
+      function _chDayN(c) {
+        var st = parseTimeRange(c.timeRange || '').start;
+        if (st) {
+          var n = Math.round((dateFromISO(toISODay()) - dateFromISO(st)) / 86400000) + 1;
+          if (n >= 1) return n;
+        }
+        return Math.max(1, _chDays(c));
+      }
+      function _chStart(c) { return parseTimeRange(c.timeRange || '').start || ''; }
+      var _chSorters = {
+        trending: function(a, b) { return (b.todayCheerCount || 0) - (a.todayCheerCount || 0) || _chDays(b) - _chDays(a); },
+        'new': function(a, b) { return _chStart(b).localeCompare(_chStart(a)); },
+        consistent: function(a, b) { return (_chDays(b) / _chDayN(b)) - (_chDays(a) / _chDayN(a)) || _chDays(b) - _chDays(a); }
+      };
+      var _featured = challengers.filter(function(c) { return c.featured; })
+        .sort(function(a, b) { return (a.featuredRank || 0) - (b.featuredRank || 0); });
+      var _rest = challengers.filter(function(c) { return !c.featured; });
+      // 分類標籤：只列出目前有人的分類
+      var _cats = ['All'].concat(Array.from(new Set(_rest.map(function(c) { return c.category || 'Other'; }))).sort());
+      var _cat = _cats.indexOf(chCat) === -1 ? 'All' : chCat;
+      var _filtered = _rest.filter(function(c) { return _cat === 'All' || (c.category || 'Other') === _cat; })
+        .slice().sort(_chSorters[chSort] || _chSorters.trending);
+      var _withClip = _filtered.filter(_chHasClip);
+      var _noClip = _filtered.filter(function(c) { return !_chHasClip(c); });
+      var _gridShown = _withClip.slice(0, challengerShown);
+
+      function _cheerBtn(c, cls) {
         var ckey = c.userId + "_" + c.id;
         var cheered = !!cheerMap[ckey];
+        return React.createElement("button", {
+          type: "button",
+          className: cls + (cheered ? " done" : ""),
+          "aria-label": cheered ? "Cheered" : "Cheer " + (c.displayName || "this challenger"),
+          onClick: function(e) { e.stopPropagation(); if (!cheered) handleCheer(c.userId, c.id); },
+          disabled: cheered
+        },
+          React.createElement("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: cheered ? "currentColor" : "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinejoin: "round", "aria-hidden": "true" },
+            React.createElement("path", { d: "M13 2L4 14h7l-1 8 9-12h-7z" })),
+          cheered ? "Cheered" : String(c.todayCheerCount || 0));
+      }
+      // 直式影片卡（精選列和下面的格子共用）
+      function ChTile(props) {
+        var c = props.challenger, big = !!props.big;
+        var ckey = c.userId + "_" + c.id;
         var displayName = c.displayName || (c.userId ? c.userId.slice(0, 8) : "User");
-        var habitLabel = c.name || "Habit challenge";
-        var initials = displayName.slice(0, 2).toUpperCase();
+        var clips = _chVisibleClips(c);
+        var thumb = clips.length ? clips[clips.length - 1] : null;
         var cc = getCatColours(c.category);
-        var days = Math.min(_chDays(c), CHALLENGER_UNLOCK_DAYS);
-        var left = Math.max(CHALLENGER_UNLOCK_DAYS - days, 0);
-        var subText = days === 0 ? "No check-ins yet"
-          : left === 0 ? "AI matching unlocked"
-          : "AI matching unlocks after " + left + " more";
-        // 影片：縮圖用「最新一支沒被隱藏的」；角落顯示公開影片數（被隱藏的不算）
-        var allClips = Array.isArray(c.clips) ? c.clips : (c.clip ? [c.clip] : []);
-        var visibleClips = allClips.filter(function(p) { return p && p.moderation_status !== 'hidden' && !_isReportHidden(p); });
-        var thumbClip = visibleClips.length ? visibleClips[visibleClips.length - 1] : c.clip;
-        var clipCount = visibleClips.length;
-        var segs = [];
-        for (var i = 0; i < CHALLENGER_UNLOCK_DAYS; i++) {
-          segs.push(React.createElement("div", { key: i, style: { flex: 1, height: 6, background: i < days ? cc.bar : "var(--gray-200)" } }));
+        var canOpen = !!(thumb && c.clip);
+        // ★ 2026-12-06：Bunny 每支影片都有一個幾秒鐘的無聲動態預覽（preview.webp），比載入播放器輕很多
+        var previewUrl = null;
+        if (thumb) {
+          var _tu = String(thumb.thumbnail_url || '');
+          if (/\/[0-9a-f-]{36}\/[^\/]+$/i.test(_tu)) previewUrl = _tu.replace(/\/[^\/]+$/, '/preview.webp');
+          else {
+            var _vid = _extractBunnyVideoId(thumb.media_url || '');
+            if (_vid) previewUrl = 'https://vz-cc68b17b-afb.b-cdn.net/' + _vid + '/preview.webp';
+          }
+          if (_isReportHidden(thumb)) previewUrl = null; // 被檢舉隱藏的不播
         }
-        // ★ 2026-11-22：邊框設計 A——每張卡片左邊 4px 分類色條＋較深的灰框（有沒有影片都一樣）
-        return React.createElement("div", { className: "challenger-card ch2" + (thumbClip ? "" : " ch2-noclip"), style: { borderLeft: "4px solid " + cc.bar } },
-          thumbClip
-            ? React.createElement("button", {
-                className: "ch2-thumb", "aria-label": "Watch " + displayName + "’s clips" + (clipCount > 1 ? " (" + clipCount + ")" : ""),
-                onClick: function(e) { e.stopPropagation(); setViewingChallengerKey(ckey); }
-              },
-                React.createElement(_ClipThumb, { url: thumbClip.thumbnail_url, mediaUrl: thumbClip.media_url, postId: thumbClip.id, createdAt: thumbClip.created_at,
-                  reported: _isReportHidden(thumbClip), reportedCover: !!(thumbClip.user_id && user && String(thumbClip.user_id) !== String(user.uid)) }),
-                React.createElement("span", { className: "ch2-play", "aria-hidden": "true" },
-                  React.createElement("svg", { width: 16, height: 16, viewBox: "0 0 24 24" }, React.createElement("path", { d: "M8 5v14l11-7z", fill: "#0a0a0a" }))),
-                clipCount > 1 && React.createElement("span", { className: "ch2-count" },
-                  React.createElement("svg", { width: 10, height: 10, viewBox: "0 0 24 24", fill: "none", stroke: "#fff", strokeWidth: 2.4, "aria-hidden": "true" },
-                    React.createElement("rect", { x: 7, y: 7, width: 13, height: 13 }), React.createElement("path", { d: "M4 16V4h12" })),
-                  clipCount),
-                thumbClip.created_at && React.createElement("span", { className: "ch2-date" }, _chAgo(thumbClip.created_at))
-              )
-            : null, // ★ 2026-11-22：沒有影片也能上榜，就不顯示縮圖
-          React.createElement("div", { className: "ch2-body" },
-            React.createElement("div", { className: "ch2-top" },
-              React.createElement("div", { className: "ch2-av", style: { background: cc.bg, color: cc.text } },
-                c.userAvatar
-                  ? React.createElement("img", { src: c.userAvatar, alt: "", onError: function(e) { e.target.style.display = "none"; } })
-                  : initials),
-              React.createElement("span", { className: "ch2-name" }, displayName),
-              React.createElement("span", { className: "ch2-cat", style: { color: cc.text } }, c.category || "Other")
-            ),
-            React.createElement("div", { className: "ch2-habit" }, habitLabel),
-            React.createElement("div", { style: { flex: 1 } }),
-            React.createElement("div", { className: "ch2-prog-row" },
-              React.createElement("span", { className: "ch2-days" }, days,
-                React.createElement("span", null, " / " + CHALLENGER_UNLOCK_DAYS + " check-ins")),
-              React.createElement("span", { className: "ch2-sub" }, subText)
-            ),
-            React.createElement("div", { className: "ch2-segs", role: "img", "aria-label": days + " of " + CHALLENGER_UNLOCK_DAYS + " check-in days" }, segs),
-            React.createElement("div", { className: "ch2-foot" },
-              React.createElement("button", {
-                className: "ch2-cheer" + (cheered ? " done" : ""),
-                onClick: function(e) { e.stopPropagation(); if (!cheered) handleCheer(c.userId, c.id); },
-                disabled: cheered
-              },
-                cheered ? "✓ Cheered" : React.createElement(React.Fragment, null,
-                  React.createElement("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinejoin: "round", "aria-hidden": "true" },
-                    React.createElement("path", { d: "M13 2L4 14h7l-1 8 9-12h-7z" })),
-                  "Cheer"))
-            )
-          )
+        var animate = !!(previewUrl && chFocusKey === ckey);
+        return React.createElement("div", {
+          "data-ckey": canOpen ? ckey : undefined,
+          onMouseEnter: (_chHoverDevice && canOpen) ? function() { setChFocusKey(ckey); } : undefined,
+          onMouseLeave: (_chHoverDevice && canOpen) ? function() { setChFocusKey(function(k) { return k === ckey ? null : k; }); } : undefined,
+          className: "chx-tile" + (big ? " big" : "") + (canOpen ? "" : " noclip"),
+          role: canOpen ? "button" : undefined, tabIndex: canOpen ? 0 : undefined,
+          "aria-label": canOpen ? ("Watch " + displayName + "’s clips") : undefined,
+          onClick: canOpen ? function() { setViewingChallengerKey(ckey); } : undefined,
+          onKeyDown: canOpen ? function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setViewingChallengerKey(ckey); } } : undefined,
+          style: canOpen ? undefined : { background: "linear-gradient(165deg," + cc.bg + "," + cc.bar + ")" }
+        },
+          thumb && React.createElement(_ClipThumb, { url: thumb.thumbnail_url, mediaUrl: thumb.media_url, postId: thumb.id, createdAt: thumb.created_at,
+            reported: _isReportHidden(thumb), reportedCover: !!(thumb.user_id && user && String(thumb.user_id) !== String(user.uid)) }),
+          !thumb && React.createElement("div", { className: "chx-initials", style: { color: cc.text } }, displayName.slice(0, 2).toUpperCase()),
+          animate && React.createElement("img", { key: "pv", className: "chx-preview", src: previewUrl, alt: "", "aria-hidden": "true",
+            onError: function(e) { e.target.style.display = "none"; } }),
+          c.featured && React.createElement("span", { className: "chx-badge" + (c.featuredLabel === 'partner' ? " partner" : "") }, c.featuredLabel === 'partner' ? "Partner" : "Featured"),
+          clips.length > 1 && React.createElement("span", { className: "chx-count" },
+            React.createElement("svg", { width: 10, height: 10, viewBox: "0 0 24 24", fill: "#fff", "aria-hidden": "true" }, React.createElement("path", { d: "M8 5v14l11-7z" })),
+            clips.length),
+          React.createElement("div", { className: "chx-ov" },
+            React.createElement("div", { className: "chx-who" },
+              c.userAvatar && React.createElement("img", { className: "chx-av", src: c.userAvatar, alt: "", onError: function(e) { e.target.style.display = "none"; } }),
+              React.createElement("span", { className: "chx-name" }, displayName)),
+            React.createElement("div", { className: "chx-habit" }, (c.name || "Habit challenge") + " · Day " + _chDayN(c)),
+            React.createElement("div", { className: "chx-foot" },
+              React.createElement("span", { className: "chx-cat" }, c.category || "Other"),
+              _cheerBtn(c, "chx-cheer")))
         );
       }
-      function SegSection(props) {
-        if (!props.list || props.list.length === 0) return null;
-        return React.createElement(React.Fragment, null,
-          React.createElement("div", { className: "challengers-seg-label" }, props.label),
-          props.list.map(function(c) { return React.createElement(ChallengerCard, { key: c.id + "_" + c.userId, challenger: c }); })
-        );
+      function _scrollFeat(dir) {
+        var el = chFeatRef.current;
+        if (!el) return;
+        el.scrollBy({ left: dir * Math.max(200, el.clientWidth * 0.8), behavior: 'smooth' });
       }
+      var _arrow = function(dir) {
+        return React.createElement("button", {
+          type: "button", className: "chx-arrow " + (dir < 0 ? "left" : "right"),
+          "aria-label": dir < 0 ? "Previous challengers" : "Next challengers",
+          onClick: function() { _scrollFeat(dir); }
+        }, React.createElement("svg", { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+          React.createElement("path", { d: dir < 0 ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6" })));
+      };
+
       return React.createElement(React.Fragment, null,
-        challengers.length === 0 && !challengersLoaded && React.createElement("div", { style: { textAlign: "center", padding: "48px 20px", color: "var(--gray-400)", fontSize: 13 } }, "Loading challengers\u2026"),
+        challengers.length === 0 && !challengersLoaded && React.createElement("div", { style: { textAlign: "center", padding: "48px 20px", color: "var(--gray-400)", fontSize: 13 } }, "Loading challengers…"),
         challengers.length === 0 && challengersLoaded && React.createElement("div", { style: { textAlign: "center", padding: "48px 20px", color: "var(--gray-400)", fontSize: 13 } },
-          React.createElement("div", { style: { fontSize: 36, marginBottom: 12 } }, "\ud83c\udfc6"),
+          React.createElement("div", { style: { fontSize: 36, marginBottom: 12 } }, "🏆"),
           React.createElement("div", null, "No active challengers right now"),
-          React.createElement("div", { style: { fontSize: 11, marginTop: 6 } }, "Check in on a public habit to appear here!") /* ★ 2026-11-22：上榜條件改成「至少打卡 1 次」（影片可有可無） */
+          React.createElement("div", { style: { fontSize: 11, marginTop: 6 } }, "Check in on a public habit to appear here!")
         ),
-        React.createElement(SegSection, { label: "\u26a1 About to unlock AI matching \u00b7 5\u20136 check-ins", list: almostUnlocking }),
-        React.createElement(SegSection, { label: "Building momentum \u00b7 3\u20134 check-ins", list: buildingMomentum }),
-        React.createElement(SegSection, { label: "\ud83c\udf31 Just started \u00b7 1\u20132 check-ins", list: justStarted }),
+        // ── 精選列 ──
+        _featured.length > 0 && React.createElement("section", { className: "chx-feat", "aria-label": "Featured challengers" },
+          React.createElement("div", { className: "chx-sec-hd" }, "Featured challengers"),
+          React.createElement("div", { className: "chx-feat-wrap" },
+            _featured.length > 1 && _arrow(-1),
+            React.createElement("div", { className: "chx-feat-row", ref: chFeatRef },
+              _featured.map(function(c) { return React.createElement(ChTile, { key: "f_" + c.id + "_" + c.userId, challenger: c, big: true }); })),
+            _featured.length > 1 && _arrow(1))
+        ),
+        // ── 分類＋排序 ──
+        _rest.length > 0 && React.createElement("div", { className: "chx-tools" },
+          React.createElement("div", { className: "chx-chips", role: "tablist", "aria-label": "Filter by category" },
+            _cats.map(function(k) {
+              return React.createElement("button", {
+                key: k, type: "button", role: "tab", "aria-selected": _cat === k ? "true" : "false",
+                className: "chx-chip" + (_cat === k ? " on" : ""),
+                onClick: function() { setChCat(k); setChallengerShown(20); }
+              }, k);
+            })),
+          React.createElement("select", {
+            className: "chx-sort", "aria-label": "Sort challengers", value: chSort,
+            onChange: function(e) { setChSort(e.target.value); setChallengerShown(20); }
+          },
+            React.createElement("option", { value: "trending" }, "Trending"),
+            React.createElement("option", { value: "new" }, "New"),
+            React.createElement("option", { value: "consistent" }, "Most consistent"))
+        ),
+        // ── 影片格 ──
+        _gridShown.length > 0 && React.createElement("div", { className: "chx-grid" },
+          _gridShown.map(function(c) { return React.createElement(ChTile, { key: c.id + "_" + c.userId, challenger: c }); })),
+        _rest.length > 0 && _withClip.length === 0 && _noClip.length === 0 && React.createElement("div", { style: { textAlign: "center", padding: "24px 12px", color: "var(--gray-400)", fontSize: 12 } }, "No challengers in " + _cat + " right now."),
+        // ── 沒有影片的人：收成一行 ──
+        _noClip.length > 0 && React.createElement("div", { className: "chx-also" },
+          React.createElement("div", { className: "chx-also-hd" }, "Also checking in"),
+          React.createElement("div", { className: "chx-also-list" },
+            _noClip.map(function(c) {
+              var dn = c.displayName || (c.userId ? c.userId.slice(0, 8) : "User");
+              var cc = getCatColours(c.category);
+              return React.createElement("div", { key: "n_" + c.id + "_" + c.userId, className: "chx-also-item" },
+                React.createElement("span", { className: "chx-also-av", style: { background: cc.bg, color: cc.text } },
+                  c.userAvatar ? React.createElement("img", { src: c.userAvatar, alt: "", onError: function(e) { e.target.style.display = "none"; } }) : dn.slice(0, 2).toUpperCase()),
+                React.createElement("span", { className: "chx-also-txt" },
+                  React.createElement("b", null, dn), " " + (c.name || "") + " · Day " + _chDayN(c)),
+                _cheerBtn(c, "chx-also-cheer"));
+            }))
+        ),
         React.createElement(InfiniteSentinel, {
-          hasMore: _chOrdered.length > challengerShown, dep: challengerShown,
+          hasMore: _withClip.length > challengerShown, dep: challengerShown,
           onLoadMore: function() { setChallengerShown(function(n) { return n + 20; }); }
         })
       );
@@ -16722,42 +17159,21 @@ function MainApp(_ref16) {
     }, /*#__PURE__*/React.createElement("strong", null, "\u26A1 Enable media uploads:"), " Fill in your info at the top of the code", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("code", null, "SUPABASE_URL"), " and ", /*#__PURE__*/React.createElement("code", null, "SUPABASE_ANON"), /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("a", {
       href: "https://supabase.com",
       target: "_blank"
-    }, "Sign up free on Cloudinary \u2192"), " (free forever plan)"), /*#__PURE__*/React.createElement("div", {
-      className: "profile-header"
-    }, /*#__PURE__*/React.createElement("div", {
-      className: "profile-avatar-wrap",
-      title: "Change Photo",
-      role: "button",
-      tabIndex: 0,
-      style: {cursor:"pointer"},
-      onClick: function(e) { e.preventDefault(); window._triggerFilePicker("_mpi_avatar"); },
-      onKeyDown: function(e) { if(e.key==="Enter"||e.key===" "){e.preventDefault();window._triggerFilePicker("_mpi_avatar");} }
-    }, avatarUrl ? /*#__PURE__*/React.createElement("img", {
-      src: avatarUrl,
-      className: "avatar-img",
-      alt: "Avatar"
-    }) : /*#__PURE__*/React.createElement("div", {
-      className: "profile-avatar"
-    }, uploadingAvatar ? '⟳' : ((_ref31 = user.displayName || user.email) === null || _ref31 === void 0 || (_ref31 = _ref31[0]) === null || _ref31 === void 0 ? void 0 : _ref31.toUpperCase()) || 'U'), /*#__PURE__*/React.createElement("div", {
-      className: "avatar-edit-overlay"
-    }, uploadingAvatar ? 'Uploading…' : 'Change Photo')),
-    !showUsernameEdit
-      ? /*#__PURE__*/React.createElement("div", { style:{ position:'relative', display:'flex', alignItems:'center', justifyContent:'center', marginBottom:4 } },
-          /*#__PURE__*/React.createElement("div", { className:"profile-name", style:{ marginBottom:0, textAlign:'center' } }, (auth.currentUser && auth.currentUser.displayName) || user.displayName || 'User'),
-          /*#__PURE__*/React.createElement("button", {
-            title:"Edit username",
-            style:{ position:'absolute', right:-24, top:'50%', transform:'translateY(-50%)', background:'none', border:'none', cursor:'pointer', padding:'2px 4px', color:'var(--gray-400)', lineHeight:1, flexShrink:0 },
-            onClick: function() {
-              setNewUsername((auth.currentUser && auth.currentUser.displayName) || user.displayName || '');
-              setUsernameEditStatus('');
-              setUsernameEditError('');
-              setShowUsernameEdit(true);
-            }
-          }, /*#__PURE__*/React.createElement("svg", { width:14, height:14, fill:"none", viewBox:"0 0 24 24", stroke:"currentColor", strokeWidth:2 },
-              /*#__PURE__*/React.createElement("path", { strokeLinecap:"round", strokeLinejoin:"round", d:"M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" })
-          ))
-        )
-      : /*#__PURE__*/React.createElement("div", { style:{ padding:'0 16px 12px', width:'100%', maxWidth:320, margin:'0 auto' } },
+    }, "Sign up free on Cloudinary \u2192"), " (free forever plan)"), // ★ 2026-12-06 Profile 改版：深藍個人資料卡＋四格統計＋每週打卡長條圖（見 ProfileOverview）
+    React.createElement(ProfileOverview, {
+      user: user, avatarUrl: avatarUrl, uploadingAvatar: uploadingAvatar,
+      displayName: (auth.currentUser && auth.currentUser.displayName) || user.displayName || 'User',
+      aiCredits: aiCredits, aiMax: AI_CREDIT_MAX, habits: habits,
+      onGoTab: function(t) { setActiveTab(t); },
+      onEditName: function() {
+        setNewUsername((auth.currentUser && auth.currentUser.displayName) || user.displayName || '');
+        setUsernameEditStatus('');
+        setUsernameEditError('');
+        setShowUsernameEdit(true);
+      }
+    }),
+    // 編輯使用者名稱（按卡片上的 Edit 才出現；表單沿用原本的）
+    showUsernameEdit && /*#__PURE__*/React.createElement("div", { style:{ padding:'0 16px 12px', width:'100%', maxWidth:320, margin:'0 auto' } },
           /*#__PURE__*/React.createElement("div", { style:{ fontSize:10, fontWeight:700, textTransform:'uppercase', letterSpacing:1, color:'var(--gray-500)', marginBottom:6, display:'flex', justifyContent:'space-between', alignItems:'center' } },
             "Edit Username",
             usernameEditStatus==='checking' && /*#__PURE__*/React.createElement("span", { style:{ fontSize:10, color:'var(--gray-400)', fontWeight:400 } }, "Checking…"),
@@ -16786,31 +17202,7 @@ function MainApp(_ref16) {
             }, "Cancel")
           ),
 
-        ),
-    /*#__PURE__*/React.createElement("div", {
-      className: "profile-email"
-    }, user.email), /*#__PURE__*/React.createElement("div", {
-      className: "profile-stats"
-    },
-    /*#__PURE__*/React.createElement("div", { className: "profile-stat" },
-      /*#__PURE__*/React.createElement("div", { className: "profile-stat-value" }, habits.length),
-      /*#__PURE__*/React.createElement("div", { className: "profile-stat-label" }, "Habits")
-    ),
-    /*#__PURE__*/React.createElement("div", { className: "profile-stat" },
-      // ★ 修正（2026-09）：這格從「Posts」（幾乎所有人都是 0，資訊量最低）換成
-      //   AI Credits 使用量。原本桌面版維持顯示 Posts（桌面版 AI Credits 已經在
-      //   DesktopHomeSidebar 看得到），但 Andy 要求 Profile 頁也統一顯示 AI credit，
-      //   所以桌面/手機都改成同一份資料，不再區分 isDesktop。
-      /*#__PURE__*/React.createElement("div", { className: "profile-stat-value", style: { color: '#3b82c4' } },
-        // ★ 2026-10：顯示目前 AI Credit 餘額/上限，跟 Home 側欄、Habit History 一致
-        aiCredits != null ? (aiCredits + "/" + AI_CREDIT_MAX) : "—"
-      ),
-      /*#__PURE__*/React.createElement("div", { className: "profile-stat-label" }, "AI Credits")
-    ),
-    /*#__PURE__*/React.createElement("div", { className: "profile-stat" },
-      /*#__PURE__*/React.createElement("div", { className: "profile-stat-value" }, rate, "%"),
-      /*#__PURE__*/React.createElement("div", { className: "profile-stat-label" }, "Completion")
-    ))), /*#__PURE__*/React.createElement("div", {
+        ), /*#__PURE__*/React.createElement("div", {
       className: "composer-wrap"
     }, /*#__PURE__*/React.createElement("textarea", {
       className: "composer-textarea",
@@ -16973,49 +17365,12 @@ function MainApp(_ref16) {
           React.createElement('span', { key: 'spin', style: { width: '12px', height: '12px', border: '2px solid rgba(255,255,255,0.35)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite', flexShrink: 0 } }),
           React.createElement('span', { key: 'txt' }, 'Posting…') // ★ 2026-11-08：審查關閉中，不再顯示「AI Reviewing」
         ]
-      : (postMedia !== null && postMedia !== void 0 && postMedia.uploading ? 'Uploading…' : 'Post'))))), /*#__PURE__*/React.createElement("div", {
-      className: "my-posts-section"
-    }, myPosts.length > 0 && /*#__PURE__*/React.createElement("div", {
-      className: "section-title"
-    }, "My Posts"), myPosts.slice(0, 3).map(function (p) {
-      var likedBy = Array.isArray(p.likedBy) ? p.likedBy : [];
-      var liked = isFirebaseConfigured ? likedBy.includes(user.uid) : p.liked || false;
-      return /*#__PURE__*/React.createElement(FeedCard, {
-        key: p.id,
-        post: Object.assign({}, p, { liked: liked, likes: p.likes || 0 }),
-        currentUser: user,
-        onLike: handleLikeFeed,
-        onReport: null,
-        onDelete: handleDeletePost
-      });
-    }), (myPostTotal != null ? myPostTotal : myPosts.length) > 3 && /*#__PURE__*/React.createElement("button", {
-      className: "view-all-posts-btn",
-      onClick: function onClick() { return setShowAllPosts(true); }
-    }, "View all posts (", (myPostTotal != null ? myPostTotal : myPosts.length), ")  →"), /*#__PURE__*/React.createElement("button", {
-      className: "view-all-posts-btn",
-      style: { marginTop: 8, background: 'var(--gray-800)' },
-      onClick: function onClick() { return setShowAllComments(true); }
-    }, "View all comments  →"), myPosts.length === 0 && /*#__PURE__*/React.createElement("div", {
-      className: "empty-state",
-      style: {
-        paddingTop: 32
-      }
-    }, /*#__PURE__*/React.createElement("svg", {
-      fill: "none",
-      viewBox: "0 0 24 24",
-      stroke: "currentColor",
-      style: {
-        width: 36,
-        height: 36,
-        margin: '0 auto 12px',
-        opacity: .2
-      }
-    }, /*#__PURE__*/React.createElement("path", {
-      strokeLinecap: "round",
-      strokeLinejoin: "round",
-      strokeWidth: 1.5,
-      d: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-    })), /*#__PURE__*/React.createElement("h3", null, "No posts yet"), /*#__PURE__*/React.createElement("p", null, "Share your first post and start your habit journey"))),
+      : (postMedia !== null && postMedia !== void 0 && postMedia.uploading ? 'Uploading…' : 'Post'))))), // ★ 2026-12-06：「My Posts」原本直接放 3 篇完整貼文、篇幅很大 → 改成 Posts／Comments 分頁（3 欄小格＋最近 3 則留言）
+    React.createElement(ProfilePostsTabs, {
+      user: user, posts: myPosts, postTotal: myPostTotal, reloadKey: myPosts.length,
+      onShowAllPosts: function() { setShowAllPosts(true); },
+      onShowAllComments: function() { setShowAllComments(true); }
+    }),
       // ★ 2026-09 修復：補回 Habit History 入口。之前拿掉的其實只是舊版
       //   Analytics 區塊裡唯一還有用的 AI Search Credits widget（已經搬去
       //   Home 頁），卻連帶把 Habit History 唯一的入口一起拿掉，變成功能
@@ -23182,13 +23537,47 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
   //   退回純色漸層色塊（跟排版 mockup 一致），不會因為缺圖就整個不顯示。
   // ★ 2026-11-08：固定 3 格、IG 風無邊框（2px 間隔）。影片不到 3 支時補「No clip yet」空格，
   //   不會再出現「只有 1 支影片就撐滿整個報告寬度」的情況；一支都沒有也照樣留 3 格。
+  // ★ 2026-12-06：報告裡的影片是配對當下存的快照（postId＋網址）。本人之後刪掉、或影片被隱藏，
+  //   快照不會跟著變——所以每次畫報告時，背景查一次這幾支還在不在，不在的換成「Clip removed」。
+  //   配對結果、收到的邀請、Buddies 的 Match report、存起來的名單都走這裡，一次處理到。
+  var _clipAliveCache = {};   // postId → true（還在）／false（已刪除或隱藏）
+  function _pruneReportClips(secId, ids) {
+    var c = window._supabaseClient;
+    var unknown = ids.filter(function(id) { return !(id in _clipAliveCache); });
+    var apply = function() {
+      var sec = document.getElementById(secId);
+      if (!sec) return;
+      sec.querySelectorAll('[data-clip-post]').forEach(function(el) {
+        if (_clipAliveCache[el.getAttribute('data-clip-post')] === false) {
+          el.outerHTML = '<div style="aspect-ratio:4/5;background:#151515;border:1px dashed #333;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#737373;">Clip removed</div>';
+        }
+      });
+    };
+    if (!unknown.length) { apply(); return; }
+    if (!c) return;
+    c.from('posts').select('id, moderation_status, report_hidden').in('id', unknown).then(function(r) {
+      if (!r || r.error) return; // 查不到就維持原樣，不要誤刪
+      var alive = {};
+      (r.data || []).forEach(function(p) { alive[String(p.id)] = p.moderation_status !== 'hidden' && !p.report_hidden; });
+      unknown.forEach(function(id) { _clipAliveCache[id] = !!alive[id]; });
+      apply();
+    }, function() {});
+  }
+  // 本人在這個分頁刪掉影片 → 快取標成已刪除
+  window.addEventListener('famstreak:clipDeleted', function(ev) {
+    var pid = ev && ev.detail && ev.detail.postId;
+    if (pid != null) _clipAliveCache[String(pid)] = false;
+  });
   function _renderClipsSection(m, av) {
     var clips = (m && Array.isArray(m.clips)) ? m.clips.slice(0, 3) : [];
     var tiles = clips.map(function(c) { return _renderClipTile(c, av); });
+    var _secId = 'rcs-' + Math.random().toString(36).slice(2, 9);
+    var _ids = clips.map(function(c) { return c && c.postId != null ? String(c.postId) : null; }).filter(Boolean);
+    if (_ids.length) setTimeout(function() { _pruneReportClips(_secId, _ids); }, 0);
     for (var i = clips.length; i < 3; i++) {
       tiles.push('<div style="aspect-ratio:4/5;background:#151515;border:1px dashed #333;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#737373;">No clip yet</div>');
     }
-    return '<div style="padding:12px 16px;border-bottom:1px solid #111;">' +
+    return '<div id="' + _secId + '" style="padding:12px 16px;border-bottom:1px solid #111;">' +
       '<div style="font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#777;margin-bottom:10px;display:flex;align-items:baseline;justify-content:space-between;">' +
         '<span>Challenge clips</span>' +
         (clips.length ? '<span style="color:#444;letter-spacing:.5px;text-transform:none;font-weight:600;">' + (clips.some(function(c) { return c.views != null; }) ? ('Top ' + clips.length + ' by views') : ('Latest ' + clips.length)) + '</span>' : '') +
@@ -23206,7 +23595,8 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     var safeUrl = String(c.mediaUrl || '').replace(/'/g, "\\'");
     var _dLbl = '';
     if (c.createdAt) { try { _dLbl = new Date(c.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (_e) {} }
-    return '<div onclick="window._mrcPlayClip(\'' + safeUrl + '\')" style="position:relative;aspect-ratio:4/5;overflow:hidden;cursor:pointer;' + bg + '">' +
+    var _pidAttr = (c && c.postId != null) ? (' data-clip-post="' + String(c.postId).replace(/"/g, '') + '"') : '';
+    return '<div' + _pidAttr + ' onclick="window._mrcPlayClip(\'' + safeUrl + '\')" style="position:relative;aspect-ratio:4/5;overflow:hidden;cursor:pointer;' + bg + '">' +
       (_dLbl ? '<div style="position:absolute;top:5px;right:5px;font-size:9px;font-weight:700;color:#fff;background:rgba(0,0,0,.65);border-radius:3px;padding:2px 6px;">' + _dLbl + '</div>' : '') +
       '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;">▶</div>' +
       (c.views != null ? '<div style="position:absolute;bottom:5px;left:5px;font-size:9px;font-weight:700;color:#fff;background:rgba(0,0,0,.6);border-radius:4px;padding:3px 5px;font-family:var(--din);">👁 ' + _fmtViews(c.views) + '</div>' : '') +
