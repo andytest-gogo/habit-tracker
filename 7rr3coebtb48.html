@@ -386,7 +386,7 @@ textarea.adm-input{min-height:92px;resize:vertical;line-height:1.55}
         <div class="stat dark"><div class="stat-lbl">Total Users</div><div class="stat-val" id="sUsers">—</div><div class="stat-note">Registered</div></div>
         <div class="stat" style="border-left:3px solid #4ade80"><div class="stat-lbl">Active Pairs</div><div class="stat-val" id="sActivePairs" style="color:#16a34a">—</div><div class="stat-note">Live partnerships</div></div>
         <div class="stat" style="border-left:3px solid #60a5fa"><div class="stat-lbl">Today's Check-ins</div><div class="stat-val" id="sTodayCheckins" style="color:#2563eb">—</div><div class="stat-note">Habit logs today</div></div>
-        <div class="stat" style="border-left:3px solid #f97316"><div class="stat-lbl">Challengers Active</div><div class="stat-val" id="sChallengers" style="color:#ea580c">—</div><div class="stat-note">In 21-day challenge</div></div>
+        <div class="stat" style="border-left:3px solid #f97316"><div class="stat-lbl">On Challengers</div><div class="stat-val" id="sChallengers" style="color:#ea580c">—</div><div class="stat-note">Public habits with a clip, not ended</div></div>
       </div>
       <div class="chart-row">
         <div class="chart-box"><div class="chart-ttl">Habit Category Distribution</div><div class="chart-wrap"><canvas id="chartCat"></canvas></div></div>
@@ -2539,16 +2539,36 @@ function renderStats(){
   var todayISO = new Date().toISOString().slice(0,10);
   Promise.all([
     _supabase.from('pairs').select('id', { count: 'exact', head: true }).eq('status','active'),
-    _supabase.from('habits').select('id', { count: 'exact', head: true }).gte('streak',1).lt('streak',21),
-    _supabase.from('habits').select('checked_dates').neq('checked_dates', null)
+    // ★ 2026-12-06：舊的「連續 1～20 天＝21 天挑戰中」規則已經不存在，改成近似 App 的
+    //   Challengers 上榜條件：非私密、還沒到期、至少打卡 1 天、至少 1 支公開且沒被隱藏的習慣影片。
+    //   （App 另外還會把「中斷太久」的暫時下榜，後台這裡不算那一項，所以數字可能略多一點。）
+    _supabase.from('habits').select('id, challenge_visibility, time_range, checked_dates, today_counts'),
+    _supabase.from('habits').select('checked_dates').neq('checked_dates', null),
+    _supabase.from('posts').select('habit_id, moderation_status').eq('is_habit_clip', true).eq('clip_visibility', 'everyone')
   ]).then(function(results) {
     el=document.getElementById('sActivePairs');
     if(el) el.textContent = results[0].count || 0;
+    var _clipHabits = {};
+    ((results[3] && results[3].data) || []).forEach(function(p) {
+      if (p.habit_id && p.moderation_status !== 'hidden') _clipHabits[String(p.habit_id)] = true;
+    });
+    var _localToday = (function(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
+    var onCh = 0;
+    ((results[1] && results[1].data) || []).forEach(function(h) {
+      if (h.challenge_visibility === 'private') return;
+      if (!_clipHabits[String(h.id)]) return;
+      var parts = String(h.time_range || '').split(/～|~/).map(function(x){ return x.trim().replace(/\//g,'-'); });
+      if (parts[1] && parts[1] < _localToday) return; // 已到期
+      var days = (Array.isArray(h.checked_dates) ? h.checked_dates.length : 0);
+      if (!days) { var tc = h.today_counts || {}; days = Object.keys(tc).filter(function(k){ return (tc[k]||0) >= 1; }).length; }
+      if (!days) return;
+      onCh++;
+    });
     el=document.getElementById('sChallengers');
-    if(el) el.textContent = results[1].count || 0;
+    if(el) el.textContent = (results[1] && results[1].error) ? '—' : onCh;
     // Count today's check-ins across all habits
     var todayCheckins = 0;
-    (results[2].data||[]).forEach(function(h) {
+    ((results[2] && results[2].data)||[]).forEach(function(h) {
       if (Array.isArray(h.checked_dates) && h.checked_dates.includes(todayISO)) todayCheckins++;
     });
     el=document.getElementById('sTodayCheckins');
@@ -3081,18 +3101,52 @@ function renderHabits(f){
     var g=groups[uid];
     var rows=g.habits.map(function(h){
       var r=calcRate(h);
-      return '<tr><td><strong>'+htmlEsc(h.name||'—')+'</strong></td>'+
+      // ★ 2026-12-06：Challengers 精選設定（Off／Featured／Partner＋排序）
+      var _fl = h.featuredLabel || h.featured_label, _fr = (h.featuredRank != null ? h.featuredRank : h.featured_rank) || 0;
+      var _fv = h.featured ? (_fl === 'partner' ? 'partner' : 'featured') : 'off';
+      var _hid = htmlEsc(String(h.id));
+      return '<tr'+(h.featured?' style="background:#fdf8ec"':'')+'><td><strong>'+htmlEsc(h.name||'—')+'</strong></td>'+
         '<td><span class="badge">'+htmlEsc(h.category||'—')+'</span></td>'+
         '<td style="font-size:11px">'+(h.freqLabel||'Daily')+'</td>'+
         '<td style="font-family:var(--mono);font-size:11px">'+(h.streak||0)+' days</td>'+
-        '<td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:'+r+'%"></div></div><div class="bar-pct">'+r+'%</div></div></td></tr>';
+        '<td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:'+r+'%"></div></div><div class="bar-pct">'+r+'%</div></div></td>'+
+        '<td style="white-space:nowrap">'+
+          '<select onchange="setHabitFeatured(\''+_hid+'\', this.value, null)" style="font-size:11px;padding:3px 4px;font-family:var(--font)" title="Challengers featured row">'+
+            '<option value="off"'+(_fv==='off'?' selected':'')+'>Off</option>'+
+            '<option value="featured"'+(_fv==='featured'?' selected':'')+'>Featured</option>'+
+            '<option value="partner"'+(_fv==='partner'?' selected':'')+'>Partner</option>'+
+          '</select>'+
+          (h.featured ? ' <input type="number" min="0" value="'+_fr+'" onchange="setHabitFeatured(\''+_hid+'\', null, this.value)" title="Order (smaller shows first)" style="width:48px;font-size:11px;padding:3px 4px;font-family:var(--mono)">' : '')+
+        '</td></tr>';
     }).join('');
     return '<div class="tbl-card" style="margin-bottom:14px">'+
       '<div class="tbl-hd"><div class="uc">'+avatarHtml(uid, g.name)+'<div class="tbl-ttl">'+htmlEsc(g.name)+'</div></div>'+
       '<div class="tbl-cnt">'+g.habits.length+' habit(s)</div></div>'+
-      '<table><thead><tr><th>Habit Name</th><th>Category</th><th>Frequency</th><th>Streak</th><th>Completion</th></tr></thead>'+
+      '<table><thead><tr><th>Habit Name</th><th>Category</th><th>Frequency</th><th>Streak</th><th>Completion</th><th title="Featured row on the Challengers page. Use Partner for creators you compensate in any way (money, perks, free premium).">Challengers featured</th></tr></thead>'+
       '<tbody>'+rows+'</tbody></table></div>';
   }).join('');
+}
+
+// ★ 2026-12-06：設定 Challengers 精選
+//   mode：'off' | 'featured' | 'partner'（null = 不改）；rank：排序數字（null = 不改）
+//   Partner：有給創作者任何回報（付費、免費會員、送東西）時用，卡片標籤會寫 Partner（美國／歐盟廣告揭露規範）
+//   需要先跑 featured_challengers.sql（加欄位＋只有管理員能改的保護）
+function setHabitFeatured(habitId, mode, rank){
+  var patch = {};
+  if (mode !== null) {
+    patch.featured = mode !== 'off';
+    if (mode !== 'off') patch.featured_label = mode;
+  }
+  if (rank !== null) patch.featured_rank = Math.max(0, parseInt(rank, 10) || 0);
+  _supabase.from('habits').update(patch).eq('id', habitId).select('id, featured, featured_label, featured_rank').then(function(r){
+    if (r.error) { showToast('Save failed: ' + r.error.message + ' (did you run featured_challengers.sql?)'); return; }
+    if (!r.data || !r.data.length) { showToast('Not saved — check the habits_admin_update policy in featured_challengers.sql'); return; }
+    var row = r.data[0];
+    var h = allHabits.find(function(x){ return String(x.id) === String(habitId); });
+    if (h) { h.featured = row.featured; h.featuredLabel = row.featured_label; h.featuredRank = row.featured_rank; }
+    showToast(row.featured ? ('Shown on Challengers as ' + (row.featured_label === 'partner' ? 'Partner' : 'Featured')) : 'Removed from featured');
+    renderHabits(document.getElementById('habitSearch').value || '');
+  });
 }
 
 function calcRate(h){

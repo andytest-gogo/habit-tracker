@@ -14296,6 +14296,8 @@ function MainApp(_ref16) {
   // ★ 2026-12-06：Challengers 動態預覽——同一時間只有一格在動
   //   電腦（有滑鼠）：滑鼠移到哪一格就動哪一格；手機（觸控）：最靠近螢幕中間的那一格
   var [chFocusKey, setChFocusKey] = React.useState(null);
+  // ★ 2026-12-08：MP4 預覽讀不到時用來觸發重畫、改用 preview.webp
+  var [chTick, setChTick] = React.useState(0);
   var _chHoverDevice = React.useMemo(function() {
     try { return window.matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (e) { return false; }
   }, []);
@@ -17325,6 +17327,11 @@ function MainApp(_ref16) {
           if (_isReportHidden(thumb)) previewUrl = null; // 被檢舉隱藏的不播
         }
         var animate = !!(previewUrl && chFocusKey === ckey);
+        // ★ 2026-12-08：preview.webp 是 Bunny 自動產生的「小尺寸、低影格」動畫縮圖，本來就很糊。
+        //   改用 Bunny 的高畫質預覽動畫 preview_hq.mp4（同樣是幾秒無聲，但解析度和影格都高很多）；
+        //   讀不到（較舊的影片可能沒有）就自動退回 preview.webp。
+        var _pvGuid = previewUrl ? (previewUrl.match(/\/([0-9a-f-]{36})\/preview\.webp$/i) || [])[1] : null;
+        var mp4Url = (_pvGuid && !(window._chMp4Bad && window._chMp4Bad[_pvGuid])) ? ('https://vz-cc68b17b-afb.b-cdn.net/' + _pvGuid + '/preview_hq.mp4') : null;
         return React.createElement("div", {
           "data-ckey": canOpen ? ckey : undefined,
           onMouseEnter: (_chHoverDevice && canOpen) ? function() { setChFocusKey(ckey); } : undefined,
@@ -17339,7 +17346,14 @@ function MainApp(_ref16) {
           thumb && React.createElement(_ClipThumb, { url: thumb.thumbnail_url, mediaUrl: thumb.media_url, postId: thumb.id, createdAt: thumb.created_at,
             reported: _isReportHidden(thumb), reportedCover: !!(thumb.user_id && user && String(thumb.user_id) !== String(user.uid)) }),
           !thumb && React.createElement("div", { className: "chx-initials", style: { color: cc.text } }, displayName.slice(0, 2).toUpperCase()),
-          animate && React.createElement("img", { key: "pv", className: "chx-preview", src: previewUrl, alt: "", "aria-hidden": "true",
+          animate && mp4Url && React.createElement("video", { key: "pvv", className: "chx-preview", src: mp4Url, muted: true, autoPlay: true, loop: true, playsInline: true, preload: "auto", "aria-hidden": "true",
+            ref: function(el) { if (el) { el.muted = true; var pr = el.play && el.play(); if (pr && pr.catch) pr.catch(function() {}); } },
+            onError: function() {
+              window._chMp4Bad = window._chMp4Bad || {};
+              window._chMp4Bad[_pvGuid] = true;
+              setChTick(function(n) { return n + 1; });
+            } }),
+          animate && !mp4Url && React.createElement("img", { key: "pv", className: "chx-preview", src: previewUrl, alt: "", "aria-hidden": "true",
             onError: function(e) { e.target.style.display = "none"; } }),
           c.featured && React.createElement("span", { className: "chx-badge" + (c.featuredLabel === 'partner' ? " partner" : "") }, c.featuredLabel === 'partner' ? "Partner" : "Featured"),
           clips.length > 1 && React.createElement("span", { className: "chx-count" },
