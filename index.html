@@ -929,6 +929,8 @@
         .chx-tile > div:first-child img, .chx-tile img:not(.chx-av) { width:100%; height:100%; object-fit:cover; display:block; }
         .chx-tile > *:first-child:not(.chx-initials):not(.chx-badge) { position:absolute; inset:0; width:100%; height:100%; }
         .chx-preview { position:absolute !important; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; animation:chxFade .25s ease; }
+        .chx-preview.vid { opacity:0; animation:none; transition:opacity .25s ease; }
+        .chx-preview.vid.ready { opacity:1; }
         @keyframes chxFade { from { opacity:0; } to { opacity:1; } }
         .chx-initials { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:800; font-family:var(--din,'Barlow Condensed',sans-serif); opacity:.85; }
         .chx-badge { position:absolute; top:8px; left:8px; z-index:2; font-size:9.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; background:#C7A868; color:#2C2C2A; padding:3px 8px; border-radius:10px; }
@@ -8176,6 +8178,64 @@ function _useHistoryLayer(onClose, active) {
    ProfilePostsTabs：Posts／Comments 分頁（貼文排成 3 欄小格、留言顯示最近 3 則）
    數字更新時機：打開 Profile 時、App 從背景切回來時、自己刪影片／刪貼文之後 */
 function _pfWeekStart(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return x; }
+// ★ 2026-12-08：Community 貼文列表——放在全域，元件身分固定，MainApp 重畫時不會把整個列表拆掉重建
+//   （以前在 renderFeed 裡面定義，每次重畫都是新元件，貼文圖片會重新載入、一直閃）。
+function CommunityTab(props) {
+      var user = props.user;
+      var handleLikeFeed = props.onLike, handleDeletePost = props.onDelete, handleLoadMore = props.onLoadMore;
+      var feedPosts = props.feedPosts;
+      var feedHasMore = props.feedHasMore;
+      var feedLoadingMore = props.feedLoadingMore;
+      // ── Umami: 貼文瀏覽深度追蹤（記錄最深看到第幾篇，離開時上報）──
+      React.useEffect(function() {
+        if (typeof window.umami === 'undefined') return;
+        var _maxSeen = 0;
+        var _reported = false;
+        var _cards = document.querySelectorAll('.feed-card, [data-feed-card]');
+        if (_cards.length === 0) return;
+        var _observer = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (!entry.isIntersecting) return;
+            var idx = Array.prototype.indexOf.call(_cards, entry.target) + 1;
+            if (idx > _maxSeen) _maxSeen = idx;
+          });
+        }, { threshold: 0.5 });
+        _cards.forEach(function(c) { _observer.observe(c); });
+        // 離開 community tab 或元件卸載時上報
+        return function() {
+          _observer.disconnect();
+          if (!_reported && _maxSeen > 0) {
+            _reported = true;
+            window.umami.track('community_post_depth', { posts_seen: _maxSeen, total_posts: _cards.length });
+          }
+        };
+      }, [feedPosts.length]);
+      return React.createElement(React.Fragment, null,
+        feedPosts.length === 0 && React.createElement("div", { className: "empty-state" },
+          React.createElement(ChatIcon, null),
+          React.createElement("h3", null, "No posts yet"),
+          React.createElement("p", null, "Go to your Profile to publish your first post!")
+        ),
+        feedPosts.filter(function(post) { return !_isBlockedUser(post.userId || post.user_id); }).map(function(post) {
+          var likedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
+          var liked = isFirebaseConfigured ? likedBy.includes(user.uid) : post.liked || false;
+          return React.createElement(FeedCard, {
+            key: post.id,
+            collapsibleMedia: true, // ★ 2026-11-08：Community 照片／影片預設收合
+            post: Object.assign({}, post, { liked: liked, likes: post.likes || 0 }),
+            currentUser: user, onLike: handleLikeFeed,
+            onReport: function(p) { if (typeof window.openReportModal === "function") window.openReportModal(p); },
+            onDelete: handleDeletePost
+          });
+        }),
+        // ★ 2026-11-22：改成滑到底自動載入（原本是 Load More Posts 按鈕）
+        feedPosts.length > 0 && React.createElement(InfiniteSentinel, {
+          hasMore: feedHasMore, loading: feedLoadingMore, onLoadMore: handleLoadMore, dep: feedPosts.length,
+          endText: "\u2014 All posts loaded \u2014"
+        })
+      );
+    }
+
 /* ★ 2026-12-06：改使用者名稱（Profile 卡片上直接改）
    同步更新所有存了名字副本的地方：
      users（後台／配對報告讀這裡）、usernames（唯一性保留）、Auth metadata、
@@ -17178,60 +17238,9 @@ function MainApp(_ref16) {
     }));
   };
   var renderFeed = function renderFeed() {
-    // CommunityTab 是真正的 React 元件，才能合法使用 useEffect
-    var CommunityTab = function(props) {
-      var feedPosts = props.feedPosts;
-      var feedHasMore = props.feedHasMore;
-      var feedLoadingMore = props.feedLoadingMore;
-      // ── Umami: 貼文瀏覽深度追蹤（記錄最深看到第幾篇，離開時上報）──
-      React.useEffect(function() {
-        if (typeof window.umami === 'undefined') return;
-        var _maxSeen = 0;
-        var _reported = false;
-        var _cards = document.querySelectorAll('.feed-card, [data-feed-card]');
-        if (_cards.length === 0) return;
-        var _observer = new IntersectionObserver(function(entries) {
-          entries.forEach(function(entry) {
-            if (!entry.isIntersecting) return;
-            var idx = Array.prototype.indexOf.call(_cards, entry.target) + 1;
-            if (idx > _maxSeen) _maxSeen = idx;
-          });
-        }, { threshold: 0.5 });
-        _cards.forEach(function(c) { _observer.observe(c); });
-        // 離開 community tab 或元件卸載時上報
-        return function() {
-          _observer.disconnect();
-          if (!_reported && _maxSeen > 0) {
-            _reported = true;
-            window.umami.track('community_post_depth', { posts_seen: _maxSeen, total_posts: _cards.length });
-          }
-        };
-      }, [feedPosts.length]);
-      return React.createElement(React.Fragment, null,
-        feedPosts.length === 0 && React.createElement("div", { className: "empty-state" },
-          React.createElement(ChatIcon, null),
-          React.createElement("h3", null, "No posts yet"),
-          React.createElement("p", null, "Go to your Profile to publish your first post!")
-        ),
-        feedPosts.filter(function(post) { return !_isBlockedUser(post.userId || post.user_id); }).map(function(post) {
-          var likedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
-          var liked = isFirebaseConfigured ? likedBy.includes(user.uid) : post.liked || false;
-          return React.createElement(FeedCard, {
-            key: post.id,
-            collapsibleMedia: true, // ★ 2026-11-08：Community 照片／影片預設收合
-            post: Object.assign({}, post, { liked: liked, likes: post.likes || 0 }),
-            currentUser: user, onLike: handleLikeFeed,
-            onReport: function(p) { if (typeof window.openReportModal === "function") window.openReportModal(p); },
-            onDelete: handleDeletePost
-          });
-        }),
-        // ★ 2026-11-22：改成滑到底自動載入（原本是 Load More Posts 按鈕）
-        feedPosts.length > 0 && React.createElement(InfiniteSentinel, {
-          hasMore: feedHasMore, loading: feedLoadingMore, onLoadMore: handleLoadMore, dep: feedPosts.length,
-          endText: "\u2014 All posts loaded \u2014"
-        })
-      );
-    };
+    // ★ 2026-12-08：CommunityTab 搬到 MainApp 外面（見全域的 CommunityTab）。
+    //   以前定義在這裡，MainApp 每重畫一次就產生一個「新的元件」，React 會把整個 Community 列表
+    //   拆掉重建——貼文圖片跟著重新載入，所以切到 Community 時圖片會閃好幾下。
 
     var renderChallengersTab = function() {
       // ★ 改成對齊實際範圍：loadChallengers() 的 Filter2 本來就只留 1 <= days < PARTNER_UNLOCK_DAYS(7)，
@@ -17332,7 +17341,10 @@ function MainApp(_ref16) {
         //   讀不到（較舊的影片可能沒有）就自動退回 preview.webp。
         var _pvGuid = previewUrl ? (previewUrl.match(/\/([0-9a-f-]{36})\/preview\.webp$/i) || [])[1] : null;
         var mp4Url = (_pvGuid && !(window._chMp4Bad && window._chMp4Bad[_pvGuid])) ? ('https://vz-cc68b17b-afb.b-cdn.net/' + _pvGuid + '/preview_hq.mp4') : null;
+        // ★ 2026-12-08：ChTile 改成「直接呼叫的函式」而不是元件——它定義在 render 裡，
+        //   當元件用的話每次重畫都會整張卡拆掉重建，縮圖會閃、預覽影片會一直從頭播。
         return React.createElement("div", {
+          key: props._key,
           "data-ckey": canOpen ? ckey : undefined,
           onMouseEnter: (_chHoverDevice && canOpen) ? function() { setChFocusKey(ckey); } : undefined,
           onMouseLeave: (_chHoverDevice && canOpen) ? function() { setChFocusKey(function(k) { return k === ckey ? null : k; }); } : undefined,
@@ -17346,8 +17358,26 @@ function MainApp(_ref16) {
           thumb && React.createElement(_ClipThumb, { url: thumb.thumbnail_url, mediaUrl: thumb.media_url, postId: thumb.id, createdAt: thumb.created_at,
             reported: _isReportHidden(thumb), reportedCover: !!(thumb.user_id && user && String(thumb.user_id) !== String(user.uid)) }),
           !thumb && React.createElement("div", { className: "chx-initials", style: { color: cc.text } }, displayName.slice(0, 2).toUpperCase()),
-          animate && mp4Url && React.createElement("video", { key: "pvv", className: "chx-preview", src: mp4Url, muted: true, autoPlay: true, loop: true, playsInline: true, preload: "auto", "aria-hidden": "true",
-            ref: function(el) { if (el) { el.muted = true; var pr = el.play && el.play(); if (pr && pr.catch) pr.catch(function() {}); } },
+          // ★ 2026-12-08：第一次停上去會卡、一直重複同一小段——影片還沒緩衝夠就開始播。
+          //   改成先在背景下載、保持透明，等「可以順順播完」(canplaythrough) 才從頭播放並淡入；
+          //   等待期間底下的縮圖照常顯示。網路慢、瀏覽器不觸發 canplaythrough 時，1.5 秒後有資料就先播。
+          animate && mp4Url && React.createElement("video", { key: "pvv", className: "chx-preview vid", src: mp4Url, muted: true, loop: true, playsInline: true, preload: "auto", "aria-hidden": "true",
+            ref: function(el) {
+              if (!el || el._fsInit) return;
+              el._fsInit = true;
+              el.muted = true;
+              var started = false;
+              var go = function() {
+                if (started) return; started = true;
+                try { el.currentTime = 0; } catch (e) {}
+                var pr = el.play && el.play();
+                if (pr && pr.catch) pr.catch(function() {});
+                el.classList.add('ready');
+              };
+              el.addEventListener('canplaythrough', go, { once: true });
+              setTimeout(function() { if (!started && el.isConnected && el.readyState >= 3) go(); }, 1500);
+              try { el.load(); } catch (e) {}
+            },
             onError: function() {
               window._chMp4Bad = window._chMp4Bad || {};
               window._chMp4Bad[_pvGuid] = true;
@@ -17396,7 +17426,7 @@ function MainApp(_ref16) {
           React.createElement("div", { className: "chx-feat-wrap" },
             _featured.length > 1 && _arrow(-1),
             React.createElement("div", { className: "chx-feat-row", ref: chFeatRef },
-              _featured.map(function(c) { return React.createElement(ChTile, { key: "f_" + c.id + "_" + c.userId, challenger: c, big: true }); })),
+              _featured.map(function(c) { return ChTile({ _key: "f_" + c.id + "_" + c.userId, challenger: c, big: true }); })),
             _featured.length > 1 && _arrow(1))
         ),
         // ── 分類＋排序 ──
@@ -17419,7 +17449,7 @@ function MainApp(_ref16) {
         ),
         // ── 影片格 ──
         _gridShown.length > 0 && React.createElement("div", { className: "chx-grid" },
-          _gridShown.map(function(c) { return React.createElement(ChTile, { key: c.id + "_" + c.userId, challenger: c }); })),
+          _gridShown.map(function(c) { return ChTile({ _key: c.id + "_" + c.userId, challenger: c }); })),
         _rest.length > 0 && _withClip.length === 0 && _noClip.length === 0 && React.createElement("div", { style: { textAlign: "center", padding: "24px 12px", color: "var(--gray-400)", fontSize: 12 } }, "No challengers in " + _cat + " right now."),
         // ── 沒有影片的人：收成一行 ──
         _noClip.length > 0 && React.createElement("div", { className: "chx-also" },
@@ -17455,7 +17485,7 @@ function MainApp(_ref16) {
         }, "Challengers")
       ),
       React.createElement("div", { style: { padding: "12px 0" } },
-        feedSubTab === "community" ? React.createElement(CommunityTab, { feedPosts: feedPosts, feedHasMore: feedHasMore, feedLoadingMore: feedLoadingMore }) : renderChallengersTab()
+        feedSubTab === "community" ? React.createElement(CommunityTab, { feedPosts: feedPosts, feedHasMore: feedHasMore, feedLoadingMore: feedLoadingMore, user: user, onLike: handleLikeFeed, onDelete: handleDeletePost, onLoadMore: handleLoadMore }) : renderChallengersTab()
       ),
       viewingChallengerKey ? (function() {
         var _c = challengers.find(function(x) { return (x.userId + '_' + x.id) === viewingChallengerKey; });
@@ -18006,7 +18036,8 @@ function MainApp(_ref16) {
     }, "Sign Out")
   )),
   // ★ 2026-10-29：桌面版上方搜尋列（DesktopTopbar）拿掉——搜尋從來沒接上真正的功能，新增按鈕已移到左側選單
-  (isDesktop && _subPage) ? /*#__PURE__*/React.createElement("div", { className: "desktop-content" }, _withNotifSide(_subPage)) : _desktopMainContent), /*#__PURE__*/React.createElement(CheerDetailPanel, null), showModal && /*#__PURE__*/React.createElement(AddHabitModal, {
+  (isDesktop && _subPage) ? /*#__PURE__*/React.createElement("div", { className: "desktop-content" }, _withNotifSide(_subPage)) : _desktopMainContent), CheerDetailPanel(), // ★ 2026-12-08：直接呼叫（定義在 MainApp 裡，當元件用每次重畫都會被拆掉重建）
+  showModal && /*#__PURE__*/React.createElement(AddHabitModal, {
     prefill: addPrefill,
     onClose: function onClose() {
       setAddPrefill(null);
