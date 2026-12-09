@@ -12256,7 +12256,8 @@ function HistoryPage(_ref15) {
     historySearch = _useStateHPQ2[0],
     setHistorySearch = _useStateHPQ2[1];
   // ★ Find Partner 資格門檻，跟其他地方保持一致（含測試帳號略過門檻）
-  var _HP_TEST_BYPASS_UIDS = ['c041d006-c71f-42c7-9bbf-bc6d5fc849b1', '6199b013-1e74-43b6-898d-fcb65af28051'];
+  // ★ 2026-12-08：測試帳號免等 7 天的權限已移除（名單清空），所有帳號一律打卡 7 天才解鎖配對
+  var _HP_TEST_BYPASS_UIDS = [];
   var PARTNER_UNLOCK_DAYS = (user && user.uid && _HP_TEST_BYPASS_UIDS.indexOf(user.uid) !== -1) ? 1 : 7;
   // Merge sources: expired habits + archivedHabits (legacy compatibility)
   var _historyToday = toISODay();
@@ -14222,10 +14223,12 @@ function MainApp(_ref16) {
   };
   window._homeNotifClick = function(n) { handleHomeNotifClick(n); };
   function handleHomeNotifClick(n) {
-    setMobileNotifOpen(false);
     if (!n.is_read && n.id && window._markNotificationsRead) window._markNotificationsRead([n.id]);
-    if (n.type === 'content_reported') { _openReportedContent(n); return; }
+    // ★ 2026-12-08：純告知型的通知（沒有要帶去的畫面）點了只標成已讀，手機版通知頁「不關閉」，
+    //   可以連續點好幾則把紅點清掉。以前每點一則就關掉通知頁，要一直重開。
     if (n.type === 'ai_credit_awarded' || n.type === 'partner_declined') return;
+    setMobileNotifOpen(false);
+    if (n.type === 'content_reported') { _openReportedContent(n); return; }
     // ★ 2026-11-21：邀請快到期 → 還來得及回覆：一個人直接開他的報告，好幾個人開邀請視窗的 Received 分頁
     if (n.type === 'request_expiring') {
       var _ed = {}; try { _ed = (typeof n.data === 'string' ? JSON.parse(n.data) : n.data) || {}; } catch (e) {}
@@ -14499,7 +14502,8 @@ function MainApp(_ref16) {
   // 🧪TEST MODE：僅下列測試帳號 (s1002506 / andytestlih) 略過解鎖門檻，
   // 其他真實使用者完全不受影響。測試完畢後請刪除這兩行，
   // 直接恢復：var PARTNER_UNLOCK_DAYS = 7;
-  var _TEST_BYPASS_UIDS = ['c041d006-c71f-42c7-9bbf-bc6d5fc849b1', '6199b013-1e74-43b6-898d-fcb65af28051'];
+  // ★ 2026-12-08：測試帳號免等 7 天的權限已移除（名單清空）
+  var _TEST_BYPASS_UIDS = [];
   var PARTNER_UNLOCK_DAYS = (user && user.uid && _TEST_BYPASS_UIDS.indexOf(user.uid) !== -1) ? 1 : 7;
   // ★ 修正：Challengers 頁的 Filter2 原本也是直接讀上面這個 PARTNER_UNLOCK_DAYS——
   //   但那個是「目前登入的人」自己解鎖 Find Partner 用的門檻，白名單帳號會被
@@ -23099,7 +23103,8 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
       // 但 runFallbackMatch 其實不在該元件的作用域內，執行到就會丟出
       // "PARTNER_UNLOCK_DAYS is not defined" 的 ReferenceError（等於備援配對從來沒有真的成功執行過）。
       // 這裡改成在函式內自行定義，白名單測試帳號沿用同一份 bypass 邏輯，真實使用者維持 7 天不變。
-      var _TEST_BYPASS_UIDS_FB = ['c041d006-c71f-42c7-9bbf-bc6d5fc849b1', '6199b013-1e74-43b6-898d-fcb65af28051'];
+      // ★ 2026-12-08：測試帳號免等 7 天的權限已移除（名單清空）
+      var _TEST_BYPASS_UIDS_FB = [];
       var PARTNER_UNLOCK_DAYS = (myUserId && _TEST_BYPASS_UIDS_FB.indexOf(myUserId) !== -1) ? 1 : 7;
 
       // ★ v3 修正：候選人改從 habits 資料表撈（App 實際寫入的地方），
