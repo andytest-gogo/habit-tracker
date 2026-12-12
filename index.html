@@ -1564,6 +1564,28 @@
         .pw-send { width:32px; height:32px; background:var(--black); border:none; color:var(--white); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
         .pw-send:disabled { background:var(--gray-300); cursor:not-allowed; }
 
+        /* ★ 2026-12-12：Buddies 頁「Requests (N)」精簡區塊（一個邀請一行，點開看完整配對報告） */
+        .req-box { border:1px solid var(--gray-200); border-radius:10px; margin:0 0 16px; overflow:hidden; }
+        .req-hd { display:flex; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid var(--gray-100); }
+        .req-ttl { font-size:11px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; color:var(--black); }
+        .req-count { min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:#f59e0b; color:#fff; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; }
+        .req-row { display:flex; align-items:center; gap:12px; padding:10px 16px; cursor:pointer; border-bottom:1px solid var(--gray-100); transition:background .15s; }
+        .req-row:last-of-type { border-bottom:none; }
+        .req-row:hover { background:var(--gray-50, #fafafa); }
+        .req-av { position:relative; width:40px; height:40px; border-radius:50%; overflow:hidden; background:#3b82f6; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+        .req-av img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+        .req-info { flex:1; min-width:0; }
+        .req-name { display:block; max-width:100%; background:none; border:none; padding:0; font:inherit; font-size:13px; font-weight:700; color:var(--black); cursor:pointer; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .req-name:hover { text-decoration:underline; }
+        .req-sub { font-size:11px; color:var(--gray-500); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .req-btns { display:flex; gap:6px; flex-shrink:0; }
+        .req-btn { min-height:36px; padding:0 12px; border:none; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; }
+        .req-accept { background:#16a34a; color:#fff; }
+        .req-decline { background:var(--gray-200); color:var(--gray-600); }
+        .req-more { display:block; width:100%; min-height:44px; background:none; border:none; border-top:1px solid var(--gray-100); font:inherit; font-size:11px; font-weight:700; color:var(--black); cursor:pointer; }
+        .req-more:hover { background:var(--gray-50, #fafafa); }
+        @media (max-width:420px) { .req-btn { padding:0 9px; } .req-row { gap:10px; padding:10px 12px; } }
+
         .pair-card {
             border:1px solid var(--gray-200); margin:0 0 12px; border-radius:10px;
             padding:18px 20px; cursor:pointer; transition:.15s;
@@ -19885,6 +19907,9 @@ function BuddiesPage(_ref_buddies) {
   var _perspRequestedRef = React.useRef({}); // 同一組配對這次進頁面只請求一次
   var _useState_viewingRequest = useState(null);
   var viewingRequestPair = _useState_viewingRequest[0], setViewingRequestPair = _useState_viewingRequest[1];
+  // ★ 2026-12-12：Buddies 頁「Requests (N)」精簡區塊——超過 3 個邀請時是否展開全部
+  var _useState_showAllReqs = useState(false);
+  var showAllReqs = _useState_showAllReqs[0], setShowAllReqs = _useState_showAllReqs[1];
   // ★ 2026-10-28：Buddies 卡片上「Match report」打開的配對報告（已經是夥伴的那組，唯讀）
   var _useState_viewingReport = useState(null);
   var viewingReportPair = _useState_viewingReport[0], setViewingReportPair = _useState_viewingReport[1];
@@ -20201,6 +20226,14 @@ function BuddiesPage(_ref_buddies) {
   //   出現在 Pair Wall 主清單，也不算「過去的夥伴」。declined 只透過 Home／
   //   History 的 getHabitPairState() 卡片顯示，這裡兩份清單都排除掉它。
   var visiblePairs = pairs.filter(function(p) { return p.status !== 'ended' && p.status !== 'declined'; });
+  // ★ 2026-12-12：別人寄給我的邀請（pending、我是 partner_id）不再一張一張用大卡片顯示，
+  //   改成最上面一個精簡的「Requests (N)」區塊（一人一行），點那一行才打開完整配對報告
+  //   （viewingRequestPair 那個 modal）。下面的主清單只放已經配對的夥伴、跟我寄出的邀請。
+  var incomingReqs = visiblePairs
+    .filter(function(p) { return p.user_id !== user.uid && p.status === 'pending'; })
+    .sort(function(a, b) { return (Date.parse(b.created_at || 0) || 0) - (Date.parse(a.created_at || 0) || 0); });
+  var mainPairs = visiblePairs.filter(function(p) { return !(p.user_id !== user.uid && p.status === 'pending'); });
+  var REQS_PREVIEW = 3; // 超過這個數量就先收起來，按「See all」才全部顯示
   var pastPairs = pairs.filter(function(p) { return p.status === 'ended'; });
 
   // ★ 修正：pairs 這個 state 其實同時包含 status='active' 跟 status='pending' 兩種
@@ -20516,7 +20549,57 @@ function BuddiesPage(_ref_buddies) {
                 )
               )
             : React.createElement("div", null,
-            visiblePairs.map(function(pair) {
+            // ★ 2026-12-12：Requests (N) 精簡區塊
+            incomingReqs.length > 0 && React.createElement("div", { className: "req-box" },
+              React.createElement("div", { className: "req-hd" },
+                React.createElement("span", { className: "req-ttl" }, "Requests"),
+                React.createElement("span", { className: "req-count" }, String(incomingReqs.length))
+              ),
+              (showAllReqs ? incomingReqs : incomingReqs.slice(0, REQS_PREVIEW)).map(function(rq) {
+                var rqPid = rq.user_id; // 寄邀請給我的人
+                var rqInfo = partnerInfoMap[rqPid];
+                var rqName = (rqInfo && rqInfo.display_name) || rqPid.toString().slice(0, 8);
+                var rqInit = rqName.slice(0, 2).toUpperCase();
+                var rqPhoto = (rqInfo && rqInfo.photo_url) || null;
+                var rqScore = rq.ai_match_data && rq.ai_match_data.score != null ? rq.ai_match_data.score : rq.match_score;
+                var rqMyHabit = rq.partner_habit_name || rq.habit_name || '';
+                return React.createElement("div", {
+                  key: rq.id, className: "req-row",
+                  onClick: function() { setViewingRequestPair(rq); }
+                },
+                  React.createElement("div", { className: "req-av" },
+                    rqInit,
+                    rqPhoto && React.createElement("img", { src: rqPhoto, alt: "", onError: function(e) { e.target.remove(); } })
+                  ),
+                  React.createElement("div", { className: "req-info" },
+                    React.createElement("button", {
+                      type: "button", className: "req-name",
+                      onClick: function(e) { e.stopPropagation(); setViewingRequestPair(rq); },
+                      title: "View match report"
+                    }, rqName),
+                    React.createElement("div", { className: "req-sub" },
+                      (rqMyHabit ? 'for ' + rqMyHabit : 'Partner request') +
+                      (rqScore != null ? ' \u00b7 ' + rqScore + '% match' : '') +
+                      (rq.created_at ? ' \u00b7 ' + fmtMsgAgo(rq.created_at) : ''))
+                  ),
+                  React.createElement("div", { className: "req-btns" },
+                    React.createElement("button", {
+                      type: "button", className: "req-btn req-accept",
+                      onClick: function(e) { if (e) e.stopPropagation(); acceptWithConfirm(rq); }
+                    }, "Accept"),
+                    React.createElement("button", {
+                      type: "button", className: "req-btn req-decline",
+                      onClick: function(e) { handleDecline(rq, e); }
+                    }, "Decline")
+                  )
+                );
+              }),
+              incomingReqs.length > REQS_PREVIEW && React.createElement("button", {
+                type: "button", className: "req-more",
+                onClick: function() { setShowAllReqs(!showAllReqs); }
+              }, showAllReqs ? "Show less" : "See all " + incomingReqs.length + " requests")
+            ),
+            mainPairs.map(function(pair) {
               var isUser = pair.user_id === user.uid;
               var isIncoming = !isUser && pair.status === 'pending'; // partner sent request TO me
               var partnerId = isUser ? pair.partner_id : pair.user_id;
