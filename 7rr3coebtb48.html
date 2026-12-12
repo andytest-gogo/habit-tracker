@@ -571,21 +571,29 @@ textarea.adm-input{min-height:92px;resize:vertical;line-height:1.55}
     </div>
 
     <!-- Cleanup: Unverified Accounts -->
+    <!-- ★ 2026-12-12：改成直接讀 Supabase Auth（auth.users）。原本只掃 public.users，
+         但「註冊了卻沒驗證 Email」的帳號多半根本還沒有 users 這筆資料（例如 s1002506+t1 / +t2），
+         所以這頁一直是空的。現在透過 admin_list_unverified_users() 撈，刪除也一鍵完成
+         （admin_delete_unverified_user() 會連 Auth 帳號一起刪，不用再去 Supabase Dashboard）。
+         需要先跑 unverified_accounts.sql。 -->
     <div class="pg" id="pg-cleanup">
       <div class="pg-title">Cleanup</div>
-      <div class="pg-sub" id="cleanupUpdated">All registered but unverified accounts — review and delete as needed</div>
+      <div class="pg-sub" id="cleanupUpdated">Accounts that signed up but never verified their email — review and delete</div>
+      <div id="cleanupSetupWarn" style="display:none;background:#fffbe6;border:1px solid #e0c060;padding:12px 16px;font-size:12px;color:#7a6000;margin-bottom:16px;line-height:1.6"></div>
 
       <!-- Stats row -->
       <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
-        <div class="stat dark"><div class="stat-lbl">Unverified Accounts</div><div class="stat-val" id="czTotal">—</div><div class="stat-note">Registered but not verified</div></div>
-        <div class="stat"><div class="stat-lbl">DB Data</div><div class="stat-val" id="czFirestore">—</div><div class="stat-note">Can be auto-deleted</div></div>
-        <div class="stat"><div class="stat-lbl">Auth Only</div><div class="stat-val" id="czAuth">—</div><div class="stat-note">Requires backend SDK</div></div>
+        <div class="stat dark"><div class="stat-lbl">Unverified Accounts</div><div class="stat-val" id="czTotal">—</div><div class="stat-note">Signed up, email never confirmed</div></div>
+        <div class="stat"><div class="stat-lbl">Older than 24 h</div><div class="stat-val" id="czOld">—</div><div class="stat-note">Safe to delete in bulk</div></div>
+        <div class="stat"><div class="stat-lbl">Have a profile row</div><div class="stat-val" id="czProfile">—</div><div class="stat-note">Also have a users row (username reserved)</div></div>
       </div>
 
       <!-- Info banner -->
       <div style="background:#fffbe6;border:1px solid #e0c060;padding:12px 16px;font-size:12px;color:#7a6000;margin-bottom:16px;line-height:1.7">
-        <strong>📋 Note:</strong> Lists all <strong>registered but unverified</strong> accounts (zombie accounts). These accounts occupy usernames, causing other users from using the same name。
-        <br>Click "Delete DB Data" to automatically clear <code>users</code>, <code>usernames</code>, <code>upload_quotas</code> records and open Supabase Dashboard so you can complete Auth account deletion.
+        <strong>📋 Note:</strong> These accounts can't sign in until they confirm their email, so they don't count toward Supabase's monthly active users (MAU).
+        They're worth cleaning up anyway: some reserve a username, and they clutter Auth → Users.
+        <br>"Delete" removes the Auth account and any <code>users</code> / <code>usernames</code> / <code>upload_quotas</code> rows in one step.
+        Accounts created in the last 24 hours may still be waiting for their email, so "Delete all" skips them.
       </div>
 
       <div class="tbl-card">
@@ -593,9 +601,9 @@ textarea.adm-input{min-height:92px;resize:vertical;line-height:1.55}
           <div class="tbl-ttl">Unverified Accounts</div>
           <div style="display:flex;align-items:center;gap:8px">
             <button class="refresh" id="cleanupRefreshBtn" onclick="loadCleanup()">Refresh</button>
-            <button id="cleanupAllBtn" onclick="cleanupAllFirestore()"
+            <button id="cleanupAllBtn" onclick="cleanupAllUnverified()"
               style="padding:7px 13px;background:#c00;border:none;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;cursor:pointer;color:#fff;font-family:var(--font);display:none">
-              🗑 Delete All DB Data
+              🗑 Delete all older than 24 h
             </button>
           </div>
         </div>
@@ -603,25 +611,13 @@ textarea.adm-input{min-height:92px;resize:vertical;line-height:1.55}
           <thead><tr>
             <th>Email</th>
             <th>UID</th>
-            <th>Registered</th>
+            <th>Signed up</th>
             <th>Since</th>
-            <th>Firestore</th>
+            <th>Profile row</th>
             <th>Action</th>
           </tr></thead>
-          <tbody id="cleanupTbody"><tr class="loading-row"><td colspan="6">Click Refresh to scan for zombie accounts</td></tr></tbody>
+          <tbody id="cleanupTbody"><tr class="loading-row"><td colspan="6">Loading...</td></tr></tbody>
         </table>
-      </div>
-
-      <!-- Step guide -->
-      <div class="tbl-card" style="padding:18px;margin-top:4px">
-        <div class="chart-ttl" style="margin-bottom:12px">📋 Delete zombie accounts (2 steps)</div>
-        <div style="font-size:12px;color:var(--g500);line-height:2">
-          <div><strong style="color:#059669">Step 1 — Auto: Delete Supabase DB data</strong>(one-click on this page)<br>
-          Click "Delete DB Data" on each row to automatically clear <code>users</code>、<code>usernames</code>(frees up username)、<code>upload_quotas</code> records and open Supabase Dashboard automatically.</div>
-          <div style="margin-top:10px"><strong style="color:#dc2626">Step 2 — Manual: Delete Auth account in Supabase Dashboard</strong>(~5 seconds)<br>
-          Dashboard opens automatically. Go to Auth → Users, search by UID, then click "Delete".<br>
-          If using "Delete All" batch delete, a list of all UIDs will appear for copy-paste searching.</div>
-        </div>
       </div>
 
       <!-- Orphaned Usernames Scanner -->
@@ -2243,6 +2239,7 @@ function _doLoadAll(){
   loadQuota();
   loadReports();
   refreshAiFlagBadge(); // ★ 2026-11-28
+  loadCleanup(true).catch(function(){}); // ★ 2026-12-12：側邊欄 Cleanup 顯示未驗證帳號數
 }
 
 var _usersUnsubscribe = null;
@@ -3388,6 +3385,7 @@ function resetUserDaily(uid){
    Admin decides which to delete — no time-based filtering.
 ══════════════════════════════════════════ */
 var allZombies = [];
+var CLEANUP_BULK_MIN_AGE_MS = 24 * 3600000; // 「全部刪除」只刪 24 小時前註冊的（剛註冊的可能還在等驗證信）
 
 function formatDuration(ms) {
   var mins  = Math.floor(ms / 60000);
@@ -3398,122 +3396,88 @@ function formatDuration(ms) {
   return mins + ' min' + (mins !== 1 ? 's' : '') + ' ago';
 }
 
-function loadCleanup() {
+// ★ 2026-12-12：直接讀 auth.users（透過只有管理員能用的 RPC），不再只看 public.users
+async function loadCleanup(silent) {
   var tbody = document.getElementById('cleanupTbody');
   var updated = document.getElementById('cleanupUpdated');
-  tbody.innerHTML = '<tr class="loading-row"><td colspan="6">Scanning database for unverified accounts...</td></tr>';
-  updated.textContent = 'Scanning...';
+  var warn = document.getElementById('cleanupSetupWarn');
+  if (!silent) {
+    tbody.innerHTML = '<tr class="loading-row"><td colspan="6">Loading unverified accounts...</td></tr>';
+    updated.textContent = 'Loading...';
+  }
   document.getElementById('cleanupAllBtn').style.display = 'none';
-  allZombies = [];
-
-  // Full scan: fetch ALL users, filter in JS for unverified only (no time cutoff).
-  db.collection('users').get()
-    .then(function(snap) {
-      var candidates = [];
-
-      snap.docs.forEach(function(doc) {
-        var data = doc.data();
-        var uid  = doc.id;
-
-        // Only show unverified — skip Google OAuth and verified email users
-        if (data.emailVerified === true) return;
-
-        // Parse createdAt
-        var createdAt = null;
-        if (data.createdAt && data.createdAt.toDate) {
-          createdAt = data.createdAt.toDate();
-        } else if (data.createdAt && typeof data.createdAt === 'string') {
-          createdAt = new Date(data.createdAt);
-        }
-
-        candidates.push({
-          uid:               uid,
-          email:             data.email || '—',
-          displayName:       data.displayName || '—',
-          displayName_lower: data.displayName_lower || '',
-          createdAt:         createdAt,
-        });
-      });
-
-      // Sort: oldest first
-      candidates.sort(function(a, b) {
-        var at = a.createdAt ? a.createdAt.getTime() : 0;
-        var bt = b.createdAt ? b.createdAt.getTime() : 0;
-        return at - bt;
-      });
-
-      allZombies = candidates;
-      renderCleanup();
-      updateCleanupBadge();
-      document.getElementById('cleanupUpdated').textContent =
-        'Last scanned: ' + new Date().toLocaleString('en-US') +
-        ' — ' + snap.docs.length + ' total users, ' + candidates.length + ' unverified';
-      if (allZombies.length > 0) {
-        document.getElementById('cleanupAllBtn').style.display = '';
-      }
-    })
-    .catch(function(e) {
-      document.getElementById('cleanupTbody').innerHTML =
-        '<tr><td colspan="6" style="padding:20px;color:#c00;font-size:12px">Scan failed: ' + htmlEsc(e.message) + '</td></tr>';
-      document.getElementById('cleanupUpdated').textContent = '⚠️ Scan failed';
+  try {
+    var r = await _supabase.rpc('admin_list_unverified_users');
+    if (r.error) throw r.error;
+    if (warn) warn.style.display = 'none';
+    allZombies = (r.data || []).map(function(z) {
+      return {
+        uid: String(z.id),
+        email: z.email || '—',
+        displayName: z.display_name || '',
+        hasProfile: !!z.has_profile,
+        createdAt: z.created_at ? new Date(z.created_at) : null
+      };
     });
+    renderCleanup();
+    updateCleanupBadge();
+    updated.textContent = 'Last checked: ' + new Date().toLocaleString('en-US') + ' — ' + allZombies.length + ' unverified';
+    if (_cleanupOldOnes().length) document.getElementById('cleanupAllBtn').style.display = '';
+  } catch (e) {
+    var msg = (e && e.message) || String(e);
+    var missing = /admin_list_unverified_users|function .* does not exist|Could not find the function/i.test(msg);
+    if (warn) {
+      warn.style.display = 'block';
+      warn.innerHTML = missing
+        ? '⚠️ Run <strong>unverified_accounts.sql</strong> in Supabase → SQL Editor first.'
+        : '⚠️ ' + htmlEsc(msg);
+    }
+    tbody.innerHTML = '<tr class="loading-row"><td colspan="6">' + (missing ? 'Setup needed — see the note above' : 'Load failed') + '</td></tr>';
+    updated.textContent = '⚠️ Load failed';
+  }
+}
+
+function _cleanupOldOnes() {
+  var now = Date.now();
+  return allZombies.filter(function(z){ return z.createdAt && (now - z.createdAt.getTime()) >= CLEANUP_BULK_MIN_AGE_MS; });
 }
 
 function updateCleanupBadge() {
   var badge = document.getElementById('cleanupBadge');
-  if (!badge) return;
   var count = allZombies.length;
-  if (count > 0) {
-    badge.textContent = count;
-    badge.style.display = 'inline';
-  } else {
-    badge.style.display = 'none';
+  if (badge) {
+    if (count > 0) { badge.textContent = count; badge.style.display = 'inline'; }
+    else badge.style.display = 'none';
   }
-  document.getElementById('czTotal').textContent     = count;
-  document.getElementById('czFirestore').textContent = count;
-  document.getElementById('czAuth').textContent      = '—';
+  var el;
+  el = document.getElementById('czTotal');   if (el) el.textContent = count;
+  el = document.getElementById('czOld');     if (el) el.textContent = _cleanupOldOnes().length;
+  el = document.getElementById('czProfile'); if (el) el.textContent = allZombies.filter(function(z){ return z.hasProfile; }).length;
 }
 
 function renderCleanup() {
   var tbody = document.getElementById('cleanupTbody');
   if (!allZombies.length) {
-    tbody.innerHTML = '<tr class="loading-row"><td colspan="6">✅ No unverified accounts found</td></tr>';
+    tbody.innerHTML = '<tr class="loading-row"><td colspan="6">✅ No unverified accounts</td></tr>';
     return;
   }
   var now = Date.now();
   tbody.innerHTML = allZombies.map(function(z, idx) {
-    var consoleUrl = 'https://supabase.com/dashboard/project/nvyyneoiocyjxbtcyxyi/auth/users?filter=' + encodeURIComponent(z.uid);
-
-    // Registered time display
-    var timeStr     = z.createdAt ? z.createdAt.toLocaleString('en-US', {month:'numeric',day:'numeric',year:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—';
-    var elapsed     = z.createdAt ? now - z.createdAt.getTime() : null;
-    var durationStr = elapsed !== null ? formatDuration(elapsed) : '—';
-
-    // Age-based colour: red >7d, orange 1–7d, yellow <1d
-    var daysOld  = elapsed !== null ? elapsed / 86400000 : 0;
+    var timeStr = z.createdAt ? z.createdAt.toLocaleString('en-US', {month:'numeric',day:'numeric',year:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—';
+    var elapsed = z.createdAt ? now - z.createdAt.getTime() : null;
+    var daysOld = elapsed !== null ? elapsed / 86400000 : 0;
     var ageColor = daysOld >= 7 ? '#c00' : daysOld >= 1 ? '#e0a800' : '#059669';
-
-    var fsBadge  = '<span class="badge" id="czfs-' + idx + '" style="background:#fef3c7;color:#92400e">Exists</span>';
-    var delFsBtn = '<button class="btn-del-fs" id="czbtn-' + idx + '" '
-      + 'onclick="deleteFirestoreData(\'' + z.uid + '\',\'' + (z.displayName_lower||'') + '\',' + idx + ')" '
-      + 'title="Delete users/{uid} and usernames/{name} from Firestore">Delete DB Data</button>';
-
+    var profileBadge = z.hasProfile
+      ? '<span class="badge" style="background:#fef3c7;color:#92400e">Yes' + (z.displayName ? ' · ' + htmlEsc(z.displayName) : '') + '</span>'
+      : '<span class="badge">No</span>';
     return '<tr id="czrow-' + idx + '">'
-      + '<td>'
-      + '<strong style="font-size:12px">' + htmlEsc(z.email) + '</strong>'
-      + '<div style="font-size:11px;color:var(--g500);margin-top:2px">' + htmlEsc(z.displayName) + '</div>'
-      + '</td>'
-      + '<td><div class="cleanup-uid" title="' + htmlEsc(z.uid) + '" onclick="copyUID(\'' + z.uid + '\',this)">' + z.uid + '</div>'
+      + '<td><strong style="font-size:12px">' + htmlEsc(z.email) + '</strong></td>'
+      + '<td><div class="cleanup-uid" title="' + htmlEsc(z.uid) + '" onclick="copyUID(\'' + z.uid + '\',this)">' + htmlEsc(z.uid) + '</div>'
       + '<div style="font-size:9px;color:var(--g500);margin-top:2px">click to copy</div></td>'
       + '<td style="font-size:11px;color:var(--g500)">' + timeStr + '</td>'
-      + '<td>'
-      + '<span style="font-family:var(--mono);font-size:12px;font-weight:700;color:' + ageColor + '">' + durationStr + '</span>'
-      + '</td>'
-      + '<td>' + fsBadge + '</td>'
-      + '<td>'
-      + '<a href="' + consoleUrl + '" target="_blank"><button class="btn-console">Supabase Dashboard</button></a>'
-      + delFsBtn
-      + '</td>'
+      + '<td><span style="font-family:var(--mono);font-size:12px;font-weight:700;color:' + ageColor + '">' + (elapsed !== null ? formatDuration(elapsed) : '—') + '</span></td>'
+      + '<td>' + profileBadge + '</td>'
+      + '<td><button class="btn-del-fs" id="czbtn-' + idx + '" onclick="deleteUnverifiedAccount(\'' + z.uid + '\',' + idx + ')">Delete</button></td>'
       + '</tr>';
   }).join('');
 }
@@ -3526,164 +3490,41 @@ function copyUID(uid, el) {
   });
 }
 
-function deleteFirestoreData(uid, usernameLower, idx) {
-  if (!confirm(
-    'Delete DB Data data for UID: ' + uid + '?\n\n' +
-    'This will remove:\n' +
-    '• users/' + uid + '\n' +
-    '• usernames/' + (usernameLower||'(none)') + '\n' +
-    '• upload_quotas/' + uid + '\n\n' +
-    '⚠ Supabase Auth account must still be deleted manually.\n' +
-    'Supabase Dashboard will open automatically after deletion.'
-  )) return;
-
+async function deleteUnverifiedAccount(uid, idx) {
+  var z = allZombies.find(function(x){ return x.uid === uid; });
+  if (!confirm('Delete the unverified account ' + (z ? z.email : uid) + '?\n\nThis removes the Auth account and its users / usernames / upload_quotas rows. It cannot be undone.')) return;
   var btn = document.getElementById('czbtn-' + idx);
   if (btn) { btn.disabled = true; btn.textContent = 'Deleting...'; }
-
-  var batch = db.batch();
-  batch.delete(db.collection('users').doc(uid));
-  if (usernameLower) {
-    batch.delete(db.collection('usernames').doc(usernameLower));
+  var r = await _supabase.rpc('admin_delete_unverified_user', { p_id: uid });
+  if (r.error) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Delete'; }
+    alert('Delete failed: ' + r.error.message);
+    return;
   }
-  batch.delete(db.collection('upload_quotas').doc(uid));
-
-  batch.commit().then(function() {
-    // ── Update row UI ──
-    var badge = document.getElementById('czfs-' + idx);
-    if (badge) { badge.textContent = '✓ FS Deleted'; badge.style.background = '#d1fae5'; badge.style.color = '#065f46'; }
-
-    // Replace action cell with "Delete Auth" direct link button
-    var actionCell = btn ? btn.parentElement : null;
-    if (actionCell) {
-      var consoleUrl = 'https://supabase.com/dashboard/project/nvyyneoiocyjxbtcyxyi/auth/users?filter=' + encodeURIComponent(uid);
-      actionCell.innerHTML =
-        '<span style="font-size:10px;color:#059669;font-weight:700">✓ FS Done</span> &nbsp;'
-        + '<a href="' + consoleUrl + '" target="_blank">'
-        + '<button class="btn-console" style="background:#dc2626">🗑 Delete Auth Now</button>'
-        + '</a>';
-    }
-
-    // ── Remove from allZombies in memory ──
-    allZombies = allZombies.filter(function(z){ return z.uid !== uid; });
-    updateCleanupBadge();
-    var remaining = document.querySelectorAll('.btn-del-fs:not([disabled])').length;
-    if (remaining === 0) document.getElementById('cleanupAllBtn').style.display = 'none';
-
-    // ── Auto-open Supabase Dashboard for Auth deletion ──
-    var consoleUrl2 = 'https://supabase.com/dashboard/project/nvyyneoiocyjxbtcyxyi/auth/users?filter=' + encodeURIComponent(uid);
-    window.open(consoleUrl2, '_blank');
-    showToast('DB data deleted. Supabase Dashboard opened — delete the Auth account there.');
-
-  }).catch(function(e) {
-    if (btn) { btn.disabled = false; btn.textContent = 'Delete DB Data'; }
-    var msg = e.message || '';
-    if (msg.indexOf('permission') !== -1 || msg.indexOf('insufficient') !== -1) {
-      alert('❌ Delete failed.\n\nCheck that the Supabase service_role key is correct,\nor go to Supabase Dashboard → SQL Editor to verify RLS policies.\n\n' +
-        'match /users/{userId} {\n' +
-        '  allow delete: if isAdmin();\n' +
-        '}\n\nmatch /usernames/{username} {\n' +
-        '  allow delete: if ... || isAdmin();\n' +
-        '}\n\nSee Admin → Security & Rules page for details.');
-    } else {
-      alert('Failed to delete Firestore data: ' + msg);
-    }
-  });
+  allZombies = allZombies.filter(function(x){ return x.uid !== uid; });
+  renderCleanup();
+  updateCleanupBadge();
+  if (!_cleanupOldOnes().length) document.getElementById('cleanupAllBtn').style.display = 'none';
+  showToast('Deleted ' + (z ? z.email : uid));
 }
 
-function cleanupAllFirestore() {
-  var count = allZombies.length;
-  if (!count) return;
-  if (!confirm(
-    'Delete ALL Firestore data for ' + count + ' zombie account(s)?\n\n' +
-    'This will remove:\n• users/ docs\n• usernames/ docs\n• upload_quotas/ docs\n\n' +
-    '⚠ Supabase Auth accounts must still be deleted manually.\n' +
-    'A UID list + Console link will appear after deletion.'
-  )) return;
-
+async function cleanupAllUnverified() {
+  var list = _cleanupOldOnes();
+  if (!list.length) return;
+  if (!confirm('Delete ' + list.length + ' unverified account(s) that signed up more than 24 hours ago?\n\nThis removes their Auth accounts and any users / usernames / upload_quotas rows. It cannot be undone.')) return;
   var btn = document.getElementById('cleanupAllBtn');
   btn.disabled = true;
-  btn.textContent = 'Deleting...';
-
-  // Keep a snapshot of UIDs before clearing
-  var zombieSnapshot = allZombies.slice();
-
-  // Process in batches of 400 (safe below Firestore 500 limit)
-  var BATCH_SIZE = 400;
-  var chunks = [];
-  for (var i = 0; i < zombieSnapshot.length; i += BATCH_SIZE) {
-    chunks.push(zombieSnapshot.slice(i, i + BATCH_SIZE));
+  var done = 0, failed = [];
+  for (var i = 0; i < list.length; i++) {
+    btn.textContent = 'Deleting ' + (i + 1) + ' / ' + list.length + '...';
+    var r = await _supabase.rpc('admin_delete_unverified_user', { p_id: list[i].uid });
+    if (r.error) failed.push(list[i].email + ': ' + r.error.message); else done++;
   }
-
-  var promise = Promise.resolve();
-  chunks.forEach(function(chunk) {
-    promise = promise.then(function() {
-      var batch = db.batch();
-      chunk.forEach(function(z) {
-        batch.delete(db.collection('users').doc(z.uid));
-        if (z.displayName_lower) {
-          batch.delete(db.collection('usernames').doc(z.displayName_lower));
-        }
-        batch.delete(db.collection('upload_quotas').doc(z.uid));
-      });
-      return batch.commit();
-    });
-  });
-
-  promise.then(function() {
-    btn.textContent = '✓ All Deleted';
-    btn.style.background = '#059669';
-
-    // Update all row badges
-    zombieSnapshot.forEach(function(z, idx) {
-      var badge = document.getElementById('czfs-' + idx);
-      var rowBtn = document.getElementById('czbtn-' + idx);
-      if (badge) { badge.textContent = '✓ FS Deleted'; badge.style.background = '#d1fae5'; badge.style.color = '#065f46'; }
-      if (rowBtn) {
-        var consoleUrl = 'https://supabase.com/dashboard/project/nvyyneoiocyjxbtcyxyi/auth/users?filter=' + encodeURIComponent(z.uid);
-        rowBtn.parentElement.innerHTML =
-          '<span style="font-size:10px;color:#059669;font-weight:700">✓ FS Done</span> &nbsp;'
-          + '<a href="' + consoleUrl + '" target="_blank">'
-          + '<button class="btn-console" style="background:#dc2626">🗑 Delete Auth</button>'
-          + '</a>';
-      }
-    });
-
-    // Clear allZombies memory
-    allZombies = [];
-    updateCleanupBadge();
-    btn.style.display = 'none';
-
-    // ── Show UID summary panel for Auth deletion ──
-    var uidList = zombieSnapshot.map(function(z){ return z.uid; }).join('\n');
-    var consoleBase = 'https://supabase.com/dashboard/project/nvyyneoiocyjxbtcyxyi/auth/users';
-    var summaryHtml =
-      '<div style="margin-top:16px;padding:16px;background:#fff8e1;border:1px solid #e0c060">' +
-      '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#7a6000;margin-bottom:10px">' +
-      '⚠ Step 2 — Delete ' + zombieSnapshot.length + ' Supabase Auth Account(s)</div>' +
-      '<div style="font-size:11px;color:#7a6000;margin-bottom:10px">' +
-      'Supabase DB data cleared. Go to Supabase Dashboard to delete Auth accounts individually (search by UID):</div>' +
-      '<a href="' + consoleBase + '" target="_blank">' +
-      '<button style="padding:8px 16px;background:#dc2626;color:#fff;border:none;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;cursor:pointer;margin-bottom:12px">' +
-      '→ Open Supabase Auth Console</button></a>' +
-      '<div style="font-size:10px;color:#7a6000;margin-bottom:6px">UIDs to delete (copy all):</div>' +
-      '<textarea readonly style="width:100%;height:' + Math.min(zombieSnapshot.length * 22 + 16, 180) + 'px;' +
-      'font-family:var(--mono);font-size:10px;padding:8px;border:1px solid #e0c060;background:#fffdf0;resize:vertical;color:#333">' +
-      uidList + '</textarea></div>';
-
-    var card = document.getElementById('cleanupTbody').closest('.tbl-card');
-    if (card) {
-      var existing = document.getElementById('authDeleteSummary');
-      if (existing) existing.remove();
-      var div = document.createElement('div');
-      div.id = 'authDeleteSummary';
-      div.innerHTML = summaryHtml;
-      card.appendChild(div);
-    }
-  }).catch(function(e) {
-    btn.disabled = false;
-    btn.textContent = '🗑 Delete All DB Data';
-    alert('Batch delete failed: ' + e.message);
-  });
+  btn.disabled = false;
+  btn.textContent = '🗑 Delete all older than 24 h';
+  await loadCleanup(true);
+  if (failed.length) alert('Deleted ' + done + ', failed ' + failed.length + ':\n\n' + failed.join('\n'));
+  else showToast('Deleted ' + done + ' unverified account(s)');
 }
 
 /* ══════════════════════════════════════════

@@ -22694,22 +22694,19 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     var q = _surveyQuestions[_surveyIdx];
     var body = document.getElementById('surveyBody');
 
-    // Answered items above
+    // ★ 2026-12-12：原本會把「已經答過的題目」一條一條疊在目前題目的上面，
+    //   答越多題，目前的題目跟選項就被推得越下面（到第 5 題要往下捲才看得到），
+    //   很不美觀。改成不列出已答題目，只在上方放一個「← Back」回上一題改答案
+    //   （答案會保留、回去時自動選好）；整體進度看最上面那條進度條就好。
     var prevHtml = '';
     if (_surveyIdx > 0) {
-      prevHtml = '<div style="padding:0 20px;margin-bottom:4px;">';
-      for (var i = 0; i < _surveyIdx; i++) {
-        var pq = _surveyQuestions[i];
-        var pa = _surveyAnswers[pq.id];
-        var ptxt = pq.options.find(function(o){ return o.value === pa; });
-        prevHtml +=
-          '<div style="border-left:2px solid #1a1a1a;padding:7px 12px;margin-bottom:6px;">' +
-            '<div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#333;margin-bottom:3px;">' + pq.dimension + '</div>' +
-            '<div style="font-size:10px;color:#444;line-height:1.5;">' + (ptxt ? ptxt.label : '—') + '</div>' +
-          '</div>';
-      }
-      prevHtml += '</div>';
+      prevHtml = '<div style="padding:12px 20px 0;">' +
+        '<button onclick="window._surveyBack()" style="background:none;border:none;color:#888;font-size:10px;cursor:pointer;font-family:inherit;padding:4px 0;">← Back</button>' +
+      '</div>';
     }
+    // 換題時捲回最上面，避免停在上一題捲到的位置
+    var _vsSheet = document.getElementById('valuesSurveySheet');
+    if (_vsSheet) _vsSheet.scrollTop = 0;
 
     // Options
     var isLast = _surveyIdx === total - 1;
@@ -22787,6 +22784,14 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
   window._backToQuestions = function() {
     _surveyFreeTextMode = false;
     _renderSurveyQ();
+  };
+
+  // ★ 2026-12-12：回上一題（取代原本疊在上方的「已答題目」清單）
+  window._surveyBack = function() {
+    if (_surveyIdx > 0) {
+      _surveyIdx--;
+      _renderSurveyQ();
+    }
   };
 
   window._surveySelect = function(qid, val) {
