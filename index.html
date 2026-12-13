@@ -2391,6 +2391,7 @@
         /* ★ 2026-11-21：配對按鈕的狀態樣式 */
         .hc-pulse { animation: hcPulse 1.8s ease-out infinite; }
         @keyframes hcPulse { 0% { box-shadow: 0 0 0 0 rgba(10,10,10,.45); } 70% { box-shadow: 0 0 0 9px rgba(10,10,10,0); } 100% { box-shadow: 0 0 0 0 rgba(10,10,10,0); } }
+        .hc-match-btn.hc-values-btn { box-shadow: 0 0 0 4px rgba(245,158,11,.28); } /* ★ 2026-12-13：沒有價值觀時的提示按鈕 */
         .hc-match-btn.hc-outline { background: var(--white) !important; color: var(--black) !important; border: 1.5px solid var(--black) !important; }
         .hc-match-btn.hc-outline .hc-n { background: var(--black); color: var(--white); }
         .hc-match-btn.hc-partner-chip { padding-left: 5px !important; text-transform: none; letter-spacing: .2px; }
@@ -11349,6 +11350,39 @@ function renderPartnerSideAction(state, opts) {
       onClick: function(e) { stop(e); opts.onOpenRequests && opts.onOpenRequests('sent'); },
       title: "See the requests you sent"
     }, _out.length + " of " + PARTNER_SEND_LIMIT + " sent \u00b7 " + _outTail) : null;
+  // ★ 2026-12-13：還沒有價值觀資料（例如舊的中文答案被清掉）→ 背景搜尋暫停、別人也找不到他。
+  //   原本的「Searching…」「View your match」換成「Answer values survey」，按了只打開問卷（不扣點、不重新搜尋）。
+  //   下方小字：有寄出邀請 → 「1 of 3 sent · search paused」（點了看寄出的邀請）；
+  //   名單上已經有人 → 「Search paused · view your N match(es)」（點了看名單）；都沒有 → 說明要填問卷。
+  //   已經有夥伴、收到邀請、寄滿 3 個這幾種狀態在上面先處理了，不受影響。
+  if (window._fsHasValues === false && opts.habit && (ms === 'searching' || ms === 'partial')) {
+    var _nvSub;
+    if (_out.length) {
+      _nvSub = React.createElement("button", {
+        key: "sub", type: "button", className: "hc-side-sub hc-side-sub-link",
+        onClick: function(e) { stop(e); opts.onOpenRequests && opts.onOpenRequests('sent'); },
+        title: "See the requests you sent"
+      }, _out.length + " of " + PARTNER_SEND_LIMIT + " sent \u00b7 search paused");
+    } else if (ms === 'partial' && state.pendingMatchData) {
+      _nvSub = React.createElement("button", {
+        key: "sub", type: "button", className: "hc-side-sub hc-side-sub-link",
+        onClick: function(e) { stop(e); opts.onViewFoundMatch && opts.onViewFoundMatch(state); }
+      }, "Search paused \u00b7 view your " + (n > 1 ? n + " matches" : "1 match"));
+    } else {
+      _nvSub = React.createElement("div", { key: "sub", className: "hc-side-sub" }, "Matching paused \u00b7 2-minute survey");
+    }
+    var _nvHabit = opts.habit;
+    return [
+      React.createElement("button", {
+        key: "btn", type: "button", className: "hc-match-btn hc-values-btn",
+        onClick: function(e) { stop(e); if (window._openValuesSurveyOnly) window._openValuesSurveyOnly(_nvHabit); }
+      },
+        React.createElement("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4, "aria-hidden": "true" },
+          React.createElement("path", { d: "M9 4h6v3H9z" }), React.createElement("path", { d: "M7 5H5v15h14V5h-2" }), React.createElement("path", { d: "M9 12l2 2 4-4" })),
+        "Answer values survey"),
+      _nvSub
+    ];
+  }
   if ((ms === 'partial' || ms === 'complete') && state.pendingMatchData) {
     return [
       React.createElement("button", {
@@ -11359,6 +11393,23 @@ function renderPartnerSideAction(state, opts) {
         ms === 'partial'
           ? (_paused ? (n + " found \u00b7 search paused, check in to resume") : (n + " found \u00b7 still looking for more"))
           : (n >= 5 ? "All 5 matches are ready" : (n + " found \u00b7 take a look")))
+    ];
+  }
+  // ★ 2026-12-13：名單上的人都邀請過了（名單空了）、但有寄出還在等回覆的邀請 →
+  //   按鈕不再是反灰、按不動的「Searching…」，改成白底黑框「View request(s)」，
+  //   打開邀請視窗的 Sent 分頁（看得到當初的配對報告、目前狀態、可以撤回）。
+  //   背景還在找更多人，由下方小字說明（「1 of 3 sent · still looking for more」／暫停中「search paused」）。
+  if (ms === 'searching' && _out.length) {
+    return [
+      React.createElement("button", {
+        key: "btn", type: "button", className: "hc-match-btn hc-outline",
+        onClick: function(e) { stop(e); opts.onOpenRequests && opts.onOpenRequests('sent'); }
+      },
+        React.createElement("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4, "aria-hidden": "true" },
+          React.createElement("path", { d: "M22 2L11 13" }), React.createElement("path", { d: "M22 2l-7 20-4-9-9-4 20-7z" })),
+        _out.length > 1 ? "View requests" : "View request",
+        _out.length > 1 ? React.createElement("span", { className: "hc-n" }, String(_out.length)) : null),
+      _outSub
     ];
   }
   // ★ 2026-11-29：背景在找、但還沒找到任何人，而這個習慣暫停中 → 「Search paused」
@@ -12627,6 +12678,7 @@ function HistoryPage(_ref15) {
         // 找到配對時，按鈕放這裡（跟 Home 一樣；原本那張「N of 5 found」大卡片不顯示）
         sidePartner && React.createElement("div", { className: "hc-side", style: { marginRight: 0 }, onClick: function(e) { e.stopPropagation(); } },
           renderPartnerSideAction(st, {
+            habit: h, // ★ 2026-12-13：沒有價值觀時「Answer values survey」要知道是哪個習慣
             reported: (clips || []).some(_isReportHidden),
             onOpenRequests: function(tab) { if (window._openRequestsWindow) window._openRequestsWindow(h, tab); },
             onOpenPartnerChat: function(pair) { if (window._openPartnerChat) window._openPartnerChat(pair); },
@@ -13475,6 +13527,29 @@ function MainApp(_ref16) {
   //   但之前從來沒被設定過（永遠是 undefined），導致「結束配對」通知被寄給自己而不是對方。
   //   每次 render 都同步一次，確保換帳號後也是最新的使用者。
   window._currentUser = user;
+  // ★ 2026-12-13：我有沒有價值觀資料（user_values.summary）。
+  //   null = 還沒查到（當作有，不顯示提示，避免一閃而過）；false = 沒有 → 習慣卡改成「Answer values survey」。
+  //   填完問卷（不管是從這個按鈕還是 Find Partner）會收到 famstreak:valuesSaved，馬上改成 true；
+  //   切回分頁時再查一次（例如後台清掉了舊的價值觀資料）。
+  var _hvState = useState(null), myHasValues = _hvState[0], setMyHasValues = _hvState[1];
+  window._fsHasValues = myHasValues;
+  React.useEffect(function() {
+    if (!user || !user.uid || !_supabase) return;
+    var alive = true;
+    var load = function() {
+      _supabase.from('user_values').select('summary').eq('user_id', user.uid).maybeSingle().then(function(r) {
+        if (!alive || !r || r.error) return; // 查詢失敗就維持原狀，不誤判成「沒有」
+        var sm = r.data && r.data.summary;
+        setMyHasValues(Array.isArray(sm) ? sm.length > 0 : !!(typeof sm === 'string' && sm.trim()));
+      }, function() {});
+    };
+    load();
+    var onSaved = function() { if (alive) setMyHasValues(true); };
+    var onVis = function() { if (document.visibilityState === 'visible') load(); };
+    window.addEventListener('famstreak:valuesSaved', onSaved);
+    document.addEventListener('visibilitychange', onVis);
+    return function() { alive = false; window.removeEventListener('famstreak:valuesSaved', onSaved); document.removeEventListener('visibilitychange', onVis); };
+  }, [user && user.uid]);
   var _useStateTAB = useState(function(){
     try{return localStorage.getItem('_ht_tab')||'home';}catch(e){return 'home';}
   }),
@@ -17056,6 +17131,7 @@ function MainApp(_ref16) {
       //   不再顯示整張「Looking for your accountability partner」卡片
       var _sidePartner = isQualified && _isSidePartnerState(pairState);
       var _partnerOpts = {
+        habit: habit, // ★ 2026-12-13：沒有價值觀時「Answer values survey」要知道是哪個習慣
         reported: _habitHasReportedClip,
         paused: _habitDormant, // ★ 2026-11-29：暫停中 → 卡片右上角按鈕下的小字改成「搜尋暫停」（背景不幫他補人）
         onOpenRequests: function(tab) { if (window._openRequestsWindow) window._openRequestsWindow(habit, tab); },
@@ -22759,6 +22835,24 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
   var _surveyFreeTextMode = false;
   var _surveySubmittingFreeText = false;
   var EDGE_INTERPRET_URL = 'https://nvyyneoiocyjxbtcyxyi.supabase.co/functions/v1/interpret-values-text';
+  // ★ 2026-12-13：「只填問卷」模式（習慣卡的「Answer values survey」）：填完存好就關掉，
+  //   不接著配對（不扣 AI Credit、不重新搜尋）；背景搜尋會被資料庫觸發器喚醒、自己接著找。
+  var _surveyOnlyMode = false;
+  window._openValuesSurveyOnly = async function(habit) {
+    if (!habit) return;
+    _currentHabit = habit;
+    _currentMatch = null;
+    _currentMatchIsPreloaded = false;
+    _surveyAnswers = {};
+    _surveyIdx = 0;
+    _surveyOnlyMode = true;
+    // 選擇題要用的題目：沿用之前產好的草稿，沒有就用內建的英文題目（跟「Update my answers」同一套）
+    var qs = await _loadQuestionsForUpdate();
+    _surveyQuestions = qs;
+    _surveyDimensions = {};
+    qs.forEach(function(q) { _surveyDimensions[q.id] = q.dimension; });
+    _openSurveyModal(habit);
+  };
 
   // ── 按下 Find Partner 的進入點：先確認是否需要價值觀問卷，再進入配對 ─────
   window.openMatchingModal = async function(habit) {
@@ -22774,6 +22868,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
 
     _currentHabit = habit;
     _currentMatch = null;
+    _surveyOnlyMode = false; // ★ 2026-12-13：從 Find Partner 進來 → 填完問卷照常接著配對
     _currentMatchIsPreloaded = false; // ★ 這是即時掃描，不是背景預存結果
     _surveyAnswers = {};
     _surveyIdx = 0;
@@ -23287,11 +23382,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     _renderFreeTextSurvey();
   };
 
-  window._skipSurvey = function() {
-    document.getElementById('valuesSurveyOverlay').style.display = 'none';
-    document.body.style.overflow = '';
-    _proceedToMatching(_currentHabit);
-  };
+  // ★ 2026-12-13：原本的 window._skipSurvey（「Skip for now」）刪除——問卷是必填，畫面上也早就沒有這個按鈕。
 
   // ★ 右上角 ✕ 專用的關閉行為，跟「Skip for now」是兩種不同的意圖：
   //   Skip for now 是使用者明確表示「這次不填了，直接幫我配對」；
@@ -23305,6 +23396,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     document.getElementById('valuesSurveyOverlay').style.display = 'none';
     document.body.style.overflow = '';
     _currentHabit = null;
+    _surveyOnlyMode = false;
   };
 
   // ── 共用的「已儲存」完成畫面，選擇題路徑跟自由輸入路徑都會用到 ──────────────
@@ -23375,6 +23467,18 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
 
   // ── 直接進入配對（年齡/性別偏好 modal 已移除，這裡取代原本的 _startMatchingWithPrefs）──
   function _proceedToMatching(habit) {
+    // ★ 2026-12-13：走到這裡一定是剛存好（或確認過）價值觀 → 通知 App 拿掉「Answer values survey」提示
+    try { window.dispatchEvent(new CustomEvent('famstreak:valuesSaved')); } catch (e) {}
+    // 「只填問卷」模式：存好就結束，不接著配對
+    if (_surveyOnlyMode) {
+      _surveyOnlyMode = false;
+      _currentHabit = null;
+      var _ov = document.getElementById('valuesSurveyOverlay');
+      if (_ov) _ov.style.display = 'none';
+      document.body.style.overflow = '';
+      if (typeof _showAppToast === 'function') _showAppToast("Values saved \u2014 we'll keep looking for your partner.");
+      return;
+    }
     if (!habit) return;
 
     // ★ 2026-10：AI Credit 扣點由後端 match-partner 處理（有配對結果才扣），
