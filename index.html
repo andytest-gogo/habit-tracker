@@ -24992,7 +24992,34 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     // ★ 修正：match_data 可能是舊資料留下的陣列形狀，也可能是單一物件——用
     //   Array.isArray 防呆，兩種形狀都能正確處理，避免陣列包陣列讓畫面壞掉。
     var _preloadedArr = Array.isArray(matchData) ? matchData : [matchData];
-    showMatchingResults(_preloadedArr, opts);
+    // ★ 2026-12-13：名單是找到當下存下來的，候選人之後改名或換頭像，這裡會是舊的。
+    //   顯示前先用 users 表補上最新的名字、頭像（跟 Buddies 頁的配對報告同一個來源）；
+    //   查詢失敗或 2.5 秒內沒回來就照舊用存下來的資料，不會卡住。
+    //   AI 寫的報告內文如果提到名字，那段文字不會變（Andy 決定先不改）。
+    var _pmDone = false;
+    var _pmShow = function(arr) {
+      if (_pmDone) return;
+      _pmDone = true;
+      if (_currentHabit !== habit) return; // 使用者已經關掉或換去看別的習慣
+      showMatchingResults(arr, opts);
+    };
+    var _pmIds = [];
+    _preloadedArr.forEach(function(m) { if (m && m.userId && _pmIds.indexOf(String(m.userId)) < 0) _pmIds.push(String(m.userId)); });
+    if (!_pmIds.length || !window._supabaseClient) {
+      _pmShow(_preloadedArr);
+    } else {
+      setTimeout(function() { _pmShow(_preloadedArr); }, 2500);
+      window._supabaseClient.from('users').select('id, display_name, photo_url').in('id', _pmIds).then(function(r) {
+        if (!r || r.error || !Array.isArray(r.data)) { _pmShow(_preloadedArr); return; }
+        var _um = {};
+        r.data.forEach(function(u) { _um[String(u.id)] = u; });
+        _pmShow(_preloadedArr.map(function(m) {
+          var u = m && _um[String(m.userId)];
+          if (!u) return m;
+          return Object.assign({}, m, { displayName: u.display_name || m.displayName, avatarUrl: u.photo_url || null });
+        }));
+      }, function() { _pmShow(_preloadedArr); });
+    }
 
     // ★ 2026-10 修正：不再「顯示過一次就刪」。原本這裡顯示完立刻刪掉
     //   pending_match_suggestions，使用者關掉 modal 之後就再也看不到這筆結果了——
