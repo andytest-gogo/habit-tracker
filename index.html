@@ -805,8 +805,8 @@
         @media (min-width:900px) { .hc-wall:not(.hc-3) .hc-tile { flex-basis:calc((100% - 8px) / 5); } }
         /* ★ 2026-11-09：縮圖用絕對定位撐滿整格（手機 Safari 在按鈕裡用 height:100% 撐不開，縮圖只露出上面一條） */
         .hc-tile > img { position:absolute; inset:0; width:100% !important; height:100% !important; object-fit:cover; }
-        .hc-badge { position:absolute; top:7px; right:7px; padding:2px 7px; background:rgba(0,0,0,.65); color:#fff; font-size:10px; font-weight:700; border-radius:4px; z-index:1; }
-        .hc-today { position:absolute; top:7px; left:7px; padding:2px 7px; background:#fff; color:#0a0a0a; font-size:9px; font-weight:700; border-radius:4px; z-index:1; }
+        .hc-badge { white-space:nowrap; position:absolute; top:7px; right:7px; padding:2px 7px; background:rgba(0,0,0,.65); color:#fff; font-size:10px; font-weight:700; border-radius:4px; z-index:1; }
+        .hc-today { position:absolute; bottom:7px; left:7px; padding:2px 7px; background:#fff; color:#0a0a0a; font-size:9px; font-weight:700; border-radius:4px; z-index:1; }
         .hc-play { position:absolute; bottom:9px; left:9px; width:16px; height:16px; color:#fff; z-index:1; filter:drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
         .hc-tile-add { border:1.5px dashed var(--gray-400); background:var(--gray-50); flex-direction:column; gap:8px; font-size:12px; font-weight:700; color:var(--black); box-sizing:border-box; }
         .hc-tile-add .hc-plus { width:38px; height:38px; border-radius:50%; background:var(--black); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; line-height:1; }
@@ -4818,6 +4818,25 @@ function _clipDayNumber(checkedDates, clipCreatedAt, todayCounts, timeRange) {
     });
   }
   return Object.keys(seen).length + 1;
+}
+
+// ★ 2026-12-13：影片標籤「Day N · x/y」——一天要做好幾次的習慣（dailyTarget > 1）多顯示那天打卡幾次／目標幾次；
+//   一天一次的習慣照舊只顯示「Day N」（1/1 沒有多的資訊）。x 取那支影片那天的 todayCounts，超過目標以目標計。
+//   上傳視窗、自己的影片牆、Challengers 影片牆共用這一支，三個地方數字才會一致。
+function _clipDayLabel(h, createdAt, countOverride) {
+  h = h || {};
+  var n = _clipDayNumber(h.checkedDates, createdAt, h.todayCounts, h.timeRange);
+  if (!n) return '';
+  var t = Number(h.dailyTarget || h.daily_target || 1);
+  if (!(t > 1)) return 'Day ' + n;
+  var c = countOverride;
+  if (c == null) {
+    var d = new Date(createdAt);
+    var k = isNaN(d.getTime()) ? '' : ((typeof toISODay === 'function') ? toISODay(d) : d.toISOString().slice(0, 10));
+    c = Number(((h.todayCounts || {})[k]) || 0);
+  }
+  c = Math.min(t, Math.max(0, Number(c) || 0));
+  return 'Day ' + n + ' \u00b7 ' + c + '/' + t;
 }
 
 // 習慣打卡 clip 的審查（沿用 moderate-content edge function，跟社群貼文/留言同一套）。
@@ -9040,6 +9059,31 @@ function ClipShareModal(props) {
   var audience = 'everyone';
   // 這支 clip 是這個習慣的第幾天（新 clip = 今天；編輯 = 當初貼的那天）
   var clipDayNum = _clipDayNumber(habit.checkedDates, editingPost ? editingPost.created_at : new Date().toISOString(), habit.todayCounts, habit.timeRange);
+  // ★ 2026-12-13：這支影片「算今天幾次打卡」
+  //   - 只用在今天的影片（新影片、或編輯今天那支），而且今天是這個習慣的排定日、習慣已經開始
+  //   - 數字 = 存檔後「今天的打卡總數」，不是再加幾次：已經手動打卡 1 次、影片拍了 3 次游泳 → 選 3，今天變 3/3
+  //   - 最少 = 今天已經打的次數（影片不會把打卡往回扣，要減請到習慣頁按 −）；最多 = 每天目標次數
+  //   - 預設 1 次（今天已經打過卡就沿用目前次數）；選 0 = 這支影片不算打卡
+  //   - 送出當下就記打卡（影片在背景上傳，上傳失敗或取消時打卡仍保留，可以到習慣頁調整）
+  var _ckTodayKey = (typeof toISODay === 'function') ? toISODay() : new Date().toISOString().slice(0, 10);
+  var _ckTarget = Math.max(1, Number(habit.dailyTarget) || 1);
+  var _ckCur = Math.min(_ckTarget, Math.max(0, Number((habit.todayCounts || {})[_ckTodayKey]) || 0));
+  var _ckStart = parseTimeRange(habit.timeRange).start;
+  var _ckEnd = parseTimeRange(habit.timeRange).end;
+  var _ckIsTodayClip = !editingPost || (editingPost.created_at && toISODay(new Date(editingPost.created_at)) === _ckTodayKey);
+  var _ckInRange = (!_ckStart || _ckStart <= _ckTodayKey) && (!_ckEnd || _ckEnd >= _ckTodayKey);
+  var _ckActiveDay = _ckInRange && isTodayActiveDay(habit, _ckTodayKey);
+  var _ckAvailable = !!props.onSetTodayCount && _ckIsTodayClip && _ckActiveDay;
+  var _ckShowPicker = _ckAvailable && _ckCur < _ckTarget;
+  var _ckState = React.useState(Math.min(_ckTarget, Math.max(_ckCur, 1)));
+  var ckVal = _ckState[0], setCkVal = _ckState[1];
+  // 上傳視窗右上角的標籤跟著選擇器即時變（Day N · 3/3）
+  var clipDayLabel = clipDayNum ? _clipDayLabel(habit, editingPost ? editingPost.created_at : new Date().toISOString(), _ckShowPicker ? ckVal : (_ckIsTodayClip ? _ckCur : null)) : '';
+  function _applyCheckIns() {
+    if (_ckShowPicker && ckVal > _ckCur) {
+      try { props.onSetTodayCount(habit.id, ckVal); } catch (e) { console.warn('[ClipShare] check-in failed:', e); }
+    }
+  }
   // ★ 修正：hideHabitName 這個 boolean 本身沒有獨立欄位，是用存進去的 habit 顯示文字
   //   反推——如果當初存的不是完整習慣名稱，代表當初有勾選隱藏，編輯時要沿用，
   //   不然一存檔就會把原本藏起來的習慣名稱意外洩漏出去。
@@ -9156,6 +9200,8 @@ function ClipShareModal(props) {
     if (uploading) return;
     if (!file && !editingPost) return; // 沒選影片、也不是在編輯既有的 clip，沒什麼好送出的
     var snap = { caption: caption, audience: audience, hideHabitName: hideHabitName, habit: habit, user: user, editingPost: editingPost };
+    // ★ 2026-12-13：先記打卡（背景上傳要一段時間，打卡不用等）
+    if (!(file && FamBgUpload.isBusy())) _applyCheckIns();
 
     // ★ 2026-11-08：有選新影片 → 背景處理（壓縮 → 上傳 → 發布），視窗馬上關掉
     //   進度、取消、失敗重試都在畫面下方的提示條（BgUploadToast）。
@@ -9256,7 +9302,7 @@ function ClipShareModal(props) {
     /*#__PURE__*/React.createElement("div", { style: { position: 'relative' } },
     clipDayNum && /*#__PURE__*/React.createElement("span", {
       style: { position: 'absolute', top: 8, right: 8, zIndex: 2, pointerEvents: 'none', fontSize: 11, fontWeight: 800, background: 'var(--black)', color: '#fff', borderRadius: 6, padding: '3px 8px', letterSpacing: '.4px', boxShadow: '0 1px 4px rgba(0,0,0,.25)' }
-    }, 'Day ' + clipDayNum),
+    }, clipDayLabel || ('Day ' + clipDayNum)),
     showExistingVideo
       ? /*#__PURE__*/React.createElement("div", { style: { marginBottom: 10 } },
           // ★ 2026-11-01：Bunny 播放器原本吃不到 maxHeight，直式影片會把視窗撐得很長；改成固定高度的 9:16 框、置中
@@ -9279,6 +9325,44 @@ function ClipShareModal(props) {
             renderPostVideo(previewUrl, { videoProps: { preload: 'metadata' }, style: { width: '100%', maxHeight: 'min(46vh, 360px)', objectFit: 'contain', background: '#000', borderRadius: 8 } })
           )
     ), // ← Day 徽章外層 wrapper 結束
+    // ★ 2026-12-13：這支影片算今天幾次打卡
+    _ckShowPicker
+      ? /*#__PURE__*/React.createElement("div", {
+          style: { display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, padding: '10px 12px', border: '1px solid var(--gray-200)', borderRadius: 10, background: 'var(--gray-50, #fafafa)' }
+        },
+          /*#__PURE__*/React.createElement("div", { style: { flex: 1, minWidth: 0 } },
+            /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, fontWeight: 700 } }, _ckTarget > 1 ? 'Check-ins in this clip' : "Count as today's check-in"),
+            /*#__PURE__*/React.createElement("div", { style: { fontSize: 10.5, color: 'var(--gray-500)', marginTop: 2, lineHeight: 1.4 } },
+              _ckTarget > 1
+                ? ('Today: ' + _ckCur + '/' + _ckTarget + ' so far' + (ckVal > _ckCur ? ' \u2192 ' + ckVal + '/' + _ckTarget + ' after posting' : ''))
+                : (ckVal ? 'This clip will check you in for today.' : "This clip won't count as a check-in."))
+          ),
+          _ckTarget > 1
+            ? /*#__PURE__*/React.createElement("div", { style: { display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 } },
+                /*#__PURE__*/React.createElement("button", {
+                  type: 'button', "aria-label": 'Fewer check-ins', disabled: ckVal <= _ckCur || uploading,
+                  onClick: function() { setCkVal(Math.max(_ckCur, ckVal - 1)); },
+                  style: { width: 30, height: 30, borderRadius: '50%', border: '1px solid var(--gray-300)', background: 'var(--white)', fontSize: 16, fontWeight: 700, cursor: ckVal <= _ckCur ? 'default' : 'pointer', opacity: ckVal <= _ckCur ? 0.35 : 1 }
+                }, '\u2212'),
+                /*#__PURE__*/React.createElement("span", { "aria-live": 'polite', style: { minWidth: 34, textAlign: 'center', fontSize: 14, fontWeight: 800 } }, ckVal + '/' + _ckTarget),
+                /*#__PURE__*/React.createElement("button", {
+                  type: 'button', "aria-label": 'More check-ins', disabled: ckVal >= _ckTarget || uploading,
+                  onClick: function() { setCkVal(Math.min(_ckTarget, ckVal + 1)); },
+                  style: { width: 30, height: 30, borderRadius: '50%', border: '1px solid var(--gray-300)', background: 'var(--white)', fontSize: 16, fontWeight: 700, cursor: ckVal >= _ckTarget ? 'default' : 'pointer', opacity: ckVal >= _ckTarget ? 0.35 : 1 }
+                }, '+'))
+            : /*#__PURE__*/React.createElement("input", {
+                type: 'checkbox', checked: ckVal >= 1, disabled: uploading, "aria-label": "Count as today's check-in",
+                onChange: function(e) { setCkVal(e.target.checked ? 1 : 0); },
+                style: { width: 20, height: 20, flexShrink: 0, cursor: 'pointer' }
+              })
+        )
+      : (_ckAvailable && _ckCur >= _ckTarget)
+        ? /*#__PURE__*/React.createElement("div", { style: { marginTop: 10, fontSize: 11, color: '#1D9E75', fontWeight: 700 } },
+            "\u2713 Today's check-ins are done (" + _ckCur + '/' + _ckTarget + ')')
+        : (!!props.onSetTodayCount && _ckIsTodayClip && !_ckActiveDay)
+          ? /*#__PURE__*/React.createElement("div", { style: { marginTop: 10, fontSize: 11, color: 'var(--gray-500)' } },
+              "Today isn't a scheduled day for this habit, so this clip won't count as a check-in.")
+          : null,
     /*#__PURE__*/React.createElement("textarea", {
       value: caption,
       onChange: function(e) { setCaption(e.target.value.slice(0, 300)); },
@@ -9614,7 +9698,7 @@ function ClipGridModal(props) {
                 reported: _isReportHidden(p), reportedCover: !!(p.user_id && currentUser && String(p.user_id) !== String(currentUser.uid)) }),
               /*#__PURE__*/React.createElement("span", {
                 style: { position: 'absolute', top: 5, right: 5, fontSize: 10, fontWeight: 800, background: 'var(--black)', color: '#fff', borderRadius: 4, padding: '2px 6px', letterSpacing: '.3px' }
-              }, 'Day ' + dayNum)
+              }, _clipDayLabel(challenger, p.created_at) || ('Day ' + dayNum))
             );
           })
         ),
@@ -9729,7 +9813,7 @@ function HabitClipWall(props) {
       key: "add", type: "button", className: "hc-tile hc-tile-add",
       onClick: function(e) { e.stopPropagation(); props.onAdd && props.onAdd(); }
     },
-      _dayToday ? React.createElement("span", { className: "hc-badge" }, "Day " + _dayToday) : null,
+      _dayToday ? React.createElement("span", { className: "hc-badge" }, _clipDayLabel(habit, new Date().toISOString()) || ("Day " + _dayToday)) : null,
       React.createElement("span", { className: "hc-plus" }, "+"),
       "Add today's clip"
     ));
@@ -9743,7 +9827,7 @@ function HabitClipWall(props) {
       onClick: function(e) { e.stopPropagation(); props.onOpen && props.onOpen(p); }
     },
       React.createElement(_ClipThumb, { url: p.thumbnail_url, mediaUrl: p.media_url, postId: p.id, createdAt: p.created_at, reported: _isReportHidden(p) }),
-      dayNum ? React.createElement("span", { className: "hc-badge" }, "Day " + dayNum) : null,
+      dayNum ? React.createElement("span", { className: "hc-badge" }, _clipDayLabel(habit, p.created_at) || ("Day " + dayNum)) : null,
       isToday ? React.createElement("span", { className: "hc-today" }, "TODAY") : null,
       React.createElement("svg", { className: "hc-play", viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": "true" }, React.createElement("path", { d: "M8 5v14l11-7z" }))
     ));
@@ -10712,23 +10796,25 @@ function parseTimeRange(timeRange) {
 // ══════════════════════════════════════════════════════════════════════
 // ★ 2026-11-02：「中斷太久」的統一定義（Challengers、Find Partner、配對名單、送邀請前檢查都用這一套，
 //   後端 match-partner v24 的 isHabitDormant 是同一個規則，改的話兩邊要一起改）
-//   - 有活動＝打卡（checkedDates ∪ todayCounts≥1），或上傳習慣影片
+//   - 有活動＝打卡（checkedDates ∪ todayCounts≥1）（★ 2026-12-13 起上傳影片不算）
 //   - 每天做的習慣：最後一次活動距今 ≥ 7 天 → 中斷太久
 //   - 每 N 天一次的習慣：≥ 3 個週期（最少 7 天）→ 中斷太久
 //   - 從來沒有任何活動 → 用習慣開始日起算
-//   - 只是暫時：再打卡或上傳影片就立刻恢復，累計天數、解鎖資格都不會被扣掉
+//   - 只是暫時：再打卡就立刻恢復，累計天數、解鎖資格都不會被扣掉
 // ══════════════════════════════════════════════════════════════════════
 function _habitDormantAfterDays(h) {
   var iv = Number((h && (h.intervalDays != null ? h.intervalDays : h.interval_days)) || 1);
   return iv <= 1 ? 7 : Math.max(7, iv * 3);
 }
-// lastClipDay（選填）：這個習慣最近一支影片的日期 'YYYY-MM-DD'
+// ★ 2026-12-13：只上傳影片不再算「有活動」——暫停之後要至少打卡一次才恢復
+//   （跟 Challengers「至少打卡一次才上榜」一致；上傳影片時選擇器預設會順便打卡 1 次，所以多數人傳影片也會恢復）。
+//   後端 match-partner v28、check-pending-matches v14 同步改。
+//   lastClipDay 參數保留只是為了不用改呼叫的地方，已經不會被使用。
 function _habitLastActiveDay(h, lastClipDay) {
   var last = '';
   (h && h.checkedDates || []).forEach(function(d) { var k = d ? String(d).slice(0, 10) : ''; if (k > last) last = k; });
   var tc = (h && h.todayCounts) || {};
   Object.keys(tc).forEach(function(k) { if ((tc[k] || 0) >= 1 && k > last) last = k; });
-  if (lastClipDay && lastClipDay > last) last = lastClipDay;
   return last;
 }
 function _habitDaysSinceActive(h, lastClipDay) {
@@ -11279,7 +11365,7 @@ function renderPartnerSideAction(state, opts) {
   if (ms === 'searching' && _paused) {
     return [
       React.createElement("button", { key: "btn", type: "button", className: "hc-match-btn", disabled: true, style: { opacity: .45, cursor: 'default' }, onClick: stop }, "Search paused"),
-      _outSub || React.createElement("div", { key: "sub", className: "hc-side-sub" }, "Check in or share a clip to resume")
+      _outSub || React.createElement("div", { key: "sub", className: "hc-side-sub" }, "Check in to resume")
     ];
   }
   if (ms === 'searching') {
@@ -12610,6 +12696,7 @@ function HistoryPage(_ref15) {
       checkedDates: viewingClipsHabit.checkedDates,
       todayCounts: viewingClipsHabit.todayCounts,
       timeRange: viewingClipsHabit.timeRange,
+      dailyTarget: viewingClipsHabit.dailyTarget, // ★ 2026-12-13：Day N · x/y
       clips: (clipsByHabit[viewingClipsHabit.id] && clipsByHabit[viewingClipsHabit.id].allPosts) || []
     },
     currentUser: user,
@@ -14686,6 +14773,7 @@ function MainApp(_ref16) {
               checkedDates: checkedDates,
               todayCounts: row.today_counts || {},
               timeRange: row.time_range || '',   // ★ 2026-11-01：clip 的 Day N 要用習慣開始日算
+              dailyTarget: row.daily_target || 1, // ★ 2026-12-13：clip 標籤 Day N · x/y
               intervalDays: row.interval_days || 1, // ★ 2026-11-02：「中斷太久」依習慣頻率計算
               challengeVisibility: row.challenge_visibility,
               todayCheerCount: row.today_cheer_count || 0,
@@ -16975,8 +17063,8 @@ function MainApp(_ref16) {
         onFindPartner: function() {
           // 中斷太久時先不讓找新夥伴（後端也會擋），不扣點
           if (_habitDormant) {
-            if (typeof _showAppToast === 'function') _showAppToast('Check in or share a clip today to start matching again.');
-            else alert('Check in or share a clip today to start matching again.');
+            if (typeof _showAppToast === 'function') _showAppToast('Check in today to start matching again.');
+            else alert('Check in today to start matching again.');
             return;
           }
           window.openMatchingModal(habit);
@@ -17094,7 +17182,7 @@ function MainApp(_ref16) {
       },
         "\ud83d\udca4 ",
         React.createElement("strong", null, isQualified ? "Paused from partner matching" : "Paused on Challengers"),
-        " \u2014 no check-ins for " + _habitIdleDays + " days. Check in or share a clip to show up again."
+        " \u2014 no check-ins for " + _habitIdleDays + " days. Check in to show up again."
       ),
       isQualified && !_sidePartner && React.createElement("div", { style:{ padding:'10px 16px 0' } },
         renderHabitPartnerStatus(pairState, {
@@ -17102,8 +17190,8 @@ function MainApp(_ref16) {
           onFindPartner: function() {
             // ★ 2026-11-02：中斷太久時先不讓找新夥伴（後端也會擋），不扣點
             if (_habitDormant) {
-              if (typeof _showAppToast === 'function') _showAppToast('Check in or share a clip today to start matching again.');
-              else alert('Check in or share a clip today to start matching again.');
+              if (typeof _showAppToast === 'function') _showAppToast('Check in today to start matching again.');
+              else alert('Check in today to start matching again.');
               return;
             }
             window.openMatchingModal(habit);
@@ -18015,6 +18103,13 @@ function MainApp(_ref16) {
       habit: showClipShareForHabit,
       user: user,
       editingPost: editingClipPost,
+      // ★ 2026-12-13：影片算今天幾次打卡 → total 是「今天的打卡總數」，走跟習慣頁 +／− 同一支 countHabit
+      onSetTodayCount: function(hid, total) {
+        var _h = habits.find(function(x) { return x.id === hid; });
+        if (!_h) return;
+        var _c = Number(((_h.todayCounts || {})[toISODay()]) || 0);
+        if (total > _c) countHabit(hid, total - _c);
+      },
       onClose: function() { setShowClipShareForHabit(null); setEditingClipPost(null); },
       onPosted: function() { setShowClipShareForHabit(null); setEditingClipPost(null); bumpClipStatusRefresh(); },
       // ★ 2026-11-08：背景上傳完成後只刷新影片狀態（視窗早就關了，不要動到使用者現在開著的東西）
@@ -18036,6 +18131,8 @@ function MainApp(_ref16) {
         streak: viewingMyClipsForHabit.streak,
         checkedDates: viewingMyClipsForHabit.checkedDates,
         todayCounts: viewingMyClipsForHabit.todayCounts,
+        timeRange: viewingMyClipsForHabit.timeRange,     // ★ 2026-12-13：Day N 用習慣開始日算（原本漏帶）
+        dailyTarget: viewingMyClipsForHabit.dailyTarget, // ★ 2026-12-13：Day N · x/y
         clips: (myClipStatusByHabit[viewingMyClipsForHabit.id] && myClipStatusByHabit[viewingMyClipsForHabit.id].allPosts) || []
       },
       currentUser: user,
@@ -23648,7 +23745,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
           showMatchingError('Matching paused', data.message || 'Partner matching is paused for this habit because one of its clips was hidden after several reports.');
         } else if (data.error === 'inactive') {
           // ★ 2026-11-02：match-partner v24——這個習慣中斷太久，暫停配對（不扣點）
-          showMatchingError('Paused for now \ud83d\udca4', data.message || 'Check in or share a clip on this habit to start matching again.');
+          showMatchingError('Paused for now \ud83d\udca4', data.message || 'Check in on this habit to start matching again.');
         } else if (res.status === 403 && data.error === 'not_qualified') {
           // 伺服器端 7 天門檻擋下 → 顯示原因，絕不降級走程式碼配對（否則門檻會被繞過）
           showMatchingError('Not unlocked yet 🔒', data.message || 'This habit needs more check-in days before partner matching unlocks.');
@@ -23913,7 +24010,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
       ((unavailable && _INVITE_BLOCK_MESSAGES[_matchUnavailable[idx]])
         ? '<div style="padding:0 16px 12px;margin-top:-6px;font-size:10px;color:#9a9a9a;text-align:center;line-height:1.5;">' + _INVITE_BLOCK_MESSAGES[_matchUnavailable[idx]] + '</div>'
         : (_matchMyPaused && !invited)
-        ? '<div style="margin:-6px 16px 12px;padding:8px 10px;background:#1f1a0e;border:1px solid #4a3a1a;font-size:10px;color:#e0b860;text-align:center;line-height:1.5;">\ud83d\udca4 Your habit is paused from partner matching. Check in or share a clip today to send requests \u2014 your matches stay saved.</div>'
+        ? '<div style="margin:-6px 16px 12px;padding:8px 10px;background:#1f1a0e;border:1px solid #4a3a1a;font-size:10px;color:#e0b860;text-align:center;line-height:1.5;">\ud83d\udca4 Your habit is paused from partner matching. Check in today to send requests \u2014 your matches stay saved.</div>'
         : '') +
       // ★ 2026-11-08：第二排——跟 Send 一樣高、一樣字級。找齊才多一顆「Find new people」
       //   （原本在 Home 卡片上那行灰色小字連結「None of these feel right — find me new people」）。
@@ -24370,7 +24467,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     var _isFb = _matchCards.some(function(m) { return m && m._isFallback; });
     if (n >= 5 || _isFb || _matchAllFound) { _topup.style.display = 'none'; return; }
     if (_matchMyPaused) {
-      _topup.textContent = '\ud83d\udca4 ' + n + ' of 5 found \u2014 search is paused while your habit is paused. Check in or share a clip and we\u2019ll keep looking for ' + (5 - n) + ' more. No extra credits used.';
+      _topup.textContent = '\ud83d\udca4 ' + n + ' of 5 found \u2014 search is paused while your habit is paused. Check in and we\u2019ll keep looking for ' + (5 - n) + ' more. No extra credits used.';
       _topup.style.background = '#1f1a0e';
       _topup.style.borderColor = '#4a3a1a';
       _topup.style.color = '#e0b860';
@@ -24446,7 +24543,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     if (!m || !_currentHabit || _matchInvited[idx] || _matchUnavailable[idx]) return;
     // ★ 2026-11-29：我自己這個習慣暫停中 → 不能送邀請（從舊名單、小鈴鐺通知打開的都一樣）
     if (_matchMyPaused) {
-      if (typeof _showAppToast === 'function') _showAppToast('Check in or share a clip today to send requests.');
+      if (typeof _showAppToast === 'function') _showAppToast('Check in today to send requests.');
       return;
     }
 
@@ -24511,7 +24608,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
           _matchMyPaused = true;
           _matchSending = false;
           _renderMatchCard();
-          if (typeof _showAppToast === 'function') _showAppToast('Check in or share a clip today to send requests.');
+          if (typeof _showAppToast === 'function') _showAppToast('Check in today to send requests.');
           return;
         }
         // ★ 2026-10 第 2 層防護：送出前請資料庫端再確認一次「這個人現在還能邀請嗎」。
