@@ -9065,7 +9065,10 @@ function ClipShareModal(props) {
   //   - 數字 = 存檔後「今天的打卡總數」，不是再加幾次：已經手動打卡 1 次、影片拍了 3 次游泳 → 選 3，今天變 3/3
   //   - 最少 = 今天已經打的次數（影片不會把打卡往回扣，要減請到習慣頁按 −）；最多 = 每天目標次數
   //   - 預設 1 次（今天已經打過卡就沿用目前次數）；選 0 = 這支影片不算打卡
-  //   - 送出當下就記打卡（影片在背景上傳，上傳失敗或取消時打卡仍保留，可以到習慣頁調整）
+  //   - ★ 2026-12-13 修正：影片「真的發布成功」才記打卡——取消、失敗都不算（原本送出當下就先記，
+  //     取消上傳也會留下打卡，等於不用真的上傳影片就能解除 Paused from matching）。
+  //     記了幾次存在 posts.clip_checkins／clip_checkin_day；之後刪掉這支影片，
+  //     資料庫觸發器（clip_checkins.sql）會把它記的打卡扣回去。
   var _ckTodayKey = (typeof toISODay === 'function') ? toISODay() : new Date().toISOString().slice(0, 10);
   var _ckTarget = Math.max(1, Number(habit.dailyTarget) || 1);
   var _ckCur = Math.min(_ckTarget, Math.max(0, Number((habit.todayCounts || {})[_ckTodayKey]) || 0));
@@ -9080,9 +9083,19 @@ function ClipShareModal(props) {
   var ckVal = _ckState[0], setCkVal = _ckState[1];
   // 上傳視窗右上角的標籤跟著選擇器即時變（Day N · 3/3）
   var clipDayLabel = clipDayNum ? _clipDayLabel(habit, editingPost ? editingPost.created_at : new Date().toISOString(), _ckShowPicker ? ckVal : (_ckIsTodayClip ? _ckCur : null)) : '';
-  function _applyCheckIns() {
-    if (_ckShowPicker && ckVal > _ckCur) {
-      try { props.onSetTodayCount(habit.id, ckVal); } catch (e) { console.warn('[ClipShare] check-in failed:', e); }
+  // 送出當下記下「要補到幾次」，影片發布成功後才真的記打卡（用 MainApp 最新的打卡函式，不用這個視窗當時的舊資料）
+  function _ckPlan() {
+    if (!(_ckShowPicker && ckVal > _ckCur)) return null;
+    return { total: ckVal, day: _ckTodayKey, prev: editingPost ? Math.max(0, Number(editingPost.clip_checkins) || 0) : 0 };
+  }
+  function _applyCheckInsAfterPost(postId, plan) {
+    if (!plan || typeof window._fsApplyClipCheckIns !== 'function') return;
+    var added = 0;
+    try { added = window._fsApplyClipCheckIns(habit.id, plan.total, plan.day) || 0; } catch (e) { console.warn('[ClipShare] check-in failed:', e); }
+    // 記下這支影片幫忙記了幾次打卡（刪影片時資料庫會扣回去）；欄位還沒建（SQL 沒跑）只會警告，不影響打卡
+    if (added > 0 && postId && window._supabaseClient) {
+      window._supabaseClient.from('posts').update({ clip_checkins: plan.prev + added, clip_checkin_day: plan.day }).eq('id', postId)
+        .then(function(r) { if (r && r.error) console.warn('[ClipShare] clip_checkins not saved:', r.error.message); }, function() {});
     }
   }
   // ★ 修正：hideHabitName 這個 boolean 本身沒有獨立欄位，是用存進去的 habit 顯示文字
@@ -9201,8 +9214,7 @@ function ClipShareModal(props) {
     if (uploading) return;
     if (!file && !editingPost) return; // 沒選影片、也不是在編輯既有的 clip，沒什麼好送出的
     var snap = { caption: caption, audience: audience, hideHabitName: hideHabitName, habit: habit, user: user, editingPost: editingPost };
-    // ★ 2026-12-13：先記打卡（背景上傳要一段時間，打卡不用等）
-    if (!(file && FamBgUpload.isBusy())) _applyCheckIns();
+    var _plan = _ckPlan(); // ★ 2026-12-13：發布成功後才記打卡
 
     // ★ 2026-11-08：有選新影片 → 背景處理（壓縮 → 上傳 → 發布），視窗馬上關掉
     //   進度、取消、失敗重試都在畫面下方的提示條（BgUploadToast）。
@@ -9245,6 +9257,7 @@ function ClipShareModal(props) {
           })
           .then(function(_created) {
             var _pid = (_created && _created.id) || (snap.editingPost && snap.editingPost.id);
+            _applyCheckInsAfterPost(_pid, _plan); // ★ 2026-12-13：影片發布成功 → 這時才記打卡
             return framePromise.then(function(b64) { _rememberLocalClipThumb(_pid, b64); }).then(function() {
               _flaggedToast(_created);
               _onBgPosted && _onBgPosted();
@@ -9263,6 +9276,7 @@ function ClipShareModal(props) {
     _moderate(null, snap.caption).then(function(mod) {
       return _saveClipPost(null, mod, snap);
     }).then(function(_created) {
+      _applyCheckInsAfterPost((_created && _created.id) || (snap.editingPost && snap.editingPost.id), _plan); // ★ 2026-12-13
       setUploading(false);
       if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch (e) {} }
       _flaggedToast(_created);
@@ -9276,7 +9290,11 @@ function ClipShareModal(props) {
 
   function handleDelete() {
     if (!editingPost || uploading) return;
-    if (!window.confirm('Delete this clip? This cannot be undone.')) return;
+    // ★ 2026-12-13：這支影片幫忙記過打卡 → 提醒刪掉會一起扣回（資料庫觸發器處理）
+    var _ckN = Math.max(0, Number(editingPost.clip_checkins) || 0);
+    if (!window.confirm(_ckN > 0
+      ? 'Delete this clip? The ' + (_ckN === 1 ? 'check-in' : _ckN + ' check-ins') + ' it added will be removed too. This cannot be undone.'
+      : 'Delete this clip? This cannot be undone.')) return;
     setUploading(true);
     setErrorMsg('');
     db.collection('posts').doc(editingPost.id).delete().then(function() {
@@ -15615,6 +15633,20 @@ function MainApp(_ref16) {
       return _ref21.apply(this, arguments);
     };
   }();
+  // ★ 2026-12-13：影片發布成功後記打卡用（ClipShareModal 背景上傳完才呼叫，可能是好幾分鐘後）。
+  //   每次 render 都重新指定，所以拿到的是最新的 habits 和 countHabit，不會用舊資料蓋掉這段時間的打卡。
+  //   total = 今天要補到的總次數；day = 送出那天，跨過午夜就不記（避免記到隔天）。回傳實際多記了幾次。
+  window._fsApplyClipCheckIns = function(hid, total, day) {
+    var _h = habits.find(function(x) { return x.id === hid; });
+    if (!_h) return 0;
+    var _today = toISODay();
+    if (day && day !== _today) return 0;
+    var _t = Math.max(1, Number(_h.dailyTarget) || 1);
+    var _c = Number(((_h.todayCounts || {})[_today]) || 0);
+    var _add = Math.max(0, Math.min(_t, Number(total) || 0) - _c);
+    if (_add > 0) countHabit(hid, _add);
+    return _add;
+  };
   var toggleHabit = /*#__PURE__*/function () {
     var _ref22 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6(habitId) {
       var today, habit, normalized, isChecked, newDates, streak, cur;
@@ -18179,13 +18211,8 @@ function MainApp(_ref16) {
       habit: showClipShareForHabit,
       user: user,
       editingPost: editingClipPost,
-      // ★ 2026-12-13：影片算今天幾次打卡 → total 是「今天的打卡總數」，走跟習慣頁 +／− 同一支 countHabit
-      onSetTodayCount: function(hid, total) {
-        var _h = habits.find(function(x) { return x.id === hid; });
-        if (!_h) return;
-        var _c = Number(((_h.todayCounts || {})[toISODay()]) || 0);
-        if (total > _c) countHabit(hid, total - _c);
-      },
+      // ★ 2026-12-13：有傳這個才顯示「算幾次打卡」選擇器；實際記打卡改在影片發布成功後走 window._fsApplyClipCheckIns
+      onSetTodayCount: function(hid, total) { return window._fsApplyClipCheckIns ? window._fsApplyClipCheckIns(hid, total, toISODay()) : 0; },
       onClose: function() { setShowClipShareForHabit(null); setEditingClipPost(null); },
       onPosted: function() { setShowClipShareForHabit(null); setEditingClipPost(null); bumpClipStatusRefresh(); },
       // ★ 2026-11-08：背景上傳完成後只刷新影片狀態（視窗早就關了，不要動到使用者現在開著的東西）
