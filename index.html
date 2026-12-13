@@ -14317,7 +14317,12 @@ function MainApp(_ref16) {
           var md = r && r.data && r.data.match_data;
           if (md && (!Array.isArray(md) || md.length) && window._showPreloadedMatch) window._showPreloadedMatch(_h, md);
           else {
-            // 名單已經不在了（例如都被配走）→ 帶去那張習慣卡看目前狀態
+            // ★ 2026-12-13：名單空了，多半是名單上的人都已經邀請過了 →
+            //   有寄出、還在等回覆的邀請：打開邀請視窗（Sent），看得到當初的配對報告跟目前狀態；
+            //   已經配對成功：直接打開聊天室；都沒有才照舊帶去習慣卡
+            var _st = _fsHabitRequestState(window._myPairs, user.uid, _hid);
+            if (_st.active && window._openPartnerChat) { window._openPartnerChat(_st.active); return; }
+            if (_st.sent.length && window._openRequestsWindow) { window._openRequestsWindow(_h, 'sent'); return; }
             if (typeof _showAppToast === 'function') _showAppToast("These matches aren't available anymore \u2014 we're still looking.");
             _goToHabitCard(_hid);
           }
@@ -19880,6 +19885,38 @@ function NotificationList(props) {
   );
 }
 
+// ★ 2026-12-13：點「We found a new partner」通知、但名單已經空了（人都邀請過了）時用：
+//   找出這個習慣我寄出、還在等回覆的邀請，跟已經成立的配對
+function _fsHabitRequestState(pairsList, uid, habitId) {
+  var hid = String(habitId), me = String(uid);
+  var sent = [], active = null;
+  (pairsList || []).forEach(function(p) {
+    var mine = String(p.user_id) === me && String(p.habit_id) === hid;
+    var theirs = String(p.partner_id) === me && String(p.partner_habit_id) === hid;
+    if (p.status === 'active' && (mine || theirs)) active = active || p;
+    if (p.status === 'pending' && mine && (!p.created_at || Date.now() - new Date(p.created_at).getTime() < PARTNER_PENDING_DAYS * 86400000)) sent.push(p);
+  });
+  return { sent: sent, active: active };
+}
+
+// ★ 2026-12-13：邀請的「寄出多久」「多久後到期」文字（Buddies 卡片、邀請視窗共用）。
+//   到期規則跟資料庫的 expire_partner_requests() 一致：寄出（created_at）滿 PARTNER_PENDING_DAYS 天就撤回，
+//   那支排程每小時跑一次，所以剛滿 7 天到排程跑之前的那一小段時間顯示「Expires today」，不顯示 0 或負數。
+function _fsReqSentText(p) {
+  var t = p && p.created_at ? new Date(p.created_at).getTime() : NaN;
+  if (isNaN(t)) return 'Sent recently';
+  var d = Math.floor((Date.now() - t) / 86400000);
+  return d <= 0 ? 'Sent today' : d === 1 ? 'Sent 1 day ago' : 'Sent ' + d + ' days ago';
+}
+function _fsReqExpiryText(p) {
+  var t = p && p.created_at ? new Date(p.created_at).getTime() : NaN;
+  if (isNaN(t)) return '';
+  var left = t + PARTNER_PENDING_DAYS * 86400000 - Date.now();
+  if (left < 86400000) return 'Expires today';
+  var d = Math.ceil(left / 86400000);
+  return 'Expires in ' + d + (d === 1 ? ' day' : ' days');
+}
+
 function BuddiesPage(_ref_buddies) {
   var user = _ref_buddies.user;
   var habits = _ref_buddies.habits || [];
@@ -20026,11 +20063,19 @@ function BuddiesPage(_ref_buddies) {
       _supabase.from('pending_match_suggestions').select('match_data')
         .eq('user_id', user.uid).eq('habit_id', _mfaHabitId).maybeSingle()
         .then(function(r) {
-          if (r.data && r.data.match_data && window._showPreloadedMatch) {
-            window._showPreloadedMatch(_mfaHabit, r.data.match_data);
-          } else if (typeof _showAppToast === 'function') {
-            _showAppToast("This match suggestion isn't available anymore.");
+          var _mfaMd = r.data && r.data.match_data;
+          if (_mfaMd && (!Array.isArray(_mfaMd) || _mfaMd.length) && window._showPreloadedMatch) {
+            window._showPreloadedMatch(_mfaHabit, _mfaMd);
+            return;
           }
+          // ★ 2026-12-13：名單空了 → 有寄出的邀請就打開邀請視窗（Sent），已經配對成功就開聊天室
+          var _mfaSt = _fsHabitRequestState(pairs, user.uid, _mfaHabitId);
+          if (_mfaSt.active) { setSelectedPair(_mfaSt.active); return; }
+          if (_mfaSt.sent.length) {
+            setViewingRequests({ habitId: String(_mfaHabitId), habitName: _mfaHabit.name, tab: 'sent', selId: null });
+            return;
+          }
+          if (typeof _showAppToast === 'function') _showAppToast("This match suggestion isn't available anymore.");
         }).catch(function() {});
       return;
     }
@@ -20157,6 +20202,40 @@ function BuddiesPage(_ref_buddies) {
     });
   }, [user, pairs]);
 
+  /* ★ 2026-12-13：配對狀態保持最新——對方在另一台裝置接受／拒絕、邀請到期被撤回、
+     「Expires in N days」的天數，都靠重新抓 pairs。切回這個分頁時抓一次，停留在 Buddies 時每 60 秒抓一次
+     （只抓 pairs 本身，夥伴資料、影片那些不動）。 */
+  useEffect(function() {
+    if (!user) return;
+    var stopped = false;
+    var refetch = function() {
+      if (stopped || document.visibilityState !== 'visible') return;
+      _supabase.from('pairs').select('*')
+        .or('user_id.eq.' + user.uid + ',partner_id.eq.' + user.uid)
+        .in('status', ['active','pending','ended','declined'])
+        .order('created_at', { ascending: false })
+        .then(function(r) {
+          if (stopped || !r || r.error || !Array.isArray(r.data)) return;
+          // 保留前端已經補上的「我視角的理由」（reasonForPartner），其他欄位用最新的
+          setPairs(function(prev) {
+            var old = {};
+            (prev || []).forEach(function(p) { old[p.id] = p; });
+            return r.data.map(function(p) {
+              var o = old[p.id];
+              if (o && o.ai_match_data && o.ai_match_data.reasonForPartner && p.ai_match_data && !p.ai_match_data.reasonForPartner) {
+                return Object.assign({}, p, { ai_match_data: Object.assign({}, p.ai_match_data, { reasonForPartner: o.ai_match_data.reasonForPartner }) });
+              }
+              return p;
+            });
+          });
+        }, function() {});
+    };
+    var onVis = function() { if (document.visibilityState === 'visible') refetch(); };
+    document.addEventListener('visibilitychange', onVis);
+    var iv = setInterval(refetch, 60000);
+    return function() { stopped = true; document.removeEventListener('visibilitychange', onVis); clearInterval(iv); };
+  }, [user]);
+
   /* ★ 在線狀態：跟 PairWallPage 用同一套 last_active 心跳機制，
      不另外接 Realtime presence channel —— 進到 Buddies 頁就順手更新一次
      自己的 last_active，夥伴那邊用同樣 5 分鐘門檻判斷在不在線（跟
@@ -20253,8 +20332,21 @@ function BuddiesPage(_ref_buddies) {
     }).catch(function() { setPairsLoading(false); });
   }, [user]);
 
+  /* ★ 2026-12-13：還沒被接受的邀請（pending）不能進聊天室——不管從哪裡被帶進來（通知、Home 卡片…），
+     一律改成打開邀請畫面：我寄出的 → 邀請視窗 Sent 分頁；別人寄給我的 → 配對報告 + Accept／Decline。 */
+  useEffect(function() {
+    if (!selectedPair || selectedPair.status !== 'pending') return;
+    var sp = selectedPair;
+    setSelectedPair(null);
+    if (sp.user_id === user.uid) {
+      setViewingRequests({ habitId: sp.habit_id != null ? String(sp.habit_id) : null, habitName: sp.habit_name, tab: 'sent', selId: sp.id });
+    } else {
+      setViewingRequestPair(sp);
+    }
+  }, [selectedPair]);
+
   /* open pair wall */
-  if (selectedPair) {
+  if (selectedPair && selectedPair.status !== 'pending') {
     return React.createElement(PairWallPage, {
       user: user,
       pair: selectedPair,
@@ -20645,6 +20737,7 @@ function BuddiesPage(_ref_buddies) {
             mainPairs.map(function(pair) {
               var isUser = pair.user_id === user.uid;
               var isIncoming = !isUser && pair.status === 'pending'; // partner sent request TO me
+              var isOutgoingPending = isUser && pair.status === 'pending'; // ★ 2026-12-13：我寄出、還在等對方回覆
               var partnerId = isUser ? pair.partner_id : pair.user_id;
               var habitName = isUser ? pair.habit_name : pair.partner_habit_name;
               // ★ 修正：改用真的查到的 display_name 取縮寫，查不到才 fallback 回 UUID 前兩碼
@@ -20694,7 +20787,16 @@ function BuddiesPage(_ref_buddies) {
                 // ★ 2026-10 修正：isIncoming 卡片原本 cursor:default、整張不能點
                 //   （只有 Accept/Decline 兩顆按鈕能按），現在點卡片本身也能看到
                 //   跟通知一樣的配對報告 modal，不用特別記住只能點兩顆小按鈕。
-                onClick: function(){ isIncoming ? setViewingRequestPair(pair) : setSelectedPair(pair); }
+                // ★ 2026-12-13：我寄出、對方還沒回覆的邀請 → 打開邀請視窗的 Sent 分頁（配對報告 + 目前狀態 + Withdraw），
+                //   不再進聊天室——對方接受之前還不是夥伴，不能先聊天
+                onClick: function(){
+                  if (isIncoming) { setViewingRequestPair(pair); return; }
+                  if (isOutgoingPending) {
+                    setViewingRequests({ habitId: pair.habit_id != null ? String(pair.habit_id) : null, habitName: pair.habit_name, tab: 'sent', selId: pair.id });
+                    return;
+                  }
+                  setSelectedPair(pair);
+                }
               },
                 React.createElement("div", { style:{ display:'flex', alignItems:'center', gap:16 } },
                   React.createElement("div", { className: "pair-avs" },
@@ -20716,7 +20818,10 @@ function BuddiesPage(_ref_buddies) {
                   React.createElement("div", { className: "pair-info" },
                     React.createElement("div", { className: "pair-name" }, 'You × ' + (partnerName || partnerId.toString().slice(0,8))),
                     React.createElement("div", { className: "pair-habit-tag" }, habitName || pair.habit_name),
-                    isIncoming && React.createElement("div", { style:{ fontSize:10, color:'#f59e0b', fontWeight:700, marginTop:2 } }, '⏳ Incoming request')
+                    isIncoming && React.createElement("div", { style:{ fontSize:10, color:'#f59e0b', fontWeight:700, marginTop:2 } }, '⏳ Incoming request'),
+                    // ★ 2026-12-13：寄出的邀請顯示寄出多久、多久後到期
+                    isOutgoingPending && React.createElement("div", { style:{ fontSize:11, color:'var(--gray-500)', marginTop:3 } },
+                      _fsReqSentText(pair) + ' \u00b7 ' + _fsReqExpiryText(pair))
                   ),
                   isIncoming
                     ? React.createElement("div", { style:{ display:'flex', gap:6, flexShrink:0 } },
@@ -20730,7 +20835,9 @@ function BuddiesPage(_ref_buddies) {
                         }, "Decline")
                       )
                     : React.createElement(React.Fragment, null,
-                        React.createElement("div", { className: "pair-streak" + (pair.status === 'active' ? ' active' : pair.status === 'pending' ? ' pending' : '') }, pair.status.toUpperCase()),
+                        // ★ 2026-12-13：PENDING 改成 WAITING FOR REPLY（講清楚是在等對方回覆）
+                        React.createElement("div", { className: "pair-streak" + (pair.status === 'active' ? ' active' : pair.status === 'pending' ? ' pending' : '') },
+                          isOutgoingPending ? 'WAITING FOR REPLY' : pair.status.toUpperCase()),
                         React.createElement("div", { style:{ color:'var(--gray-300)', fontSize:16, flexShrink:0 } }, '›')
                       )
                 ),
@@ -21078,8 +21185,11 @@ function BuddiesPage(_ref_buddies) {
                         React.createElement("button", { type: "button", disabled: reqBusy, onClick: function() { handleDecline(sel); }, style: Object.assign({}, btnBase, { background: '#111', color: '#aaa', border: '1px solid #2a2a2a' }) }, 'Decline'))
                     : React.createElement("div", { style: { display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 16px 16px', borderTop: '1px solid #1a1a1a' } },
                         React.createElement("div", { style: { display: 'flex', gap: 8 } },
-                          React.createElement("div", { style: Object.assign({}, btnBase, { cursor: 'default', background: '#1a1a1a', color: '#b0b0b0', border: '1px solid #2a2a2a', display: 'flex', alignItems: 'center', justifyContent: 'center' }) }, 'Request sent \u00b7 ' + daysAgo(sel)),
+                          React.createElement("div", { style: Object.assign({}, btnBase, { cursor: 'default', background: '#1a1a1a', color: '#b0b0b0', border: '1px solid #2a2a2a', display: 'flex', alignItems: 'center', justifyContent: 'center' }) }, 'Waiting for ' + _pairPartnerName(sel) + ' to reply'),
                           React.createElement("button", { type: "button", disabled: reqBusy, onClick: function() { doCancelRequest(sel); }, style: Object.assign({}, btnBase, { flex: '0 0 140px', background: 'transparent', color: '#fff', border: '1.5px solid #fff', opacity: reqBusy ? .6 : 1 }) }, 'Cancel request')),
+                        // ★ 2026-12-13：寄出多久、多久後到期
+                        React.createElement("div", { style: { fontSize: 11, color: '#b0b0b0', textAlign: 'center' } },
+                          _fsReqSentText(sel) + ' \u00b7 ' + _fsReqExpiryText(sel) + ' if there\u2019s no reply'),
                         React.createElement("div", { style: { fontSize: 11, color: '#888', textAlign: 'center' } },
                           lists.outgoing.length + ' of ' + PARTNER_SEND_LIMIT + ' sent for this habit' +
                           (lists.outgoing.length >= PARTNER_SEND_LIMIT ? ' \u00b7 cancel one to send to someone else' : ' \u00b7 you can send ' + (PARTNER_SEND_LIMIT - lists.outgoing.length) + ' more from your matches')))),
