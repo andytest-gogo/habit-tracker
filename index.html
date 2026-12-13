@@ -1602,7 +1602,8 @@
         .pair-info { flex:1; min-width:0; }
         .pair-name {
             font-size:14px; font-weight:700; letter-spacing:.3px;
-            text-transform:uppercase; color:var(--black);
+            /* ★ 2026-12-12：不再轉大寫——帳號名稱要照使用者自己打的大小寫顯示 */
+            color:var(--black);
         }
         /* ★ 2026-11-08：習慣名稱放大一點（不加粗、不全大寫），比較好讀 */
         .pair-habit-tag {
@@ -5926,6 +5927,11 @@ function AuthPage(_ref2) {
     _useState6 = _slicedToArray(_useState5, 2),
     password = _useState6[0],
     setPassword = _useState6[1];
+  // ★ 2026-12-12：註冊多一個「確認密碼」欄位
+  var _useStateConfirmPw = useState(''),
+    _useStateConfirmPw2 = _slicedToArray(_useStateConfirmPw, 2),
+    confirmPassword = _useStateConfirmPw2[0],
+    setConfirmPassword = _useStateConfirmPw2[1];
   var _useState7 = useState(''),
     _useState8 = _slicedToArray(_useState7, 2),
     displayName = _useState8[0],
@@ -6073,6 +6079,9 @@ function AuthPage(_ref2) {
     if (!/[a-z]/.test(password)) return 'Password must contain at least one lowercase letter (a-z)';
     if (!/[0-9]/.test(password)) return 'Password must contain at least one number (0-9)';
     if (!isLogin) {
+      // ★ 2026-12-12：確認密碼要一致
+      if (!confirmPassword) return 'Please confirm your password';
+      if (confirmPassword !== password) return "Passwords don't match";
       if (!displayName.trim()) return 'Please enter your name';
       if (displayName.trim().length < 2) return 'Name must be at least 2 characters';
     }
@@ -6571,6 +6580,24 @@ function AuthPage(_ref2) {
   }), !isLogin && /*#__PURE__*/React.createElement("div", {
     className: "fs-hint"
   }, "Password must be at least 8 chars, with uppercase, lowercase, and a number")),
+  // ★ 2026-12-12：確認密碼（只有註冊才有）；打完就即時提示一不一致
+  !isLogin && !forgotMode && /*#__PURE__*/React.createElement("div", {
+    className: "fs-fgroup"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "fs-flabel"
+  }, "Confirm password",
+    confirmPassword && confirmPassword !== password && /*#__PURE__*/React.createElement("span", { style: { fontSize: 11, color: '#e53e3e', fontWeight: 500, textTransform: 'none', letterSpacing: 0 } }, "\u2717 Doesn't match"),
+    confirmPassword && confirmPassword === password && /*#__PURE__*/React.createElement("span", { style: { fontSize: 11, color: '#38a169', fontWeight: 500, textTransform: 'none', letterSpacing: 0 } }, "\u2713 Matches")
+  ), /*#__PURE__*/React.createElement("input", {
+    type: "password",
+    className: "fs-finput",
+    value: confirmPassword,
+    onChange: function onChange(e) { return setConfirmPassword(e.target.value); },
+    placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+    autoComplete: "new-password",
+    "aria-invalid": confirmPassword && confirmPassword !== password ? 'true' : 'false',
+    style: confirmPassword && confirmPassword !== password ? { borderColor: '#e53e3e' } : {}
+  })),
   !isLogin && /*#__PURE__*/React.createElement("div", { className: "fs-frow" },
     /*#__PURE__*/React.createElement("div", { className: "fs-fgroup" },
       /*#__PURE__*/React.createElement("label", { className: "fs-flabel" }, "Date of Birth"),
@@ -6655,11 +6682,18 @@ function AuthPage(_ref2) {
     className: "fs-btn fs-btn-primary",
     disabled: loading,
     onClick: handleForgotPassword
-  }, loading ? 'Sending...' : 'Send Reset Email') : /*#__PURE__*/React.createElement("button", {
+  }, loading ? 'Sending...' : 'Send Reset Email') : React.createElement(React.Fragment, null,
+  // ★ 2026-12-12：錯誤訊息原本只顯示在表單最上面，註冊表單很長，捲到下面按 Sign Up 時根本看不到
+  //   （看起來像按了沒反應）。按鈕正上方再顯示一次同一句。
+  error && /*#__PURE__*/React.createElement("div", {
+    className: "error-message",
+    role: "alert",
+    style: { marginBottom: 10 }
+  }, error), /*#__PURE__*/React.createElement("button", {
     type: "submit",
     className: "fs-btn fs-btn-primary",
     disabled: loading || (!isLogin && _dobUnderage)
-  }, loading ? 'Processing...' : isLogin ? 'Sign In' : 'Sign Up')), !forgotMode && isLogin && /*#__PURE__*/React.createElement("div", {
+  }, loading ? 'Processing...' : isLogin ? 'Sign In' : 'Sign Up'))), !forgotMode && isLogin && /*#__PURE__*/React.createElement("div", {
     className: "fs-forgot",
     onClick: function onClick() {
       setError('');
@@ -11837,6 +11871,11 @@ function AddHabitModal(_ref12) {
       return;
     }
     // Validate date range: end date must be after start date (not equal, since same-day is only 1 day)
+    // ★ 2026-12-12：開始日期不能是過去（有些瀏覽器的日期欄位會忽略 min，這裡再擋一次）
+    if (startDate < todayStr) {
+      alert("Start date can't be in the past. Pick today or a later date.");
+      return;
+    }
     if (startDate > endDate) {
       alert('End date must be on or after start date.');
       return;
@@ -12018,6 +12057,9 @@ function AddHabitModal(_ref12) {
       fontSize: 12
     },
     value: startDate,
+    // ★ 2026-12-12：開始日期不能選今天以前——選過去的日期，DAY 天數會從那天算起、完成率分母變大，
+    //   而且那段沒打卡的日子會讓習慣一建立就被判定「中斷太久」暫停配對
+    min: todayStr,
     onChange: function onChange(e) { return setStartDate(e.target.value); },
     onFocus: function(e) { try{e.target.showPicker();}catch(err){} }
   }), /*#__PURE__*/React.createElement("span", {
@@ -12031,6 +12073,7 @@ function AddHabitModal(_ref12) {
       fontSize: 12
     },
     value: endDate,
+    min: startDate,
     onChange: function onChange(e) { return setEndDate(e.target.value); },
     onFocus: function(e) { try{e.target.showPicker();}catch(err){} }
   }))), /*#__PURE__*/React.createElement("div", {
@@ -23643,7 +23686,8 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
         '</div>' +
         '<div style="flex:1;min-width:0;">' +
           '<div style="font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#555;margin-bottom:4px;">' + esc(opts.label || 'Best match found') + '</div>' +
-          '<div style="font-size:18px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#fff;line-height:1;font-family:var(--din);">@' + esc(m.displayName || 'partner') + '</div>' +
+          // ★ 2026-12-12：帳號名稱不轉大寫（原本 s1002506+t3 會顯示成 S1002506+T3）
+          '<div style="font-size:18px;font-weight:700;letter-spacing:.5px;color:#fff;line-height:1;font-family:var(--din);">@' + esc(m.displayName || 'partner') + '</div>' +
           '<div style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#555;margin-top:5px;">' + esc(m.habitName || '—') + '</div>' +
           (_bxUid ? '<div id="' + _bxId + '" style="display:none;font-size:11px;font-weight:500;color:#aaa;margin-top:6px;letter-spacing:.2px;"></div>' : '') +
         '</div>' +
