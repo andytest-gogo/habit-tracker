@@ -14363,6 +14363,8 @@ function MainApp(_ref16) {
     support_checkin: true,
     // ★ 2026-11-21：邀請被收回／沒被選上／寄出的邀請到期 → 帶到那個習慣的卡片（看得到下一步）
     request_unavailable: true, request_withdrawn: true, request_expired: true,
+    // ★ 2026-12-13：對方想接受、但我的習慣暫停中／未滿 7 天 → 帶到那張習慣卡去打卡
+    request_on_hold: true,
     // bunny-webhook 刪掉超過 2 分鐘／250 MB 的影片時通知上傳的人
     video_removed: true
   };
@@ -19990,6 +19992,7 @@ function _notifTitle(n) {
     n.type === 'request_withdrawn' ? 'Request withdrawn' :
     n.type === 'request_expired' ? 'Your partner request expired' :
     n.type === 'request_expiring' ? 'A partner request expires soon' :
+    n.type === 'request_on_hold' ? 'Your partner request is on hold' :
     n.type === 'partner_declined' ? "Your partner request wasn't accepted" :
     n.type === 'partnership_ended' ? 'Partnership ended' :
     n.type === 'partner_left' ? 'Your partner has left' :
@@ -20213,7 +20216,7 @@ function BuddiesPage(_ref_buddies) {
     if (!n.is_read && n.id && window._markNotificationsRead) window._markNotificationsRead([n.id]);
 
     // ── ★ 2026-11-21 邀請相關的新通知：交給 MainApp（帶到習慣卡片／打開邀請視窗）──
-    if (['request_unavailable', 'request_withdrawn', 'request_expired', 'request_expiring'].indexOf(n.type) !== -1) {
+    if (['request_unavailable', 'request_withdrawn', 'request_expired', 'request_expiring', 'request_on_hold'].indexOf(n.type) !== -1) {
       setNotifPanelOpen(false);
       if (window._homeNotifClick) window._homeNotifClick(n);
       return false;
@@ -20694,6 +20697,16 @@ function BuddiesPage(_ref_buddies) {
           return;
         }
         setConfirmAccept(null);
+        // ★ 2026-12-13：寄邀請的人現在的習慣暫停中／打卡未滿 7 天（accept_guard.sql 的觸發器擋下來）→
+        //   邀請維持等待中，提示收到邀請的人，並通知寄的人去打卡（同一個邀請 24 小時內只通知一次）
+        if (/SENDER_HABIT_PAUSED|SENDER_HABIT_LOCKED/.test(m)) {
+          var _ohName = (partnerInfoMap[rp.user_id] && partnerInfoMap[rp.user_id].display_name) || 'They';
+          if (typeof _showAppToast === 'function') _showAppToast(_ohName + (/LOCKED/.test(m)
+            ? " needs a few more check-ins before you can accept. We\u2019ve let them know \u2014 the request stays open."
+            : " needs to check in again before you can accept. We\u2019ve let them know \u2014 the request stays open."));
+          _supabase.rpc('notify_partner_request_on_hold', { p_pair_id: String(rp.id) }).then(function() {}, function() {});
+          return;
+        }
         if (/HABIT_ALREADY_PAIRED/.test(m)) {
           setPairs(function(prev) { return prev.filter(function(p) { return p.id !== rp.id; }); });
           if (typeof _showAppToast === 'function') _showAppToast('This request is no longer available \u2014 one of these habits already has a partner.');
