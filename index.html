@@ -5599,7 +5599,9 @@ async function _uploadToBunnyStream(file, uid, onProgress, opts) {
         VideoId: info.videoId,
         LibraryId: String(info.libraryId)
       },
-      metadata: { filetype: file.type, title: (file.name || 'video') },
+      // ★ 2026-12-19：標題一定要是「uid_時間」——bunny-admin（刪帳號連動刪影片）和 bunny-gc（盤點舊檔）
+      //   都靠這個格式認出影片是誰的。以前這裡填原始檔名（IMG_2221.mp4），會把後端建立時的標題蓋掉。
+      metadata: { filetype: file.type, title: (info.title || (uid + '_' + Date.now())) },
       onError: function(err) { reject(err); },
       onProgress: function(sent, total) { if (onProgress) onProgress(10 + Math.round((sent / total) * 80)); },
       onSuccess: function() { resolve(); }
