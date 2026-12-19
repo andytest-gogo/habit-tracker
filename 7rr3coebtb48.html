@@ -723,14 +723,16 @@ console.log('✅ Admin metadata set successfully');</pre>
 -- Run in Supabase Dashboard → SQL Editor → New query
 
 -- Helper function to check admin
+-- ★ 2026-12-19：不再信任 user_metadata（使用者自己就能改），只認管理員 UID 或 app_metadata
 CREATE OR REPLACE FUNCTION is_admin()
-RETURNS boolean AS $$
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT COALESCE(
-    (auth.jwt()->>'user_metadata')::jsonb->>'admin' = 'true'
-    OR auth.jwt()->>'email' = 'andy19920818@gmail.com',
+    auth.uid() = '5c5a3241-518e-4aa8-90be-fc8476cfa8b8'::uuid
+    OR (auth.jwt() -> 'app_metadata' ->> 'admin') = 'true',
     false
   );
-$$ LANGUAGE sql SECURITY DEFINER;
+$$;
 
 -- ── pairs：新增 ended_at 欄位（Engagement 頁計算 partnership 存續天數用）──
 ALTER TABLE pairs ADD COLUMN IF NOT EXISTS ended_at TIMESTAMPTZ;
@@ -2851,23 +2853,48 @@ async function adminDeleteMedia(uid, name, target, btn) {
   }
 }
 
-function deleteUserData(uid, name){
-  if(!confirm(
-    'Delete ALL Firestore data for "'+name+'"?\n\n' +
-    'This will remove:\n' +
-    '\u2022 All habits\n' +
-    '\u2022 All posts (+ subcollection comments + per-post reports)\n' +
-    '\u2022 Comments this user left on OTHER people\u2019s posts\n' +
-    '\u2022 Reports filed BY this user\n' +
-    '\u2022 Reports filed AGAINST this user\n' +
-    '\u2022 Upload quota record\n' +
-    '\u2022 User profile doc\n' +
-    '\u2022 Username reservation\n' +
-    '\u2022 Their photos & videos on Bunny (removed automatically within about a day)\n\n' +
-    'Note: Auth account must be removed separately in Supabase Dashboard.\n\nThis cannot be undone!'
-  )) return;
+// ════════════════════════════════════════════════════════════════════
+// ★ 2026-12-19：Users 頁「Delete Data」改成真的刪乾淨（資料庫＋登入帳號＋Bunny 圖影）
+//   以前只刪資料庫的資料、不刪登入帳號，Bunny 清除在背景跑、失敗也不會講，
+//   每一步的錯誤都被吞掉，最後一律顯示「Done!」。
+//   現在的順序：
+//     ① 預覽：Bunny 上有幾張圖／幾支影片＋資料庫每張表會刪幾筆（admin_delete_user_everywhere 預覽模式）
+//     ② 輸入 DELETE 確認
+//     ③ 先刪 Bunny，刪完重新列一次，確認真的是 0
+//        → 沒刪乾淨就停下來，不動資料庫（UID 還在，可以重按一次重試，不會留下沒人認領的孤兒檔案）
+//     ④ 資料庫所有相關資料＋登入帳號一次刪（同一個交易，出錯就全部還原，不會刪一半）
+//   需要先跑 admin_delete_user_everywhere.sql
+// ════════════════════════════════════════════════════════════════════
+async function _bunnyAdminCall(token, action, uid) {
+  var resp = await fetch(BUNNY_ADMIN_FN, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify({ action: action, uid: uid })
+  });
+  var txt = await resp.text();
+  if (!resp.ok) throw new Error('Bunny (' + action + ') failed: ' + resp.status + ' ' + txt.slice(0, 200));
+  try { return JSON.parse(txt); } catch (e) { return {}; }
+}
 
-  // Collect ALL UIDs to delete: the clicked UID + any duplicate docs sharing the same email
+function _bunnyFileCount(listResult) {
+  var d = listResult || {};
+  return (d.images || []).length + (d.videos || []).length;
+}
+
+// 把預覽結果整理成給人看的幾行字（同一張表的幾個欄位合併成一行）
+function _deletePreviewLines(counts) {
+  var byTable = {};
+  Object.keys(counts || {}).forEach(function(k){
+    var n = Number(counts[k]) || 0;
+    if (!n) return;
+    byTable[k] = (byTable[k] || 0) + n;
+  });
+  var keys = Object.keys(byTable).sort(function(a, b){ return byTable[b] - byTable[a]; });
+  return keys.map(function(k){ return '  \u2022 ' + k + ': ' + byTable[k]; });
+}
+
+async function deleteUserData(uid, name){
+  // 同一個 Email 的重複帳號一起刪（沿用原本的做法）
   var userEmail = (window.fsUsers && window.fsUsers[uid] && window.fsUsers[uid].email) || '';
   var allUidsToDelete = new Set([uid]);
   if (userEmail && window.fsUsers) {
@@ -2877,156 +2904,113 @@ function deleteUserData(uid, name){
       }
     });
   }
+  var uids = Array.from(allUidsToDelete);
 
-  // Blacklist UIDs immediately so onSnapshot cannot re-insert them
-  allUidsToDelete.forEach(function(u){ _deletedUids.add(u); });
+  var token = await _adminToken();
+  if (!token) { alert('You are not signed in anymore. Sign in again and retry.'); return; }
 
-  // ── 連動清除 Bunny 上每個 uid 的所有圖片與影片 ──
-  (async function(){
-    var token = await _adminToken();
-    if (!token) { console.warn('[AdminDelete] 無 token，略過 Bunny 清除'); return; }
-    for (var delUid of Array.from(allUidsToDelete)) {
-      try {
-        var resp = await fetch(BUNNY_ADMIN_FN, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-          body: JSON.stringify({ action: 'delete-user-media', uid: delUid })
-        });
-        if (resp.ok) {
-          var r = await resp.json();
-          console.log('[AdminDelete] Bunny 媒體已清除 ' + delUid + ':', r);
-        } else {
-          console.warn('[AdminDelete] Bunny 清除失敗 ' + delUid + ':', resp.status);
-        }
-      } catch(e) { console.warn('[AdminDelete] Bunny 清除錯誤:', e.message); }
+  // ── ① 預覽 ──────────────────────────────────────────────
+  showToast('Checking what will be deleted\u2026');
+  var previews = [];
+  try {
+    for (var i = 0; i < uids.length; i++) {
+      var u = uids[i];
+      var media = await _bunnyAdminCall(token, 'list-user-media', u);
+      var dry = await _supabase.rpc('admin_delete_user_everywhere', { p_id: u, p_dry_run: true });
+      if (dry.error) {
+        var missing = /admin_delete_user_everywhere|does not exist|Could not find the function/i.test(dry.error.message || '');
+        throw new Error(missing
+          ? 'The database function is missing. Run admin_delete_user_everywhere.sql in Supabase \u2192 SQL Editor first.'
+          : 'Preview failed: ' + dry.error.message);
+      }
+      previews.push({
+        uid: u,
+        images: (media.images || []).length,
+        videos: (media.videos || []).length,
+        data: dry.data || {}
+      });
     }
-  })();
+  } catch (e) {
+    alert('Nothing was deleted.\n\n' + e.message);
+    return;
+  }
 
-  var tasks = [];
-  allUidsToDelete.forEach(function(delUid){
-
-    // ── 1. Habits ──────────────────────────────────────────────────────────
-    tasks.push(
-      db.collection('habits').where('userId','==',delUid).get().then(function(snap){
-        if(!snap.size) return;
-        var b=db.batch(); snap.docs.forEach(function(d){b.delete(d.ref);}); return b.commit();
-      }).catch(function(){})
-    );
-
-    // ── 2. Own posts + subcollection comments + per-post reports ───────────
-    tasks.push(
-      db.collection('posts').where('userId','==',delUid).get().then(function(snap){
-        // Collect ALL storage paths from all posts in one batch storage delete queue entry
-        var allPostPublicIds = [];
-        snap.docs.forEach(function(postDoc){
-          var postData = postDoc.data();
-          if (postData.mediaPublicId) {
-            allPostPublicIds.push({ id: postData.mediaPublicId, type: postData.hasVideo ? 'video' : 'image' });
-          }
-        });
-
-        // Also collect avatar publicId from user doc
-        var userDoc = window.fsUsers && window.fsUsers[delUid];
-        if (userDoc && userDoc.avatarPublicId) {
-          allPostPublicIds.push({ id: userDoc.avatarPublicId, type: 'image' });
-        }
-
-        // 2026-10-26：不再寫 pending_storage_deletes——資料刪掉後，Bunny 上的檔案沒人用了，bunny-gc 會自動清掉
-
-        return Promise.all(snap.docs.map(function(postDoc){
-          var postId = postDoc.id;
-
-          return Promise.all([
-            // Delete subcollection comments
-            postDoc.ref.collection('comments').get().then(function(cs){
-              var b=db.batch();
-              cs.docs.forEach(function(c){b.delete(c.ref);});
-              b.delete(postDoc.ref);
-              return b.commit();
-            }),
-            // Delete reports filed against this post
-            db.collection('reports').where('postId','==',postId).get().then(function(rs){
-              if(!rs.size) return;
-              var b=db.batch(); rs.docs.forEach(function(r){b.delete(r.ref);}); return b.commit();
-            }).catch(function(){})
-          ]);
-        }));
-      }).catch(function(){})
-    );
-
-    // ── 3. Comments this user left on OTHER people's posts ─────────────────
-    // Firestore doesn't support cross-collection group queries on subcollections
-    // without a collectionGroup index. We query the top-level posts and filter,
-    // OR if you have a collectionGroup index on 'comments', use that.
-    // Safe fallback: query all posts and delete matching comments.
-    tasks.push(
-      db.collectionGroup('comments').where('userId','==',delUid).get().then(function(snap){
-        if(!snap.size) return;
-        var b=db.batch(); snap.docs.forEach(function(d){b.delete(d.ref);}); return b.commit();
-      }).catch(function(){
-        // collectionGroup may not be indexed — silently skip; comments will become orphaned
-        console.warn('[deleteUserData] collectionGroup comments query failed — index may be missing');
-      })
-    );
-
-    // ── 4. Reports filed BY this user ──────────────────────────────────────
-    tasks.push(
-      db.collection('reports').where('reporterUid','==',delUid).get().then(function(snap){
-        if(!snap.size) return;
-        var b=db.batch(); snap.docs.forEach(function(r){b.delete(r.ref);}); return b.commit();
-      }).catch(function(){})
-    );
-
-    // ── 5. Reports filed AGAINST this user ────────────────────────────────
-    tasks.push(
-      db.collection('reports').where('reportedUserId','==',delUid).get().then(function(snap){
-        if(!snap.size) return;
-        var b=db.batch(); snap.docs.forEach(function(r){b.delete(r.ref);}); return b.commit();
-      }).catch(function(){})
-    );
-
-    // ── 6. Upload quota ────────────────────────────────────────────────────
-    tasks.push(db.collection('upload_quotas').doc(delUid).delete().catch(function(){}));
-
-    // ── 7. User profile doc ────────────────────────────────────────────────
-    tasks.push(db.collection('users').doc(delUid).delete().catch(function(){}));
-
-    // ── 8. Username reservation ────────────────────────────────────────────
-    tasks.push(
-      db.collection('usernames').where('uid','==',delUid).get().then(function(snap){
-        if(!snap.size) return;
-        var b=db.batch(); snap.docs.forEach(function(d){b.delete(d.ref);}); return b.commit();
-      }).catch(function(){})
-    );
+  // ── ② 確認 ──────────────────────────────────────────────
+  var msg = 'Delete EVERYTHING for "' + name + '"' + (uids.length > 1 ? ' (' + uids.length + ' accounts with the same email)' : '') + '?\n';
+  previews.forEach(function(p){
+    msg += '\n' + (p.data.email || p.uid) + '\n';
+    msg += '  \u2022 Login account: ' + (p.data.auth_account ? 'yes' : 'already gone') + '\n';
+    msg += '  \u2022 Bunny: ' + p.images + ' image(s), ' + p.videos + ' video(s)\n';
+    var lines = _deletePreviewLines(p.data.counts);
+    msg += lines.length ? lines.join('\n') + '\n' : '  \u2022 No database rows\n';
+    (p.data.warnings || []).forEach(function(w){ msg += '  \u26a0 ' + w + '\n'; });
   });
+  msg += '\nThis cannot be undone. Type DELETE to confirm:';
+  var typed = prompt(msg);
+  if (typed === null) return;
+  if (typed.trim() !== 'DELETE') { alert('Cancelled \u2014 nothing was deleted.'); return; }
 
-  Promise.all(tasks).then(function(){
-    // ── Remove deleted UIDs from in-memory caches so UI updates instantly ──
-    allUidsToDelete.forEach(function(delUid){
-      // Remove from fsUsers cache
-      if (window.fsUsers) delete window.fsUsers[delUid];
-      // Remove from allHabits
-      allHabits = allHabits.filter(function(h){ return h.userId !== delUid; });
-      // Remove from allPosts (fixes Posts page still showing deleted user's posts)
-      allPosts = allPosts.filter(function(p){ return p.userId !== delUid; });
-    });
+  // 先擋住即時更新，避免刪除途中又被加回列表
+  uids.forEach(function(u){ _deletedUids.add(u); });
 
+  // ── ③ ④ 逐一刪除 ────────────────────────────────────────
+  var done = [], failed = [];
+  for (var j = 0; j < previews.length; j++) {
+    var p = previews[j];
+    var label = p.data.email || (p.uid.slice(0, 8) + '\u2026');
+    try {
+      token = (await _adminToken()) || token;
+
+      // ③ Bunny：刪完再列一次，確認真的是 0
+      if (p.images + p.videos > 0) {
+        showToast('Deleting Bunny files for ' + label + '\u2026');
+        await _bunnyAdminCall(token, 'delete-user-media', p.uid);
+        var left = _bunnyFileCount(await _bunnyAdminCall(token, 'list-user-media', p.uid));
+        if (left > 0) {
+          throw new Error(left + ' file(s) are still on Bunny after deleting. The database and login account were NOT touched \u2014 press Delete Data again to retry.');
+        }
+      }
+
+      // ④ 資料庫＋登入帳號
+      showToast('Deleting database rows and login account for ' + label + '\u2026');
+      var res = await _supabase.rpc('admin_delete_user_everywhere', { p_id: p.uid, p_dry_run: false });
+      if (res.error) {
+        throw new Error('Bunny files are deleted, but the database step failed and was fully rolled back (nothing in the database changed): ' + res.error.message + '\nPress Delete Data again to retry.');
+      }
+      done.push({ p: p, label: label, data: res.data || {} });
+    } catch (e) {
+      failed.push(label + ': ' + e.message);
+      _deletedUids.delete(p.uid);
+    }
+  }
+
+  // ── 更新畫面（只移除真的刪成功的） ──────────────────────────
+  done.forEach(function(d){
+    var delUid = d.p.uid;
+    if (window.fsUsers) delete window.fsUsers[delUid];
+    allHabits = allHabits.filter(function(h){ return h.userId !== delUid; });
+    allPosts = allPosts.filter(function(x){ return x.userId !== delUid; });
+  });
+  if (done.length) {
     buildUsers();
     renderStats();
     renderCharts();
     renderRecent();
     renderUsers(document.getElementById('userSearch').value||'');
     renderPosts(document.getElementById('postSearch').value||'');
-    alert(
-      'Done! All DB data for "'+name+'" has been deleted.\n\n' +
-      'Checklist:\n' +
-      '\u2713 Habits, posts, comments, reports deleted\n' +
-      '\u2713 Photos & videos on Bunny: removed automatically within about a day\n' +
-      '\u26a0 Auth account: delete manually in Supabase Dashboard \u2192 Auth \u2192 Users'
-    );
-  }).catch(function(e){
-    alert('Error during deletion: '+e.message);
+  }
+
+  // ── 結果 ────────────────────────────────────────────────
+  var out = '';
+  done.forEach(function(d){
+    out += '\u2713 ' + d.label + '\n';
+    out += '  \u2022 Login account: ' + (d.data.auth_deleted ? 'deleted' : 'was already gone') + '\n';
+    out += '  \u2022 Bunny: ' + d.p.images + ' image(s), ' + d.p.videos + ' video(s) deleted\n';
+    out += '  \u2022 Database: ' + (d.data.total || 0) + ' row(s) deleted or updated\n';
+    (d.data.warnings || []).forEach(function(w){ out += '  \u26a0 ' + w + '\n'; });
   });
+  failed.forEach(function(f){ out += '\u2717 ' + f + '\n'; });
+  alert((failed.length ? 'Finished with problems.\n\n' : 'Done.\n\n') + out);
 }
 
 function renderPosts(f){
