@@ -996,9 +996,12 @@ $$ LANGUAGE sql SECURITY DEFINER SET search_path = public;
         <div class="tbl-hd">
           <div>
             <div class="tbl-ttl">Preview: files the next live run would delete <span id="gcSampleCount" style="font-size:11px;color:var(--g400);font-weight:600"></span></div>
-            <div style="font-size:11px;color:var(--g400);margin-top:2px">Only shown in preview mode. Open a few to make sure none of them are still in use, then set GC_MODE to live.</div>
+            <div style="font-size:11px;color:var(--g400);margin-top:2px">Only shown in preview mode. Open a few to make sure none of them are still in use, then set GC_MODE to live — or delete them right now with the red button.</div>
           </div>
-          <button class="refresh" onclick="loadMediaGc()">Refresh</button>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="refresh" id="gcDelAllBtn" onclick="deleteGcCandidatesNow()" style="display:none;background:#fee2e2;color:#991b1b;border-color:#fca5a5">🗑 Delete all now</button>
+            <button class="refresh" onclick="loadMediaGc()">Refresh</button>
+          </div>
         </div>
         <table>
           <thead><tr><th>User</th><th>Type</th><th>File</th><th>Uploaded</th><th>Why</th></tr></thead>
@@ -1013,7 +1016,10 @@ $$ LANGUAGE sql SECURITY DEFINER SET search_path = public;
             <div class="tbl-ttl">Videos on Bunny the ledger doesn't know <span id="ulvCount" style="font-size:11px;color:var(--g400);font-weight:600"></span></div>
             <div style="font-size:11px;color:var(--g400);margin-top:2px">bunny-gc and Delete Data never touch these, because nobody knows who they belong to. "In use" means a post, comment, chat or profile still points to the video — keep those. The rest you can delete here.</div>
           </div>
-          <button class="refresh" id="ulvScanBtn" onclick="scanUnledgeredVideos()">Scan</button>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="refresh" id="ulvDelAllBtn" onclick="deleteAllUnusedUnledgered()" style="display:none;background:#fee2e2;color:#991b1b;border-color:#fca5a5">🗑 Delete all "Not used"</button>
+            <button class="refresh" id="ulvScanBtn" onclick="scanUnledgeredVideos()">Scan</button>
+          </div>
         </div>
         <table>
           <thead><tr><th style="width:96px">Preview</th><th>Title</th><th>Uploaded</th><th>Size</th><th>In use?</th><th></th></tr></thead>
@@ -4319,6 +4325,12 @@ async function scanUnledgeredVideos() {
 
 function _renderUlv() {
   var tb = document.getElementById('ulvTbody');
+  var delAll = document.getElementById('ulvDelAllBtn');
+  if (delAll) {
+    var nUnused = _ulvList.filter(function(v){ return v.inUse === false && !v._deleted; }).length;
+    delAll.style.display = nUnused ? '' : 'none';
+    delAll.textContent = '\ud83d\uddd1 Delete all "Not used" (' + nUnused + ')';
+  }
   if (!_ulvList.length) {
     tb.innerHTML = '<tr class="loading-row"><td colspan="6">\u2705 Every video on Bunny is in the ledger</td></tr>';
     return;
@@ -4364,14 +4376,95 @@ async function deleteUnledgeredVideo(i) {
     });
     var data = {}; try { data = await resp.json(); } catch (e) {}
     if (!resp.ok || !data.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+    v._deleted = true;
     var row = document.getElementById('ulvrow-' + i);
     if (row) { row.style.opacity = '.4'; }
     if (btn) { btn.textContent = '\u2713 Deleted'; }
     showToast('Deleted ' + (v.title || v.videoId));
+    var delAll = document.getElementById('ulvDelAllBtn');
+    if (delAll) {
+      var nLeft = _ulvList.filter(function(x){ return x.inUse === false && !x._deleted; }).length;
+      delAll.style.display = nLeft ? '' : 'none';
+      delAll.textContent = '\ud83d\uddd1 Delete all "Not used" (' + nLeft + ')';
+    }
   } catch (e) {
     if (btn) { btn.disabled = false; btn.textContent = 'Delete'; }
     alert('Delete failed: ' + (e.message || e));
   }
+}
+
+// ★ 2026-12-19：一鍵刪除 bunny-gc 預覽清單上的檔案（連動 Bunny）
+//   後端（bunny-admin delete-gc-candidates）刪之前會再檢查一次有沒有人在用，有在用的跳過。
+async function deleteGcCandidatesNow() {
+  var btn = document.getElementById('gcDelAllBtn');
+  var n = document.querySelectorAll('#gcSampleTbody tr:not(.loading-row)').length;
+  if (!n) return;
+  if (!confirm('Delete these ' + n + ' file(s) from Bunny now?\n\nEach file is checked once more right before deleting — anything that became used in the meantime is skipped.\n\nThis cannot be undone.')) return;
+  btn.disabled = true; btn.textContent = 'Deleting\u2026';
+  try {
+    var token = await _adminToken();
+    if (!token) throw new Error('Not signed in');
+    var resp = await fetch(BUNNY_ADMIN_FN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ action: 'delete-gc-candidates' })
+    });
+    var txt = await resp.text();
+    var data = {}; try { data = JSON.parse(txt); } catch (e) {}
+    if (/Unknown action/i.test(txt)) throw new Error('Deploy the latest bunny-admin first.');
+    if (data.error) throw new Error(data.error);
+    var msg = 'Deleted ' + (data.deleted || 0) + ' file(s) from Bunny.';
+    if (data.skippedInUse) msg += '\n' + data.skippedInUse + ' skipped because they are in use now.';
+    if (data.alreadyGone) msg += '\n' + data.alreadyGone + ' were already gone.';
+    if (data.failed && data.failed.length) msg += '\n\n\u2717 ' + data.failed.length + ' could not be deleted:\n' + data.failed.join('\n');
+    alert(msg);
+    document.getElementById('gcSampleTbody').innerHTML = '<tr class="loading-row"><td colspan="5">\u2705 Done \u2014 this list refreshes after the next hourly run</td></tr>';
+    btn.style.display = 'none';
+  } catch (e) {
+    btn.disabled = false; btn.textContent = '\ud83d\uddd1 Delete all now';
+    alert('Nothing was deleted.\n\n' + (e.message || e));
+  }
+}
+
+// ★ 2026-12-19：一鍵刪除「帳本不認得、而且沒有人在用」的影片（連動 Bunny）
+//   只刪 In use? = Not used 的；In use 和 Not sure 的不會被動到。
+async function deleteAllUnusedUnledgered() {
+  var list = _ulvList.map(function(v, i){ return { v: v, i: i }; })
+    .filter(function(x){ return x.v.inUse === false && !x.v._deleted; });
+  if (!list.length) return;
+  if (!confirm('Delete ' + list.length + ' video(s) marked "Not used" from Bunny?\n\nVideos marked "In use" or "Not sure" are NOT touched.\n\nThis cannot be undone.')) return;
+  var btn = document.getElementById('ulvDelAllBtn');
+  btn.disabled = true;
+  var token = await _adminToken();
+  if (!token) { btn.disabled = false; alert('Not signed in'); return; }
+  var done = 0, failed = [];
+  for (var k = 0; k < list.length; k++) {
+    var v = list[k].v, i = list[k].i;
+    btn.textContent = 'Deleting ' + (k + 1) + ' / ' + list.length + '\u2026';
+    var rowBtn = document.getElementById('ulvbtn-' + i);
+    if (rowBtn) { rowBtn.disabled = true; rowBtn.textContent = 'Deleting\u2026'; }
+    try {
+      var resp = await fetch(BUNNY_ADMIN_FN, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ action: 'delete-media', videoId: v.videoId })
+      });
+      var data = {}; try { data = await resp.json(); } catch (e) {}
+      if (!resp.ok || !data.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+      v._deleted = true; done++;
+      var row = document.getElementById('ulvrow-' + i);
+      if (row) row.style.opacity = '.4';
+      if (rowBtn) rowBtn.textContent = '\u2713 Deleted';
+    } catch (e) {
+      failed.push((v.title || v.videoId) + ': ' + (e.message || e));
+      if (rowBtn) { rowBtn.disabled = false; rowBtn.textContent = 'Delete'; }
+    }
+  }
+  btn.disabled = false;
+  var nLeft = _ulvList.filter(function(x){ return x.inUse === false && !x._deleted; }).length;
+  btn.style.display = nLeft ? '' : 'none';
+  btn.textContent = '\ud83d\uddd1 Delete all "Not used" (' + nLeft + ')';
+  alert('Deleted ' + done + ' video(s) from Bunny.' + (failed.length ? '\n\n\u2717 Failed:\n' + failed.join('\n') : ''));
 }
 
 async function loadMediaGc() {
@@ -4427,9 +4520,11 @@ async function loadMediaGc() {
 
     var sampleRun = runs.find(function(r){ return r.finished_at && r.mode !== 'live'; });
     var card = document.getElementById('gcSampleCard');
-    if (!last || last.mode === 'live' || !sampleRun) { card.style.display = 'none'; return; }
+    var gcDelBtn = document.getElementById('gcDelAllBtn');
+    if (!last || last.mode === 'live' || !sampleRun) { card.style.display = 'none'; if (gcDelBtn) gcDelBtn.style.display = 'none'; return; }
     card.style.display = '';
     var sample = sampleRun.sample || [];
+    if (gcDelBtn) { gcDelBtn.style.display = sample.length ? '' : 'none'; gcDelBtn.disabled = false; gcDelBtn.textContent = '\ud83d\uddd1 Delete all now'; }
     document.getElementById('gcSampleCount').textContent = '(' + sampleRun.candidates + (sampleRun.candidates > sample.length ? ', showing ' + sample.length : '') + ')';
     sampleT.innerHTML = sample.length ? sample.map(function(r){
       var link = '<span style="font-family:monospace;font-size:11px">' + htmlEsc(r.bunny_id) + '</span>';
