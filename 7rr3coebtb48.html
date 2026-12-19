@@ -1006,6 +1006,21 @@ $$ LANGUAGE sql SECURITY DEFINER SET search_path = public;
         </table>
       </div>
 
+      <!-- ★ 2026-12-19：帳本不認得的影片（手動上傳、或 10/26 帳本上線前上傳、標題被蓋成原始檔名的影片）-->
+      <div class="tbl-card" style="margin-bottom:20px" id="ulvCard">
+        <div class="tbl-hd">
+          <div>
+            <div class="tbl-ttl">Videos on Bunny the ledger doesn't know <span id="ulvCount" style="font-size:11px;color:var(--g400);font-weight:600"></span></div>
+            <div style="font-size:11px;color:var(--g400);margin-top:2px">bunny-gc and Delete Data never touch these, because nobody knows who they belong to. "In use" means a post, comment, chat or profile still points to the video — keep those. The rest you can delete here.</div>
+          </div>
+          <button class="refresh" id="ulvScanBtn" onclick="scanUnledgeredVideos()">Scan</button>
+        </div>
+        <table>
+          <thead><tr><th style="width:96px">Preview</th><th>Title</th><th>Uploaded</th><th>Size</th><th>In use?</th><th></th></tr></thead>
+          <tbody id="ulvTbody"><tr class="loading-row"><td colspan="6">Click Scan to compare Bunny with the ledger (takes a few seconds)</td></tr></tbody>
+        </table>
+      </div>
+
       <div class="tbl-card">
         <div class="tbl-hd">
           <div class="tbl-ttl">Recent runs</div>
@@ -4261,6 +4276,104 @@ function _gcBytes(n) {
   if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
   return Math.round(n / 1024) + ' KB';
 }
+// ════════════════════════════════════════════════════════════════════
+// ★ 2026-12-19：帳本不認得的影片（Media Cleanup 頁）
+//   bunny-admin 的 list-unledgered-videos：Bunny Stream 上有、media_uploads 帳本沒有的影片，
+//   附「有沒有地方在用」。刪除走原本的 delete-media（管理員可刪任何一支）。
+// ════════════════════════════════════════════════════════════════════
+var _ulvList = [];
+function _ulvAttr(x){ return htmlEsc(x).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+async function scanUnledgeredVideos() {
+  var tb = document.getElementById('ulvTbody'), btn = document.getElementById('ulvScanBtn'), cnt = document.getElementById('ulvCount');
+  tb.innerHTML = '<tr class="loading-row"><td colspan="6">Scanning Bunny and the ledger\u2026</td></tr>';
+  btn.disabled = true; btn.textContent = 'Scanning\u2026';
+  try {
+    var token = await _adminToken();
+    if (!token) throw new Error('Not signed in');
+    var resp = await fetch(BUNNY_ADMIN_FN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ action: 'list-unledgered-videos' })
+    });
+    var txt = await resp.text();
+    var data = {}; try { data = JSON.parse(txt); } catch (e) {}
+    if (!resp.ok) {
+      var hint = /Unknown action/i.test(txt) ? ' \u2014 deploy the latest bunny-admin first.' : '';
+      throw new Error((data.error || txt.slice(0, 200) || ('HTTP ' + resp.status)) + hint);
+    }
+    _ulvList = data.videos || [];
+    cnt.textContent = '(' + _ulvList.length + ' of ' + (data.totalOnBunny || 0) + ' videos on Bunny; ' + (data.inLedger || 0) + ' are in the ledger)';
+    if (data.refErrors && data.refErrors.length) {
+      showToast('Some tables could not be read \u2014 "In use" shows "Not sure" for safety');
+      console.warn('[ULV] ref errors', data.refErrors);
+    }
+    _renderUlv();
+  } catch (e) {
+    tb.innerHTML = '<tr class="loading-row"><td colspan="6" style="color:#dc2626">' + htmlEsc(e.message || String(e)) + '</td></tr>';
+    cnt.textContent = '';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Scan';
+  }
+}
+
+function _renderUlv() {
+  var tb = document.getElementById('ulvTbody');
+  if (!_ulvList.length) {
+    tb.innerHTML = '<tr class="loading-row"><td colspan="6">\u2705 Every video on Bunny is in the ledger</td></tr>';
+    return;
+  }
+  tb.innerHTML = _ulvList.map(function(v, i){
+    var use = v.inUse === true
+      ? '<span style="font-weight:700;color:#059669">In use \u2014 keep</span>'
+      : (v.inUse === false ? '<span style="color:var(--g500)">Not used</span>' : '<span style="color:#b45309">Not sure</span>');
+    var dur = v.length ? (Math.floor(v.length / 60) + ':' + ('0' + (v.length % 60)).slice(-2)) : '0:00';
+    var owner = v.ownerUid ? '<div style="font-size:10px;color:var(--g400);font-family:var(--mono)">uid ' + htmlEsc(v.ownerUid.slice(0, 8)) + '\u2026</div>' : '';
+    var up = v.dateUploaded ? new Date(v.dateUploaded).toLocaleString() : '\u2014';
+    return '<tr id="ulvrow-' + i + '">' +
+      '<td><a href="' + _ulvAttr(v.url) + '" target="_blank" rel="noopener" title="Open video">' +
+        '<img src="' + _ulvAttr(v.thumbnail) + '" alt="" loading="lazy" style="width:88px;height:50px;object-fit:cover;background:var(--g100);display:block" onerror="this.style.visibility=\'hidden\'"></a></td>' +
+      '<td><div style="font-weight:600;word-break:break-all">' + htmlEsc(v.title || '(no title)') + '</div>' + owner +
+        '<div style="font-size:10px;color:var(--g400);font-family:var(--mono)">' + htmlEsc(v.videoId) + '</div></td>' +
+      '<td style="white-space:nowrap">' + htmlEsc(up) + '</td>' +
+      '<td style="white-space:nowrap">' + _fmtBytes(v.size) + ' \u00b7 ' + dur + '</td>' +
+      '<td>' + use + '</td>' +
+      '<td><button class="del" id="ulvbtn-' + i + '" onclick="deleteUnledgeredVideo(' + i + ')">Delete</button></td>' +
+    '</tr>';
+  }).join('');
+}
+
+async function deleteUnledgeredVideo(i) {
+  var v = _ulvList[i];
+  if (!v) return;
+  var warn = v.inUse === true
+    ? '\u26a0 This video is STILL USED by a post, comment, chat or profile. Deleting it will break that content.\n\n'
+    : (v.inUse === null ? '\u26a0 Could not check whether this video is used.\n\n' : '');
+  if (!confirm(warn + 'Delete this video from Bunny permanently?\n\n' + (v.title || v.videoId) + '\n\nThis cannot be undone.')) return;
+  if (v.inUse === true && prompt('Type DELETE to delete a video that is still in use:') !== 'DELETE') return;
+
+  var btn = document.getElementById('ulvbtn-' + i);
+  if (btn) { btn.disabled = true; btn.textContent = 'Deleting\u2026'; }
+  try {
+    var token = await _adminToken();
+    if (!token) throw new Error('Not signed in');
+    var resp = await fetch(BUNNY_ADMIN_FN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ action: 'delete-media', videoId: v.videoId })
+    });
+    var data = {}; try { data = await resp.json(); } catch (e) {}
+    if (!resp.ok || !data.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+    var row = document.getElementById('ulvrow-' + i);
+    if (row) { row.style.opacity = '.4'; }
+    if (btn) { btn.textContent = '\u2713 Deleted'; }
+    showToast('Deleted ' + (v.title || v.videoId));
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Delete'; }
+    alert('Delete failed: ' + (e.message || e));
+  }
+}
+
 async function loadMediaGc() {
   var runsT = document.getElementById('gcRunsTbody'), sampleT = document.getElementById('gcSampleTbody');
   if (!runsT) return;
