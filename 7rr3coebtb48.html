@@ -218,6 +218,72 @@ textarea.adm-input{min-height:92px;resize:vertical;line-height:1.55}
 .u-tag{display:inline-block;padding:1px 6px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-left:5px;vertical-align:middle}
 .u-tag.susp{background:#7f1d1d;color:#fff}
 .u-tag.warns{background:rgba(245,158,11,.18);color:#f59e0b}
+/* ★ 2026-12-20：Challengers 管理頁 */
+.cha-tabs{display:flex;gap:6px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.cha-tab{padding:8px 14px;background:var(--surface);border:1px solid var(--g200);color:var(--g400);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;cursor:pointer;font-family:var(--font)}
+.cha-tab.on{background:var(--ink);color:var(--black);border-color:var(--ink)}
+.cha-primary{background:var(--ink)!important;color:var(--black)!important;border-color:var(--ink)!important}
+.cha-form{border-bottom:1px solid var(--g100);padding:16px 18px;background:var(--g50)}
+.cha-form-ttl{font-size:12px;font-weight:700;margin-bottom:12px}
+.cha-form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cha-f{display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--g400)}
+.cha-f-wide{grid-column:span 3}
+.cha-f-prev{grid-row:span 3;align-items:center;justify-content:center;border:1px dashed var(--g200);min-height:150px;text-transform:none;letter-spacing:0;font-weight:400}
+.cha-f-prev img{width:96px;aspect-ratio:9/16;object-fit:cover;background:#000}
+.cha-f-check{flex-direction:row;align-items:center;gap:8px;grid-column:span 3}
+.cha-f input,.cha-f select,.cha-f textarea,.cha-tools input,.cha-tools select,.cha-rank{background:var(--surface);border:1px solid var(--g200);color:var(--ink);font-family:var(--font);font-size:12px;padding:7px 9px;text-transform:none;letter-spacing:0;font-weight:400}
+.cha-f-check input{width:auto}
+.cha-f input,.cha-f select,.cha-f textarea,.cha-tools select{color-scheme:dark}
+.cha-f-row{display:flex;gap:6px}.cha-f-row input{flex:1;font-family:var(--mono);font-size:11px}
+.cha-f-hint{font-size:10.5px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--g500);line-height:1.5}
+.cha-f-foot{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:14px}
+.cha-f-foot .cha-f-hint{margin-right:auto}
+.cha-thumb{width:54px;aspect-ratio:9/16;object-fit:cover;background:#000;display:block;cursor:pointer}
+.cha-thumb.none{display:flex;align-items:center;justify-content:center;color:var(--g500);font-size:9px}
+.cha-pill{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;padding:2px 7px;margin-right:4px;border-radius:2px}
+.cha-pill.sp{background:#FDE68A;color:#3B2F00}.cha-pill.pa{background:#fff;color:#0a0a0a}.cha-pill.fe{background:#C7A868;color:#2C2C2A}
+.cha-pill.rep{background:#7f1d1d;color:#fecaca}.cha-pill.hid{background:#3f3f46;color:#e4e4e7}.cha-pill.ai{background:#4c1d95;color:#ddd6fe}
+.cha-pill.live{background:#064e3b;color:#a7f3d0}.cha-pill.off{background:#3f3f46;color:#d4d4d8}.cha-pill.sch{background:#1e3a8a;color:#bfdbfe}
+.cha-rank{width:64px}
+.cha-tools{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.cha-tools input{min-width:220px}
+.cha-seg{display:flex}
+.cha-seg button{padding:7px 11px;background:var(--surface);border:1px solid var(--g200);margin-left:-1px;color:var(--g400);font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font)}
+.cha-seg button.on{background:var(--ink);color:var(--black);border-color:var(--ink)}
+.cha-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.cha-card{background:var(--surface);border:1px solid var(--g200);padding:12px;display:flex;flex-direction:column;gap:10px}
+.cha-card.isfeat{border-color:#C7A868}
+.cha-card.flagged{border-color:#7f1d1d}
+.cha-card-hd{display:flex;gap:10px;align-items:flex-start}
+.cha-av{width:32px;height:32px;border-radius:50%;object-fit:cover;background:var(--g100);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--g400)}
+.cha-card-who{flex:1;min-width:0}
+.cha-card-who b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cha-card-who span{display:block;font-size:12px;color:var(--g400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cha-card-meta{font-size:10.5px;color:var(--g500)}
+.cha-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.cha-clip{position:relative;flex:0 0 74px;aspect-ratio:9/16;background:#000;cursor:pointer;border:1px solid transparent}
+.cha-clip:hover{border-color:var(--ink)}
+.cha-clip img{width:100%;height:100%;object-fit:cover;display:block}
+.cha-clip .cha-clip-b{position:absolute;left:3px;top:3px;display:flex;flex-direction:column;gap:2px}
+.cha-clip .cha-clip-d{position:absolute;left:0;right:0;bottom:0;font-size:9px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.8));padding:8px 4px 3px}
+.cha-card-ft{display:flex;gap:8px;align-items:center}
+.cha-card-ft select{background:var(--surface);border:1px solid var(--g200);color:var(--ink);font-size:11px;padding:5px 6px;font-family:var(--font)}
+.cha-empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--g400);font-size:12px}
+.cha-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cha-bars{padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.cha-bar{display:grid;grid-template-columns:90px 1fr 60px;gap:10px;align-items:center;font-size:11px;color:var(--g400)}
+.cha-bar-t{height:12px;background:var(--g100)}.cha-bar-f{height:100%;background:#7FC8CC}
+.cha-daily{padding:14px 18px;display:flex;align-items:flex-end;gap:3px;height:160px}
+.cha-daily div{flex:1;background:#7FC8CC;min-height:2px;position:relative}
+.cha-daily div:hover{background:var(--ink)}
+.cha-modal{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:20px}
+.cha-modal-box{width:100%;max-width:400px;display:flex;flex-direction:column;gap:10px}
+.cha-modal-hd{display:flex;gap:10px;align-items:center;color:#fff;font-size:12px}
+.cha-modal-hd b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cha-player{position:relative;width:100%;aspect-ratio:9/16;max-height:calc(100vh - 160px);background:#000;margin:0 auto}
+.cha-player iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
+.cha-modal-ft{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:900px){.cha-form-grid{grid-template-columns:1fr 1fr}.cha-f-wide,.cha-f-check{grid-column:span 2}.cha-2col{grid-template-columns:1fr}#chaKpis{grid-template-columns:1fr 1fr!important}}
 </style>
 </head>
 <body>
@@ -282,6 +348,11 @@ textarea.adm-input{min-height:92px;resize:vertical;line-height:1.55}
       <button class="nav-btn" data-page="habits">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
         Habits
+      </button>
+      <!-- ★ 2026-12-20：Challengers 管理頁（精選、推廣影片、影片把關、瀏覽數據） -->
+      <button class="nav-btn" data-page="challengers">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        Challengers
       </button>
       <button class="nav-btn" data-page="quota">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
@@ -979,6 +1050,126 @@ $$ LANGUAGE sql SECURITY DEFINER SET search_path = public;
     </div>
 
     <!-- ══ MEDIA CLEANUP（2026-10-26 改成全自動，這頁只看狀態、不用動手）══ -->
+    <!-- ════════════════════════════════════════════════════════════════
+         ★ 2026-12-20：Challengers 管理頁
+         ① Featured lineup：精選用戶＋推廣影片一起排序；新增／編輯推廣影片
+         ② Review clips：每個公開習慣的影片縮圖＋播放＋檢舉狀態，挑誰上 Featured、把關品質
+         ③ Viewing data：Challengers 頁的匿名瀏覽數據（停留、滑動、每張卡片曝光）
+         需要先跑 challengers_admin.sql
+         ════════════════════════════════════════════════════════════════ -->
+    <div class="pg" id="pg-challengers">
+      <div class="pg-title">Challengers</div>
+      <div class="pg-sub">Pick who shows in the Featured row, add sponsored or partner videos, check clip quality, and see how people browse the Challengers page.</div>
+
+      <div class="cha-tabs" role="tablist">
+        <button class="cha-tab on" data-chatab="lineup" onclick="chaShowTab('lineup')">Featured lineup</button>
+        <button class="cha-tab" data-chatab="review" onclick="chaShowTab('review')">Review clips</button>
+        <button class="cha-tab" data-chatab="data" onclick="chaShowTab('data')">Viewing data</button>
+        <button class="refresh" style="margin-left:auto" onclick="loadChallengersAdmin()">Refresh</button>
+      </div>
+      <div id="chaSetupBox" style="display:none;padding:12px 16px;font-size:12px;margin-bottom:16px;border:1px solid #e0c060;background:#fffbe6;color:#7a6000;line-height:1.7"></div>
+
+      <!-- ① Featured lineup -->
+      <div class="cha-sec" id="chaSecLineup">
+        <div class="tbl-card">
+          <div class="tbl-hd">
+            <div>
+              <div class="tbl-ttl">Featured row, in order <span id="chaLineupCount" style="font-size:11px;color:var(--g400);font-weight:600"></span></div>
+              <div style="font-size:11px;color:var(--g400);margin-top:2px">Smaller number shows first. When a user habit and a promo have the same number, the promo goes first. Featured habits still need to be active — a paused habit is not shown.</div>
+            </div>
+            <button class="refresh" onclick="chaOpenPromoForm(null)">+ Add promo video</button>
+          </div>
+
+          <div id="chaPromoForm" class="cha-form" style="display:none">
+            <div class="cha-form-ttl" id="chaPromoFormTtl">Add promo video</div>
+            <div class="cha-form-grid">
+              <label class="cha-f cha-f-wide">Bunny video ID
+                <span class="cha-f-row">
+                  <input id="chaPfVideo" placeholder="e.g. 914ee3a6-0a5c-4ac2-b6af-d20c9ef52417" autocomplete="off" spellcheck="false">
+                  <button class="refresh" type="button" onclick="chaCheckVideo()">Check</button>
+                </span>
+                <span class="cha-f-hint">Upload the video in Bunny → Stream → habitapp-videos first, then copy its Video ID here.</span>
+              </label>
+              <div class="cha-f cha-f-prev" id="chaPfPreview"><span class="cha-f-hint">Preview shows here after Check</span></div>
+              <label class="cha-f">Title (shown on the card)<input id="chaPfTitle" maxlength="80"></label>
+              <label class="cha-f">Label
+                <select id="chaPfLabel"><option value="sponsored">Sponsored (paid ad)</option><option value="partner">Partner (collaboration)</option></select>
+              </label>
+              <label class="cha-f">Sponsor / partner name<input id="chaPfSponsor" maxlength="60" placeholder="Shown as “by …” / “with …”"></label>
+              <label class="cha-f">Order<input id="chaPfRank" type="number" min="0" value="0"></label>
+              <label class="cha-f">Button text (optional)<input id="chaPfCtaLabel" maxlength="24" placeholder="Learn more"></label>
+              <label class="cha-f">Link (optional, https:// only)<input id="chaPfCtaUrl" maxlength="500" placeholder="https://"></label>
+              <label class="cha-f">Starts (optional)<input id="chaPfStart" type="datetime-local"></label>
+              <label class="cha-f">Ends (optional)<input id="chaPfEnd" type="datetime-local"></label>
+              <label class="cha-f cha-f-wide">Notes (only you see this — contract, contact, price…)<textarea id="chaPfNotes" rows="2"></textarea></label>
+              <label class="cha-f cha-f-check"><input id="chaPfActive" type="checkbox" checked> Active (shown when inside the start/end dates)</label>
+            </div>
+            <div class="cha-f-foot">
+              <span class="cha-f-hint">The app always shows “Sponsored” or “Partner” on these cards and in the player — required for paid content in the US and EU.</span>
+              <button class="refresh" type="button" onclick="chaClosePromoForm()">Cancel</button>
+              <button class="refresh cha-primary" type="button" id="chaPfSave" onclick="chaSavePromo()">Save</button>
+            </div>
+          </div>
+
+          <table>
+            <thead><tr><th style="width:70px">Preview</th><th>What</th><th style="width:90px">Order</th><th>Status</th><th style="width:200px"></th></tr></thead>
+            <tbody id="chaLineupTbody"><tr class="loading-row"><td colspan="5">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ② Review clips -->
+      <div class="cha-sec" id="chaSecReview" style="display:none">
+        <div class="cha-tools">
+          <input id="chaSearch" placeholder="Search user or habit…" oninput="chaRenderReview()">
+          <div class="cha-seg" id="chaFilterSeg">
+            <button class="on" data-f="clean" onclick="chaSetFilter('clean')">No reports</button>
+            <button data-f="all" onclick="chaSetFilter('all')">All</button>
+            <button data-f="reported" onclick="chaSetFilter('reported')">Has reports</button>
+            <button data-f="featured" onclick="chaSetFilter('featured')">Featured</button>
+          </div>
+          <select id="chaSort" onchange="chaRenderReview()">
+            <option value="newest">Newest clip first</option>
+            <option value="most">Most clips</option>
+            <option value="name">Name A–Z</option>
+          </select>
+          <span id="chaReviewCount" style="font-size:11px;color:var(--g400)"></span>
+        </div>
+        <div style="font-size:11px;color:var(--g400);margin:-4px 0 12px">Only habits set to public on Challengers, and only clips shared with “Everyone”. “No reports” hides habits where any clip was reported, hidden, or flagged as possibly AI-generated. Click a clip to play it.</div>
+        <div id="chaReviewGrid" class="cha-grid"><div class="cha-empty">Loading…</div></div>
+      </div>
+
+      <!-- ③ Viewing data -->
+      <div class="cha-sec" id="chaSecData" style="display:none">
+        <div class="cha-tools">
+          <select id="chaDays" onchange="chaLoadStats()">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+          <button class="refresh" onclick="chaExportCsv()">Export CSV</button>
+          <span style="font-size:11px;color:var(--g400)">Anonymous — no user IDs are recorded. Visits shorter than 1 second are left out.</span>
+        </div>
+        <div class="stat-grid" style="grid-template-columns:repeat(4,1fr)" id="chaKpis"></div>
+        <div class="cha-2col">
+          <div class="tbl-card"><div class="tbl-hd"><div class="tbl-ttl">Time on page</div></div><div id="chaDist" class="cha-bars"></div></div>
+          <div class="tbl-card"><div class="tbl-hd"><div class="tbl-ttl">Visits per day</div></div><div id="chaDaily" class="cha-daily"></div></div>
+        </div>
+        <div class="tbl-card">
+          <div class="tbl-hd">
+            <div>
+              <div class="tbl-ttl">Cards</div>
+              <div style="font-size:11px;color:var(--g400);margin-top:2px">A view = the card was at least half on screen for 1 second in a row (the usual ad-industry rule). On screen = total time at least half visible.</div>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Card</th><th>Where</th><th>Views</th><th>Avg on screen</th><th>Total on screen</th><th>Opened</th><th>Open rate</th><th>Link clicks</th></tr></thead>
+            <tbody id="chaItemsTbody"><tr class="loading-row"><td colspan="8">—</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <div class="pg" id="pg-cloudinary">
       <div class="pg-title">Media Cleanup</div>
       <div class="pg-sub">Runs automatically every hour (bunny-gc). Files on Bunny that nothing uses anymore are removed after 24 hours; files of deleted accounts are removed right away. Nothing to do here by hand.</div>
@@ -1029,8 +1220,11 @@ $$ LANGUAGE sql SECURITY DEFINER SET search_path = public;
 
       <div class="tbl-card">
         <div class="tbl-hd">
-          <div class="tbl-ttl">Recent runs</div>
-          <button class="refresh" onclick="loadMediaGc()">Refresh</button>
+          <div class="tbl-ttl">Recent runs <span id="gcRunsInfo" style="font-size:11px;color:var(--g400);font-weight:600;text-transform:none;letter-spacing:0"></span></div>
+          <div style="display:flex;gap:8px">
+            <button class="refresh" id="gcRunsToggle" onclick="toggleGcRuns()" style="display:none">Show all</button>
+            <button class="refresh" onclick="loadMediaGc()">Refresh</button>
+          </div>
         </div>
         <table>
           <thead><tr><th>Started</th><th>Mode</th><th>Old files added</th><th>Clip posts of deleted habits</th><th>Unused files</th><th>Deleted</th><th>Errors / note</th></tr></thead>
@@ -2197,6 +2391,7 @@ document.querySelectorAll('.nav-btn').forEach(function(btn){
     // Auto-load cleanup page when navigated to
     if (btn.dataset.page === 'cleanup') loadCleanup();
     if (btn.dataset.page === 'cloudinary') { loadMediaGc(); }
+    if (btn.dataset.page === 'challengers') loadChallengersAdmin();
     if (btn.dataset.page === 'matching') loadMatchingStats();
     if (btn.dataset.page === 'pairs') loadPairs();
     if (btn.dataset.page === 'chatlogs') loadChatLogs();
@@ -4283,6 +4478,522 @@ function _gcBytes(n) {
   return Math.round(n / 1024) + ' KB';
 }
 // ════════════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════════════════
+// ★ 2026-12-20：Challengers 管理頁（Featured lineup／Review clips／Viewing data）
+//   資料都直接用 _supabase 讀寫（受 RLS 的 is_admin() 保護）；
+//   推廣影片的「Check」走 bunny-admin 的 get-video。需要先跑 challengers_admin.sql。
+// ════════════════════════════════════════════════════════════════════
+var CHA_STREAM_LIBRARY = '677933';                               // ⚠️ 跟 index.html 的 BUNNY_STREAM_LIBRARY 一致
+var CHA_STREAM_CDN = 'https://vz-cc68b17b-afb.b-cdn.net';        // ⚠️ 跟 index.html 的 Stream CDN 一致
+var _cha = { habits: {}, clips: [], clipsByHabit: {}, promos: [], loaded: false, filter: 'clean', stats: null, editingId: null, checked: null };
+
+function _chaA(x) { return htmlEsc(x == null ? '' : x).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function _chaGuid(url) { var m = String(url || '').match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i); return m ? m[0] : null; }
+function _chaClipThumb(p) {
+  if (p.thumbnail_url) return p.thumbnail_url;
+  var g = _chaGuid(p.media_url);
+  return g ? CHA_STREAM_CDN + '/' + g + '/thumbnail.jpg' : '';
+}
+function _chaPromoThumb(pr) { return CHA_STREAM_CDN + '/' + encodeURIComponent(pr.video_id) + '/thumbnail.jpg'; }
+function _chaFmtMs(ms) {
+  ms = Number(ms) || 0;
+  if (ms < 10000) return (ms / 1000).toFixed(1) + 's';
+  var s = Math.round(ms / 1000);
+  if (s < 60) return s + 's';
+  var m = Math.floor(s / 60), r = s % 60;
+  if (m < 60) return m + 'm ' + (r < 10 ? '0' : '') + r + 's';
+  return Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
+}
+function _chaUserName(uid, h) { return (h && h.display_name) || resolveUserName(uid); }
+function _chaClipFlags(p) {
+  return {
+    reported: (Number(p.report_count) || 0) > 0,
+    reportCount: Number(p.report_count) || 0,
+    hidden: !!p.report_hidden || p.moderation_status === 'hidden',
+    ai: !!p.ai_flagged
+  };
+}
+function _chaHabitFlags(hid) {
+  var f = { reports: 0, hidden: 0, ai: 0 };
+  (_cha.clipsByHabit[hid] || []).forEach(function(p) {
+    var x = _chaClipFlags(p);
+    f.reports += x.reportCount; if (x.hidden) f.hidden++; if (x.ai) f.ai++;
+  });
+  f.any = f.reports > 0 || f.hidden > 0 || f.ai > 0;
+  return f;
+}
+function _chaPromoStatus(pr) {
+  var now = Date.now();
+  if (!pr.active) return { cls: 'off', txt: 'Off' };
+  if (pr.starts_at && Date.parse(pr.starts_at) > now) return { cls: 'sch', txt: 'Starts ' + new Date(pr.starts_at).toLocaleString() };
+  if (pr.ends_at && Date.parse(pr.ends_at) <= now) return { cls: 'off', txt: 'Ended ' + new Date(pr.ends_at).toLocaleDateString() };
+  return { cls: 'live', txt: pr.ends_at ? 'Live · until ' + new Date(pr.ends_at).toLocaleDateString() : 'Live' };
+}
+function _chaLocalInput(iso) {
+  if (!iso) return '';
+  var d = new Date(iso); if (isNaN(d)) return '';
+  var p = function(n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+function chaShowTab(t) {
+  document.querySelectorAll('.cha-tab').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-chatab') === t); });
+  document.getElementById('chaSecLineup').style.display = t === 'lineup' ? '' : 'none';
+  document.getElementById('chaSecReview').style.display = t === 'review' ? '' : 'none';
+  document.getElementById('chaSecData').style.display = t === 'data' ? '' : 'none';
+  if (t === 'data' && !_cha.stats) chaLoadStats();
+}
+
+async function loadChallengersAdmin() {
+  var setup = document.getElementById('chaSetupBox');
+  setup.style.display = 'none';
+  document.getElementById('chaLineupTbody').innerHTML = '<tr class="loading-row"><td colspan="5">Loading…</td></tr>';
+  document.getElementById('chaReviewGrid').innerHTML = '<div class="cha-empty">Loading…</div>';
+  try {
+    var res = await Promise.all([
+      _supabase.from('habits').select('id, user_id, name, category, challenge_visibility, featured, featured_label, featured_rank, display_name, user_avatar, checked_dates, time_range').neq('challenge_visibility', 'private'),
+      _supabase.from('posts').select('id, habit_id, user_id, media_url, media_public_id, thumbnail_url, text, created_at, moderation_status, report_count, report_hidden, ai_flagged, has_video')
+        .eq('is_habit_clip', true).eq('clip_visibility', 'everyone').order('created_at', { ascending: false }).limit(5000),
+      _supabase.rpc('admin_list_featured_promos')
+    ]);
+    if (res[0].error) throw new Error('habits: ' + res[0].error.message);
+    if (res[1].error) throw new Error('posts: ' + res[1].error.message);
+    _cha.habits = {};
+    (res[0].data || []).forEach(function(h) { _cha.habits[String(h.id)] = h; });
+    _cha.clips = res[1].data || [];
+    _cha.clipsByHabit = {};
+    _cha.clips.forEach(function(p) {
+      if (!p.habit_id) return;
+      (_cha.clipsByHabit[String(p.habit_id)] = _cha.clipsByHabit[String(p.habit_id)] || []).push(p);
+    });
+    if (res[2].error) {
+      _cha.promos = [];
+      setup.style.display = 'block';
+      setup.innerHTML = '<strong>Promo videos are not set up yet.</strong> Run <code>challengers_admin.sql</code> in Supabase → SQL Editor (' + htmlEsc(res[2].error.message) + ').';
+    } else {
+      _cha.promos = res[2].data || [];
+    }
+    _cha.loaded = true;
+    chaRenderLineup();
+    chaRenderReview();
+  } catch (e) {
+    document.getElementById('chaLineupTbody').innerHTML = '<tr class="loading-row"><td colspan="5" style="color:#dc2626">Could not load: ' + htmlEsc(e.message || String(e)) + '</td></tr>';
+    document.getElementById('chaReviewGrid').innerHTML = '<div class="cha-empty" style="color:#dc2626">Could not load: ' + htmlEsc(e.message || String(e)) + '</div>';
+  }
+}
+
+// ── ① Featured lineup ────────────────────────────────────────────────
+function chaRenderLineup() {
+  var items = [];
+  Object.keys(_cha.habits).forEach(function(id) {
+    var h = _cha.habits[id];
+    if (h.featured) items.push({ kind: 'habit', rank: Number(h.featured_rank) || 0, h: h });
+  });
+  _cha.promos.forEach(function(pr) { items.push({ kind: 'promo', rank: Number(pr.rank) || 0, p: pr }); });
+  items.sort(function(a, b) { return (a.rank - b.rank) || ((a.kind === 'promo' ? 0 : 1) - (b.kind === 'promo' ? 0 : 1)); });
+  document.getElementById('chaLineupCount').textContent = '(' + items.length + ')';
+  var tb = document.getElementById('chaLineupTbody');
+  if (!items.length) {
+    tb.innerHTML = '<tr class="loading-row"><td colspan="5">Nothing featured yet. Add a promo video above, or feature a user from the Review clips tab.</td></tr>';
+    return;
+  }
+  tb.innerHTML = items.map(function(it) {
+    if (it.kind === 'promo') {
+      var pr = it.p, st = _chaPromoStatus(pr);
+      return '<tr>' +
+        '<td><img class="cha-thumb" src="' + _chaA(_chaPromoThumb(pr)) + '" alt="" loading="lazy" onclick="chaPlayPromo(\'' + _chaA(pr.id) + '\')" onerror="this.style.visibility=\'hidden\'"></td>' +
+        '<td><span class="cha-pill ' + (pr.label === 'partner' ? 'pa' : 'sp') + '">' + (pr.label === 'partner' ? 'Partner' : 'Sponsored') + '</span><strong>' + htmlEsc(pr.title) + '</strong>' +
+          (pr.sponsor_name ? '<div style="font-size:11px;color:var(--g400)">' + (pr.label === 'partner' ? 'with ' : 'by ') + htmlEsc(pr.sponsor_name) + '</div>' : '') +
+          (pr.cta_url ? '<div style="font-size:10.5px;color:var(--g500);word-break:break-all">' + htmlEsc(pr.cta_label || 'Learn more') + ' → ' + htmlEsc(pr.cta_url) + '</div>' : '') +
+          (pr.notes ? '<div style="font-size:10.5px;color:var(--g500);margin-top:2px">📝 ' + htmlEsc(pr.notes) + '</div>' : '') + '</td>' +
+        '<td><input class="cha-rank" type="number" min="0" value="' + (Number(pr.rank) || 0) + '" onchange="chaSetPromoRank(\'' + _chaA(pr.id) + '\', this.value)"></td>' +
+        '<td><span class="cha-pill ' + st.cls + '">' + htmlEsc(st.txt) + '</span></td>' +
+        '<td style="white-space:nowrap"><button class="del" onclick="chaOpenPromoForm(\'' + _chaA(pr.id) + '\')">Edit</button> ' +
+          '<button class="del" onclick="chaTogglePromo(\'' + _chaA(pr.id) + '\')">' + (pr.active ? 'Turn off' : 'Turn on') + '</button> ' +
+          '<button class="del" onclick="chaDeletePromo(\'' + _chaA(pr.id) + '\')">Delete</button></td>' +
+      '</tr>';
+    }
+    var h = it.h, hid = String(h.id), clips = _cha.clipsByHabit[hid] || [], latest = clips[0];
+    var f = _chaHabitFlags(hid);
+    var thumb = latest ? '<img class="cha-thumb" src="' + _chaA(_chaClipThumb(latest)) + '" alt="" loading="lazy" onclick="chaPlayClip(\'' + _chaA(latest.id) + '\')" onerror="this.style.visibility=\'hidden\'">' : '<div class="cha-thumb none">no clip</div>';
+    var warn = [];
+    if (!clips.length) warn.push('<span class="cha-pill off">No public clip</span>');
+    if (f.reports) warn.push('<span class="cha-pill rep">' + f.reports + ' report' + (f.reports > 1 ? 's' : '') + '</span>');
+    if (f.hidden) warn.push('<span class="cha-pill hid">' + f.hidden + ' hidden</span>');
+    if (f.ai) warn.push('<span class="cha-pill ai">AI flag</span>');
+    return '<tr>' +
+      '<td>' + thumb + '</td>' +
+      '<td><span class="cha-pill ' + (h.featured_label === 'partner' ? 'pa' : 'fe') + '">' + (h.featured_label === 'partner' ? 'Partner' : 'Featured') + '</span><strong>' + htmlEsc(_chaUserName(h.user_id, h)) + '</strong>' +
+        '<div style="font-size:11px;color:var(--g400)">' + htmlEsc(h.name || '—') + ' · ' + htmlEsc(h.category || 'Other') + ' · ' + clips.length + ' clip' + (clips.length === 1 ? '' : 's') + '</div></td>' +
+      '<td><input class="cha-rank" type="number" min="0" value="' + (Number(h.featured_rank) || 0) + '" onchange="chaSetHabitFeatured(\'' + _chaA(hid) + '\', null, this.value)"></td>' +
+      '<td>' + (warn.length ? warn.join('') : '<span class="cha-pill live">OK</span>') + '</td>' +
+      '<td style="white-space:nowrap"><select class="del" style="text-transform:none" onchange="chaSetHabitFeatured(\'' + _chaA(hid) + '\', this.value, null)">' +
+        '<option value="featured"' + (h.featured_label !== 'partner' ? ' selected' : '') + '>Featured</option>' +
+        '<option value="partner"' + (h.featured_label === 'partner' ? ' selected' : '') + '>Partner</option>' +
+        '<option value="off">Remove</option></select></td>' +
+    '</tr>';
+  }).join('');
+}
+
+async function chaSetHabitFeatured(habitId, mode, rank) {
+  var h = _cha.habits[habitId];
+  if (mode && mode !== 'off' && h && !h.featured) {
+    var f = _chaHabitFlags(habitId);
+    if (f.any && !confirm('This habit has ' + [f.reports ? f.reports + ' report(s)' : '', f.hidden ? f.hidden + ' hidden clip(s)' : '', f.ai ? 'an AI flag' : ''].filter(Boolean).join(', ') + '.\n\nFeature it anyway?')) { chaRenderReview(); return; }
+    if (!(_cha.clipsByHabit[habitId] || []).length && !confirm('This habit has no public clip, so its card will have no video.\n\nFeature it anyway?')) { chaRenderReview(); return; }
+  }
+  var patch = {};
+  if (mode !== null && mode !== undefined) {
+    patch.featured = mode !== 'off';
+    if (mode !== 'off') patch.featured_label = mode;
+    if (mode !== 'off' && h && !h.featured && rank == null) {
+      // 新加入的排在最後面
+      var maxRank = 0;
+      Object.keys(_cha.habits).forEach(function(k) { if (_cha.habits[k].featured) maxRank = Math.max(maxRank, Number(_cha.habits[k].featured_rank) || 0); });
+      _cha.promos.forEach(function(p) { maxRank = Math.max(maxRank, Number(p.rank) || 0); });
+      patch.featured_rank = maxRank + 1;
+    }
+  }
+  if (rank !== null && rank !== undefined) patch.featured_rank = Math.max(0, parseInt(rank, 10) || 0);
+  var r = await _supabase.from('habits').update(patch).eq('id', habitId).select('id, featured, featured_label, featured_rank');
+  if (r.error) { showToast('Save failed: ' + r.error.message); return; }
+  if (!r.data || !r.data.length) { showToast('Not saved — check the habits_admin_update policy in featured_challengers.sql'); return; }
+  var row = r.data[0];
+  if (h) { h.featured = row.featured; h.featured_label = row.featured_label; h.featured_rank = row.featured_rank; }
+  // Habits 頁的資料也同步
+  if (typeof allHabits !== 'undefined') {
+    var ah = allHabits.find(function(x) { return String(x.id) === String(habitId); });
+    if (ah) { ah.featured = row.featured; ah.featuredLabel = row.featured_label; ah.featuredRank = row.featured_rank; }
+  }
+  showToast(row.featured ? ('Featured as ' + (row.featured_label === 'partner' ? 'Partner' : 'Featured')) : 'Removed from Featured');
+  chaRenderLineup(); chaRenderReview();
+}
+
+// 推廣影片表單
+function chaOpenPromoForm(id) {
+  var pr = id ? _cha.promos.find(function(p) { return p.id === id; }) : null;
+  _cha.editingId = pr ? pr.id : null;
+  _cha.checked = pr ? { videoId: pr.video_id } : null;
+  document.getElementById('chaPromoFormTtl').textContent = pr ? 'Edit promo video' : 'Add promo video';
+  document.getElementById('chaPfVideo').value = pr ? pr.video_id : '';
+  document.getElementById('chaPfTitle').value = pr ? pr.title : '';
+  document.getElementById('chaPfLabel').value = pr ? pr.label : 'sponsored';
+  document.getElementById('chaPfSponsor').value = pr ? (pr.sponsor_name || '') : '';
+  document.getElementById('chaPfRank').value = pr ? (Number(pr.rank) || 0) : 0;
+  document.getElementById('chaPfCtaLabel').value = pr ? (pr.cta_label || '') : '';
+  document.getElementById('chaPfCtaUrl').value = pr ? (pr.cta_url || '') : '';
+  document.getElementById('chaPfStart').value = pr ? _chaLocalInput(pr.starts_at) : '';
+  document.getElementById('chaPfEnd').value = pr ? _chaLocalInput(pr.ends_at) : '';
+  document.getElementById('chaPfNotes').value = pr ? (pr.notes || '') : '';
+  document.getElementById('chaPfActive').checked = pr ? !!pr.active : true;
+  document.getElementById('chaPfPreview').innerHTML = pr
+    ? '<img src="' + _chaA(_chaPromoThumb(pr)) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
+    : '<span class="cha-f-hint">Preview shows here after Check</span>';
+  var form = document.getElementById('chaPromoForm');
+  form.style.display = 'block';
+  form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function chaClosePromoForm() { document.getElementById('chaPromoForm').style.display = 'none'; _cha.editingId = null; _cha.checked = null; }
+
+async function chaCheckVideo() {
+  var vid = document.getElementById('chaPfVideo').value.trim();
+  var box = document.getElementById('chaPfPreview');
+  if (!_chaGuid(vid) || _chaGuid(vid) !== vid) { box.innerHTML = '<span class="cha-f-hint" style="color:#dc2626">That does not look like a Bunny video ID (8-4-4-4-12 letters and numbers).</span>'; return; }
+  box.innerHTML = '<span class="cha-f-hint">Checking…</span>';
+  try {
+    var token = await _adminToken();
+    if (!token) throw new Error('Not signed in');
+    var resp = await fetch(BUNNY_ADMIN_FN, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ action: 'get-video', videoId: vid })
+    });
+    var txt = await resp.text(), d = {}; try { d = JSON.parse(txt); } catch (e) {}
+    if (/Unknown action/i.test(txt)) throw new Error('Deploy the latest bunny-admin first.');
+    if (!resp.ok) throw new Error(d.error || ('HTTP ' + resp.status));
+    _cha.checked = d;
+    var ready = d.status === 4;
+    var dur = d.length ? Math.floor(d.length / 60) + ':' + ('0' + (d.length % 60)).slice(-2) : '—';
+    var vertical = d.height && d.width ? d.height > d.width : null;
+    box.innerHTML = '<img src="' + _chaA(d.thumbnail) + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+      '<div class="cha-f-hint" style="text-align:center;margin-top:6px">' + htmlEsc(d.title || '') + '<br>' + dur + ' · ' + _fmtBytes(d.size) +
+      (d.width ? ' · ' + d.width + '×' + d.height : '') + '<br>' +
+      (ready ? '<span style="color:#34d399">✓ Ready to play</span>' : '<span style="color:#f59e0b">Still processing on Bunny — it will play once done</span>') +
+      (vertical === false ? '<br><span style="color:#f59e0b">Landscape video — cards are vertical, so the sides get cropped</span>' : '') + '</div>';
+    if (!document.getElementById('chaPfTitle').value && d.title) document.getElementById('chaPfTitle').value = String(d.title).replace(/\.[a-z0-9]{2,4}$/i, '').slice(0, 80);
+  } catch (e) {
+    _cha.checked = null;
+    box.innerHTML = '<span class="cha-f-hint" style="color:#dc2626">' + htmlEsc(e.message || String(e)) + '</span>';
+  }
+}
+
+async function chaSavePromo() {
+  var vid = document.getElementById('chaPfVideo').value.trim();
+  var title = document.getElementById('chaPfTitle').value.trim();
+  var ctaUrl = document.getElementById('chaPfCtaUrl').value.trim();
+  var start = document.getElementById('chaPfStart').value, end = document.getElementById('chaPfEnd').value;
+  if (!_chaGuid(vid) || _chaGuid(vid) !== vid) { alert('Enter the Bunny video ID.'); return; }
+  if (!_cha.checked || _cha.checked.videoId !== vid) { alert('Press Check first, so we know the video exists on Bunny.'); return; }
+  if (!title) { alert('Enter a title.'); return; }
+  if (ctaUrl && !/^https:\/\/[^\s]+\.[^\s]+/i.test(ctaUrl)) { alert('The link must start with https://'); return; }
+  if (start && end && new Date(end) <= new Date(start)) { alert('The end time must be after the start time.'); return; }
+  var row = {
+    video_id: vid, title: title,
+    label: document.getElementById('chaPfLabel').value === 'partner' ? 'partner' : 'sponsored',
+    sponsor_name: document.getElementById('chaPfSponsor').value.trim() || null,
+    rank: Math.max(0, parseInt(document.getElementById('chaPfRank').value, 10) || 0),
+    cta_label: document.getElementById('chaPfCtaLabel').value.trim() || null,
+    cta_url: ctaUrl || null,
+    starts_at: start ? new Date(start).toISOString() : null,
+    ends_at: end ? new Date(end).toISOString() : null,
+    notes: document.getElementById('chaPfNotes').value.trim() || null,
+    active: document.getElementById('chaPfActive').checked
+  };
+  if (row.cta_label && !row.cta_url) { alert('Add a link for the button, or clear the button text.'); return; }
+  var btn = document.getElementById('chaPfSave');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  var r = _cha.editingId
+    ? await _supabase.from('featured_promos').update(row).eq('id', _cha.editingId).select('id')
+    : await _supabase.from('featured_promos').insert(row).select('id');
+  btn.disabled = false; btn.textContent = 'Save';
+  if (r.error) { alert('Save failed: ' + r.error.message); return; }
+  if (!r.data || !r.data.length) { alert('Not saved — check that challengers_admin.sql was run and you are signed in as admin.'); return; }
+  showToast(_cha.editingId ? 'Promo updated' : 'Promo added');
+  chaClosePromoForm();
+  await chaReloadPromos();
+}
+async function chaReloadPromos() {
+  var r = await _supabase.rpc('admin_list_featured_promos');
+  if (!r.error) _cha.promos = r.data || [];
+  chaRenderLineup();
+}
+async function chaSetPromoRank(id, v) {
+  var r = await _supabase.from('featured_promos').update({ rank: Math.max(0, parseInt(v, 10) || 0) }).eq('id', id).select('id');
+  if (r.error || !r.data || !r.data.length) { showToast('Save failed' + (r.error ? ': ' + r.error.message : '')); return; }
+  showToast('Order saved');
+  await chaReloadPromos();
+}
+async function chaTogglePromo(id) {
+  var pr = _cha.promos.find(function(p) { return p.id === id; }); if (!pr) return;
+  var r = await _supabase.from('featured_promos').update({ active: !pr.active }).eq('id', id).select('id');
+  if (r.error || !r.data || !r.data.length) { showToast('Save failed' + (r.error ? ': ' + r.error.message : '')); return; }
+  showToast(pr.active ? 'Turned off — no longer shown in the app' : 'Turned on');
+  await chaReloadPromos();
+}
+async function chaDeletePromo(id) {
+  var pr = _cha.promos.find(function(p) { return p.id === id; }); if (!pr) return;
+  if (!confirm('Delete the promo "' + pr.title + '"?\n\nThis only removes it from the app. The video stays on Bunny — delete it there yourself if you no longer need it.\n\nIts viewing numbers stay in Viewing data, but will show as "deleted promo".')) return;
+  var r = await _supabase.from('featured_promos').delete().eq('id', id).select('id');
+  if (r.error || !r.data || !r.data.length) { showToast('Delete failed' + (r.error ? ': ' + r.error.message : '')); return; }
+  showToast('Promo deleted');
+  await chaReloadPromos();
+}
+
+// ── ② Review clips ───────────────────────────────────────────────────
+function chaSetFilter(f) {
+  _cha.filter = f;
+  document.querySelectorAll('#chaFilterSeg button').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-f') === f); });
+  chaRenderReview();
+}
+function chaRenderReview() {
+  var grid = document.getElementById('chaReviewGrid');
+  if (!_cha.loaded) return;
+  var q = (document.getElementById('chaSearch').value || '').trim().toLowerCase();
+  var sort = document.getElementById('chaSort').value;
+  var list = Object.keys(_cha.habits).map(function(id) {
+    var h = _cha.habits[id], clips = _cha.clipsByHabit[id] || [];
+    return { h: h, id: id, clips: clips, flags: _chaHabitFlags(id), last: clips.length ? clips[0].created_at : '', name: _chaUserName(h.user_id, h) };
+  }).filter(function(x) {
+    if (!x.clips.length && !x.h.featured) return false;           // 沒影片的不用審（除非已經是精選）
+    if (_cha.filter === 'clean' && x.flags.any) return false;
+    if (_cha.filter === 'reported' && !x.flags.any) return false;
+    if (_cha.filter === 'featured' && !x.h.featured) return false;
+    if (q && (x.name + ' ' + (x.h.name || '') + ' ' + (x.h.category || '')).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  list.sort(function(a, b) {
+    if (sort === 'most') return b.clips.length - a.clips.length || String(b.last).localeCompare(String(a.last));
+    if (sort === 'name') return a.name.localeCompare(b.name);
+    return String(b.last).localeCompare(String(a.last));
+  });
+  document.getElementById('chaReviewCount').textContent = list.length + ' habit' + (list.length === 1 ? '' : 's');
+  if (!list.length) { grid.innerHTML = '<div class="cha-empty">Nothing here.</div>'; return; }
+  grid.innerHTML = list.map(function(x) {
+    var h = x.h, f = x.flags, mode = h.featured ? (h.featured_label === 'partner' ? 'partner' : 'featured') : 'off';
+    var av = h.user_avatar ? '<img class="cha-av" src="' + _chaA(h.user_avatar) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '<div class="cha-av">' + htmlEsc(String(x.name || '?').slice(0, 2).toUpperCase()) + '</div>';
+    var pills = '';
+    if (h.featured) pills += '<span class="cha-pill ' + (mode === 'partner' ? 'pa' : 'fe') + '">' + (mode === 'partner' ? 'Partner' : 'Featured') + ' #' + (Number(h.featured_rank) || 0) + '</span>';
+    if (f.reports) pills += '<span class="cha-pill rep">' + f.reports + ' report' + (f.reports > 1 ? 's' : '') + '</span>';
+    if (f.hidden) pills += '<span class="cha-pill hid">' + f.hidden + ' hidden</span>';
+    if (f.ai) pills += '<span class="cha-pill ai">AI flag</span>';
+    var strip = x.clips.slice(0, 12).map(function(p) {
+      var cf = _chaClipFlags(p), b = '';
+      if (cf.reported) b += '<span class="cha-pill rep">' + cf.reportCount + '</span>';
+      if (cf.hidden) b += '<span class="cha-pill hid">hidden</span>';
+      if (cf.ai) b += '<span class="cha-pill ai">AI</span>';
+      return '<div class="cha-clip" title="' + _chaA(p.text || '') + '" onclick="chaPlayClip(\'' + _chaA(p.id) + '\')">' +
+        '<img src="' + _chaA(_chaClipThumb(p)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' +
+        (b ? '<div class="cha-clip-b">' + b + '</div>' : '') +
+        '<div class="cha-clip-d">' + htmlEsc(p.created_at ? new Date(p.created_at).toLocaleDateString() : '') + '</div></div>';
+    }).join('');
+    return '<div class="cha-card' + (h.featured ? ' isfeat' : '') + (f.any ? ' flagged' : '') + '">' +
+      '<div class="cha-card-hd">' + av +
+        '<div class="cha-card-who"><b>' + htmlEsc(x.name) + '</b><span>' + htmlEsc(h.name || '—') + '</span>' +
+        '<div class="cha-card-meta">' + htmlEsc(h.category || 'Other') + ' · ' + x.clips.length + ' public clip' + (x.clips.length === 1 ? '' : 's') +
+          (x.last ? ' · last ' + htmlEsc(new Date(x.last).toLocaleDateString()) : '') + ' · ' + ((h.checked_dates || []).length) + ' check-in day' + ((h.checked_dates || []).length === 1 ? '' : 's') + '</div></div>' +
+      '</div>' +
+      (pills ? '<div>' + pills + '</div>' : '') +
+      (strip ? '<div class="cha-strip">' + strip + '</div>' : '<div class="cha-card-meta">No public clip</div>') +
+      (x.clips.length > 12 ? '<div class="cha-card-meta">+ ' + (x.clips.length - 12) + ' older clips</div>' : '') +
+      '<div class="cha-card-ft">' +
+        '<select onchange="chaSetHabitFeatured(\'' + _chaA(x.id) + '\', this.value, null)">' +
+          '<option value="off"' + (mode === 'off' ? ' selected' : '') + '>Not featured</option>' +
+          '<option value="featured"' + (mode === 'featured' ? ' selected' : '') + '>Featured</option>' +
+          '<option value="partner"' + (mode === 'partner' ? ' selected' : '') + '>Partner (paid / perks)</option></select>' +
+        (h.featured ? '<span class="cha-card-meta">Order</span><input class="cha-rank" type="number" min="0" value="' + (Number(h.featured_rank) || 0) + '" onchange="chaSetHabitFeatured(\'' + _chaA(x.id) + '\', null, this.value)">' : '') +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+// 播放視窗（clip 或推廣影片共用）
+function chaPlay(videoGuid, title, clip) {
+  var old = document.getElementById('chaModal'); if (old) old.remove();
+  var m = document.createElement('div');
+  m.id = 'chaModal'; m.className = 'cha-modal';
+  var actions = '';
+  if (clip) {
+    var cf = _chaClipFlags(clip), h = _cha.habits[String(clip.habit_id)] || {};
+    actions = '<div class="cha-modal-hd" style="font-size:11px;color:#bbb">' +
+      htmlEsc(_chaUserName(clip.user_id, h)) + ' · ' + htmlEsc(h.name || '') + ' · ' + htmlEsc(clip.created_at ? new Date(clip.created_at).toLocaleString() : '') +
+      (cf.reported ? ' · <span class="cha-pill rep">' + cf.reportCount + ' report' + (cf.reportCount > 1 ? 's' : '') + '</span>' : '') +
+      (cf.hidden ? '<span class="cha-pill hid">hidden</span>' : '') + (cf.ai ? '<span class="cha-pill ai">AI flag</span>' : '') + '</div>' +
+      (clip.text ? '<div style="color:#ddd;font-size:12px">' + htmlEsc(clip.text) + '</div>' : '') +
+      '<div class="cha-modal-ft"><button class="del" style="color:#fca5a5;border-color:#7f1d1d" onclick="chaDeleteClip(\'' + _chaA(clip.id) + '\')">Delete this clip</button></div>';
+  }
+  m.innerHTML = '<div class="cha-modal-box">' +
+    '<div class="cha-modal-hd"><b>' + htmlEsc(title || '') + '</b><button class="refresh" onclick="document.getElementById(\'chaModal\').remove()">Close</button></div>' +
+    '<div class="cha-player">' + (videoGuid
+      ? '<iframe src="https://iframe.mediadelivery.net/embed/' + CHA_STREAM_LIBRARY + '/' + encodeURIComponent(videoGuid) + '?autoplay=true&preload=true" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen;" allowfullscreen></iframe>'
+      : '<div style="color:#999;padding:40px;text-align:center">No video found for this clip</div>') + '</div>' +
+    actions + '</div>';
+  m.onclick = function(e) { if (e.target === m) m.remove(); };
+  document.body.appendChild(m);
+}
+function chaPlayPromo(id) {
+  var pr = _cha.promos.find(function(p) { return String(p.id) === String(id); });
+  if (pr) chaPlay(pr.video_id, (pr.label === 'partner' ? 'Partner: ' : 'Sponsored: ') + pr.title, null);
+}
+function chaPlayClip(postId) {
+  var p = _cha.clips.find(function(x) { return String(x.id) === String(postId); });
+  if (!p) return;
+  var h = _cha.habits[String(p.habit_id)] || {};
+  chaPlay(_chaGuid(p.media_url) || _chaGuid(p.media_public_id), _chaUserName(p.user_id, h) + ' — ' + (h.name || 'clip'), p);
+}
+async function chaDeleteClip(postId) {
+  var p = _cha.clips.find(function(x) { return String(x.id) === String(postId); });
+  if (!p) return;
+  if (!confirm('Delete this clip for everyone?\n\nThe video is also deleted from Bunny, and the user gets a notice that it broke the community guidelines. This cannot be undone.')) return;
+  var r = await _supabase.from('posts').delete().eq('id', p.id).select('id');
+  if (r.error || !r.data || !r.data.length) { alert('Delete failed' + (r.error ? ': ' + r.error.message : '')); return; }
+  _adminCleanupBunnyMedia(p.user_id, false, true, _chaGuid(p.media_url) || p.media_public_id);
+  var body = 'We removed one of your habit check-in videos because it did not follow the FamStreak community guidelines.';
+  _supabase.from('notifications').insert({
+    user_id: p.user_id, type: 'content_removed', title: 'A check-in video was removed', body: body, message: body,
+    data: JSON.stringify({ kind: 'habit_clip' }), is_read: false, created_at: new Date().toISOString()
+  }).then(function(x) { if (x && x.error) console.warn('[ChaDelete] notice failed:', x.error.message); });
+  _cha.clips = _cha.clips.filter(function(x) { return x.id !== p.id; });
+  var arr = _cha.clipsByHabit[String(p.habit_id)];
+  if (arr) _cha.clipsByHabit[String(p.habit_id)] = arr.filter(function(x) { return x.id !== p.id; });
+  if (typeof allPosts !== 'undefined') allPosts = allPosts.filter(function(x) { return String(x.id) !== String(p.id); });
+  var m = document.getElementById('chaModal'); if (m) m.remove();
+  showToast('Clip deleted');
+  chaRenderReview(); chaRenderLineup();
+}
+
+// ── ③ Viewing data ───────────────────────────────────────────────────
+async function chaLoadStats() {
+  var days = parseInt(document.getElementById('chaDays').value, 10) || 30;
+  var k = document.getElementById('chaKpis');
+  k.innerHTML = '<div class="stat" style="grid-column:1/-1">Loading…</div>';
+  var r = await _supabase.rpc('admin_challenger_stats', { p_days: days });
+  if (r.error) {
+    k.innerHTML = '<div class="stat" style="grid-column:1/-1;color:#dc2626">Could not load: ' + htmlEsc(r.error.message) + ' — did you run challengers_admin.sql?</div>';
+    return;
+  }
+  _cha.stats = r.data || {};
+  chaRenderStats();
+}
+function _chaItemName(key) {
+  var id = String(key || '').slice(2);
+  if (String(key).indexOf('p:') === 0) {
+    var pr = _cha.promos.find(function(p) { return String(p.id) === id; });
+    return pr ? { html: '<span class="cha-pill ' + (pr.label === 'partner' ? 'pa' : 'sp') + '">' + (pr.label === 'partner' ? 'Partner' : 'Sponsored') + '</span>' + htmlEsc(pr.title), txt: '[' + pr.label + '] ' + pr.title }
+              : { html: '<span class="cha-pill off">Promo</span><span style="color:var(--g500)">deleted promo</span>', txt: '[promo] deleted' };
+  }
+  var h = _cha.habits[id];
+  return h ? { html: htmlEsc(_chaUserName(h.user_id, h)) + ' <span style="color:var(--g400)">— ' + htmlEsc(h.name || '') + '</span>', txt: _chaUserName(h.user_id, h) + ' — ' + (h.name || '') }
+           : { html: '<span style="color:var(--g500)">habit no longer public</span>', txt: 'habit ' + id };
+}
+function chaRenderStats() {
+  var d = _cha.stats || {}, s = d.summary || {};
+  var kpi = function(lbl, val, note, dark) { return '<div class="stat' + (dark ? ' dark' : '') + '"><div class="stat-lbl">' + lbl + '</div><div class="stat-val" style="font-size:28px">' + val + '</div><div class="stat-note">' + note + '</div></div>'; };
+  var screens = s.avg_scroll_px ? (s.avg_scroll_px / 800).toFixed(1) : '0';
+  document.getElementById('chaKpis').innerHTML =
+    kpi('Visits', (s.sessions || 0).toLocaleString(), 'Last ' + d.days + ' days', true) +
+    kpi('Avg time on page', _chaFmtMs(s.avg_active_ms), 'Median ' + _chaFmtMs(s.median_active_ms) + ' · top 10% ' + _chaFmtMs(s.p90_active_ms)) +
+    kpi('Total time', _chaFmtMs(s.total_active_ms), 'All visits added up') +
+    kpi('Cards seen per visit', s.avg_items_seen || 0, 'Viewed for 1s+ at least half on screen') +
+    kpi('Scrolled per visit', (s.avg_scroll_px || 0).toLocaleString() + ' px', '≈ ' + screens + ' phone screens · ' + (s.avg_scroll_bursts || 0) + ' swipes') +
+    kpi('Scroll speed', (s.avg_px_per_sec || 0).toLocaleString() + ' px/s', 'While actually swiping · ' + _chaFmtMs(s.avg_scroll_ms) + ' swiping per visit') +
+    kpi('How far down', Math.round((s.avg_max_depth || 0) * 100) + '%', 'Average deepest point reached') +
+    kpi('Featured row swiped', (s.avg_feat_scroll_px || 0).toLocaleString() + ' px', 'Sideways, per visit');
+  var dist = d.distribution || {}, total = Object.keys(dist).reduce(function(a, k) { return a + (dist[k] || 0); }, 0) || 1;
+  var rows = [['Under 10s', dist.lt10s], ['10–30s', dist.s10_30], ['30–60s', dist.s30_60], ['1–3 min', dist.m1_3], ['Over 3 min', dist.gt3m]];
+  document.getElementById('chaDist').innerHTML = rows.map(function(r) {
+    var n = r[1] || 0, pct = Math.round(n / total * 100);
+    return '<div class="cha-bar"><span>' + r[0] + '</span><div class="cha-bar-t"><div class="cha-bar-f" style="width:' + pct + '%"></div></div><span>' + n + ' · ' + pct + '%</span></div>';
+  }).join('') + '<div class="cha-card-meta" style="margin-top:4px">Devices: ' + Object.keys(d.devices || {}).map(function(k) { return htmlEsc(k) + ' ' + d.devices[k]; }).join(' · ') + '</div>';
+  var daily = d.daily || [], maxN = daily.reduce(function(a, x) { return Math.max(a, x.sessions || 0); }, 0) || 1;
+  document.getElementById('chaDaily').innerHTML = daily.length ? daily.map(function(x) {
+    return '<div style="height:' + Math.max(2, Math.round((x.sessions || 0) / maxN * 100)) + '%" title="' + _chaA(x.day + ': ' + x.sessions + ' visits, avg ' + _chaFmtMs(x.avg_active_ms)) + '"></div>';
+  }).join('') : '<span class="cha-card-meta">No visits yet</span>';
+  var items = d.items || [];
+  document.getElementById('chaItemsTbody').innerHTML = items.length ? items.map(function(it) {
+    var nm = _chaItemName(it.k), imp = Number(it.imp) || 0;
+    return '<tr><td>' + nm.html + '</td><td>' + (it.pos === 'featured' ? 'Featured row' : 'Grid') + '</td><td>' + imp.toLocaleString() + '</td>' +
+      '<td>' + (imp ? _chaFmtMs(it.ms / imp) : '—') + '</td><td>' + _chaFmtMs(it.ms) + '</td><td>' + (it.open || 0) + '</td>' +
+      '<td>' + (imp ? (Math.round((it.open || 0) / imp * 1000) / 10) + '%' : '—') + '</td><td>' + (String(it.k).indexOf('p:') === 0 ? (it.cta || 0) : '—') + '</td></tr>';
+  }).join('') : '<tr class="loading-row"><td colspan="8">No data yet — numbers appear after people browse the Challengers page with the new app version.</td></tr>';
+}
+function chaExportCsv() {
+  var d = _cha.stats; if (!d) { alert('Load the data first.'); return; }
+  var s = d.summary || {};
+  var q = function(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var lines = ['FamStreak Challengers page — last ' + d.days + ' days (anonymous)', '',
+    'Metric,Value',
+    'Visits,' + (s.sessions || 0),
+    'Avg time on page (s),' + Math.round((s.avg_active_ms || 0) / 100) / 10,
+    'Median time on page (s),' + Math.round((s.median_active_ms || 0) / 100) / 10,
+    'Total time (min),' + Math.round((s.total_active_ms || 0) / 6000) / 10,
+    'Cards seen per visit,' + (s.avg_items_seen || 0),
+    'Scrolled per visit (px),' + (s.avg_scroll_px || 0),
+    'Scroll speed (px/s),' + (s.avg_px_per_sec || 0),
+    'Avg deepest point (%),' + Math.round((s.avg_max_depth || 0) * 100),
+    '', 'Card,Where,Views,Avg on screen (s),Total on screen (s),Opened,Open rate (%),Link clicks'];
+  (d.items || []).forEach(function(it) {
+    var imp = Number(it.imp) || 0;
+    lines.push([q(_chaItemName(it.k).txt), it.pos === 'featured' ? 'Featured row' : 'Grid', imp,
+      imp ? Math.round(it.ms / imp / 100) / 10 : '', Math.round((it.ms || 0) / 100) / 10, it.open || 0,
+      imp ? Math.round((it.open || 0) / imp * 1000) / 10 : '', String(it.k).indexOf('p:') === 0 ? (it.cta || 0) : ''].join(','));
+  });
+  var blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'challengers-viewing-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+}
+
 // ★ 2026-12-19：帳本不認得的影片（Media Cleanup 頁）
 //   bunny-admin 的 list-unledgered-videos：Bunny Stream 上有、media_uploads 帳本沒有的影片，
 //   附「有沒有地方在用」。刪除走原本的 delete-media（管理員可刪任何一支）。
@@ -4467,6 +5178,39 @@ async function deleteAllUnusedUnledgered() {
   alert('Deleted ' + done + ' video(s) from Bunny.' + (failed.length ? '\n\n\u2717 Failed:\n' + failed.join('\n') : ''));
 }
 
+var _gcRunsAll = [];
+var GC_RUNS_COLLAPSED = 3;
+function _gcRunsExpanded() { try { return localStorage.getItem('gcRunsExpanded') === '1'; } catch (e) { return false; } }
+function toggleGcRuns() {
+  try { localStorage.setItem('gcRunsExpanded', _gcRunsExpanded() ? '0' : '1'); } catch (e) {}
+  _renderGcRuns();
+}
+function _renderGcRuns() {
+  var runsT = document.getElementById('gcRunsTbody'), runs = _gcRunsAll || [];
+  var expanded = _gcRunsExpanded();
+  var shown = expanded ? runs : runs.slice(0, GC_RUNS_COLLAPSED);
+  var withErr = runs.filter(function(r){ return r.errors; }).length;
+  var hiddenErr = expanded ? 0 : runs.slice(GC_RUNS_COLLAPSED).filter(function(r){ return r.errors; }).length;
+  var info = document.getElementById('gcRunsInfo'), btn = document.getElementById('gcRunsToggle');
+  if (info) info.innerHTML = runs.length
+    ? '(' + (expanded ? 'all ' + runs.length : 'latest ' + shown.length + ' of ' + runs.length) + ')' +
+      (hiddenErr ? ' <span style="color:#dc2626">· ' + hiddenErr + ' hidden run' + (hiddenErr > 1 ? 's' : '') + ' had errors</span>' : (withErr ? ' <span style="color:#dc2626">· ' + withErr + ' with errors</span>' : ''))
+    : '';
+  if (btn) {
+    btn.style.display = runs.length > GC_RUNS_COLLAPSED ? '' : 'none';
+    btn.textContent = expanded ? 'Show latest ' + GC_RUNS_COLLAPSED : 'Show all ' + runs.length;
+  }
+  runsT.innerHTML = shown.length ? shown.map(function(r){
+    return '<tr><td>' + htmlEsc(new Date(r.started_at).toLocaleString()) + '</td>' +
+      '<td>' + (r.mode === 'live' ? 'Live' : 'Preview') + '</td>' +
+      '<td>' + (r.inventoried || 0) + (r.inventoried_at ? ' ✓' : '') + '</td>' +
+      '<td>' + (r.orphan_clip_posts || 0) + '</td>' +
+      '<td>' + (r.candidates || 0) + '</td>' +
+      '<td>' + (r.deleted || 0) + '</td>' +
+      '<td style="font-size:11px;color:' + (r.errors ? '#dc2626' : 'var(--g400)') + '">' + (r.finished_at ? (r.errors ? r.errors + ' · ' : '') + htmlEsc(r.note || '') : 'running…') + '</td></tr>';
+  }).join('') : '<tr class="loading-row"><td colspan="7">No runs yet</td></tr>';
+}
+
 async function loadMediaGc() {
   var runsT = document.getElementById('gcRunsTbody'), sampleT = document.getElementById('gcSampleTbody');
   if (!runsT) return;
@@ -4508,15 +5252,9 @@ async function loadMediaGc() {
     var badge = document.getElementById('gcBadge');
     if (badge) badge.style.display = (warn && tone !== 'info') ? 'inline-block' : 'none';
 
-    runsT.innerHTML = runs.length ? runs.map(function(r){
-      return '<tr><td>' + htmlEsc(new Date(r.started_at).toLocaleString()) + '</td>' +
-        '<td>' + (r.mode === 'live' ? 'Live' : 'Preview') + '</td>' +
-        '<td>' + (r.inventoried || 0) + (r.inventoried_at ? ' ✓' : '') + '</td>' +
-        '<td>' + (r.orphan_clip_posts || 0) + '</td>' +
-        '<td>' + (r.candidates || 0) + '</td>' +
-        '<td>' + (r.deleted || 0) + '</td>' +
-        '<td style="font-size:11px;color:' + (r.errors ? '#dc2626' : 'var(--g400)') + '">' + (r.finished_at ? (r.errors ? r.errors + ' · ' : '') + htmlEsc(r.note || '') : 'running…') + '</td></tr>';
-    }).join('') : '<tr class="loading-row"><td colspan="7">No runs yet</td></tr>';
+    // ★ 2026-12-20：每小時都會多一筆，預設只顯示最新 3 筆，按「Show all」才展開（記住你的選擇）
+    _gcRunsAll = runs;
+    _renderGcRuns();
 
     var sampleRun = runs.find(function(r){ return r.finished_at && r.mode !== 'live'; });
     var card = document.getElementById('gcSampleCard');

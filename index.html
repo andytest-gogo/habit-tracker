@@ -935,6 +935,22 @@
         .chx-initials { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:800; font-family:var(--din,'Barlow Condensed',sans-serif); opacity:.85; }
         .chx-badge { position:absolute; top:8px; left:8px; z-index:2; font-size:9.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; background:#C7A868; color:#2C2C2A; padding:3px 8px; border-radius:10px; }
         .chx-badge.partner { background:#fff; color:#0D141F; }
+        /* ★ 2026-12-20：Featured 推廣影片 */
+        .chx-badge.sponsored { background:#FDE68A; color:#3B2F00; }
+        .chx-promo-by { color:rgba(255,255,255,.75); font-size:11px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .chx-promo-cta { display:inline-block; margin-top:6px; font-size:11px; font-weight:700; color:#0D141F; background:#fff; border-radius:12px; padding:4px 10px; }
+        .promo-modal { position:fixed; inset:0; z-index:10050; background:rgba(5,8,12,.86); display:flex; align-items:center; justify-content:center; padding:16px; }
+        .promo-box { width:100%; max-width:420px; max-height:100%; display:flex; flex-direction:column; gap:10px; }
+        .promo-hd { display:flex; align-items:center; gap:10px; color:#fff; }
+        .promo-pill { flex-shrink:0; font-size:10px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; background:#FDE68A; color:#3B2F00; padding:4px 9px; border-radius:10px; }
+        .promo-pill.partner { background:#fff; color:#0D141F; }
+        .promo-ttl { flex:1; min-width:0; display:flex; flex-direction:column; }
+        .promo-ttl b { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .promo-ttl span { font-size:11.5px; color:rgba(255,255,255,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .promo-x { flex-shrink:0; width:36px; height:36px; border-radius:50%; border:none; background:rgba(255,255,255,.14); color:#fff; font-size:22px; line-height:1; cursor:pointer; }
+        .promo-player { position:relative; width:100%; aspect-ratio:9 / 16; max-height:calc(100vh - 150px); background:#000; border-radius:12px; overflow:hidden; margin:0 auto; }
+        .promo-player iframe { position:absolute; inset:0; width:100%; height:100%; border:none; }
+        .promo-cta { display:block; text-align:center; font-size:14px; font-weight:700; color:#0D141F; background:#fff; border-radius:24px; padding:12px 16px; text-decoration:none; }
         .chx-count { position:absolute; top:8px; right:8px; z-index:2; display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:700; color:#fff; background:rgba(13,20,31,.55); padding:3px 7px; border-radius:10px; }
         .chx-ov { position:absolute; left:0; right:0; bottom:0; z-index:2; padding:28px 10px 9px; background:linear-gradient(to top, rgba(13,20,31,.94) 0%, rgba(13,20,31,.6) 55%, rgba(13,20,31,0) 100%); }
         .chx-who { display:flex; align-items:center; gap:6px; min-width:0; }
@@ -4581,6 +4597,241 @@ window._fsFillMatchBasics = function(elId, uid) {
   }, function() { _fsBasicsCache[key] = null; return null; });
   _fsBasicsCache[key].then(paint);
 };
+
+/* ════════════════════════════════════════════════════════════════════
+   ★ 2026-12-20：Challengers 頁匿名瀏覽數據（給之後跟廣告商談合作用）
+   記什麼（一次「打開 Challengers → 離開」寫一列到 challenger_view_sessions）：
+     - 頁面在前景的時間、上下滑動總距離、實際在滑的時間、滑了幾次、最深滑到幾 %
+     - Featured 列左右滑動的距離
+     - 每張卡片出現在畫面上（至少一半）的累計時間、曝光次數（連續 1 秒以上算一次）、點開次數、外部連結點擊
+   不記什麼：用戶 ID、IP、任何存在用戶裝置上的識別碼。session_id 是每次打開時臨時產生的亂數，只在記憶體裡。
+   看影片的視窗開著時（卡片被蓋住），卡片的曝光時間暫停計算。
+   ════════════════════════════════════════════════════════════════════ */
+var _chT = null;          // 目前這次瀏覽的紀錄
+var _chWanted = false;    // 目前是不是在 Challengers 頁（切回前景時要不要重新開始）
+function _chNow() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+function _chUuid() {
+  try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+  });
+}
+function _chItem(key, pos) {
+  var t = _chT; if (!t) return null;
+  var it = t.items[key];
+  if (!it) it = t.items[key] = { k: key, pos: pos || 'grid', ms: 0, imp: 0, open: 0, cta: 0, since: null };
+  if (pos === 'featured') it.pos = 'featured';
+  return it;
+}
+function _chItemStop(it, now) {
+  if (!it || it.since == null) return;
+  var d = now - it.since;
+  it.ms += d;
+  if (d >= 1000) it.imp++;          // 連續 1 秒以上算一次曝光
+  it.since = null;
+}
+function _chItemsPause(now) {
+  var t = _chT; if (!t) return;
+  Object.keys(t.items).forEach(function(k) { _chItemStop(t.items[k], now); });
+}
+function _chItemsResume(now) {
+  var t = _chT; if (!t || t.paused || t.hidden) return;
+  Object.keys(t.inView).forEach(function(k) {
+    var it = t.items[k];
+    if (it && it.since == null) it.since = now;
+  });
+}
+function _chTrackEvent(type, key) {
+  var t = _chT; if (!t || !key) return;
+  var it = _chItem(key);
+  if (!it) return;
+  if (type === 'open') it.open++;
+  else if (type === 'cta') it.cta++;
+}
+function _chTrackPauseItems(paused) {
+  var t = _chT; if (!t) return;
+  paused = !!paused;
+  if (t.paused === paused) return;
+  t.paused = paused;
+  var now = _chNow();
+  if (paused) _chItemsPause(now); else _chItemsResume(now);
+}
+function _chOnScroll(e) {
+  var t = _chT; if (!t) return;
+  var el = e.target, now = _chNow();
+  // Featured 列的左右滑動
+  if (el && el.classList && el.classList.contains('chx-feat-row')) {
+    var lx = t.lastX.get(el);
+    if (lx != null) t.featPx += Math.abs(el.scrollLeft - lx);
+    t.lastX.set(el, el.scrollLeft);
+    return;
+  }
+  // 上下滑動：整個視窗，或是包著 Challengers 內容的捲動容器
+  var y, h, total;
+  if (!el || el === document || el === document.documentElement || el === document.body) {
+    y = window.scrollY || window.pageYOffset || 0; h = window.innerHeight;
+    total = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
+    el = document;
+  } else if (el.querySelector && el.querySelector('.chx-grid, .chx-feat')) {
+    y = el.scrollTop; h = el.clientHeight; total = el.scrollHeight;
+  } else return;
+  var ly = t.lastY.get(el);
+  if (ly != null) t.scrollPx += Math.abs(y - ly);
+  t.lastY.set(el, y);
+  var gap = now - t.lastScrollAt;
+  if (gap <= 300) t.scrollMs += gap; else t.bursts++;   // 停 0.3 秒以上算新的一次滑動
+  t.lastScrollAt = now;
+  if (total > 0) t.maxDepth = Math.max(t.maxDepth, Math.min(1, (y + h) / total));
+}
+function _chOnVisibility() {
+  if (document.visibilityState === 'hidden') { _chTrackStop(); }
+  else if (_chWanted && !_chT) { _chTrackStart(); }
+}
+function _chOnPageHide() { _chTrackStop(); }
+function _chScanTiles() {
+  var t = _chT; if (!t || !t.io) return;
+  var els = document.querySelectorAll('[data-trk]');
+  for (var i = 0; i < els.length; i++) {
+    if (!els[i]._chObs) { els[i]._chObs = true; t.io.observe(els[i]); }
+  }
+  // 先記下 Featured 列目前的位置，第一次左右滑動才算得到距離
+  var rows = document.querySelectorAll('.chx-feat-row');
+  for (var r = 0; r < rows.length; r++) { if (!t.lastX.has(rows[r])) t.lastX.set(rows[r], rows[r].scrollLeft); }
+  // 卡片被移出畫面（換分類、重新整理）時，IntersectionObserver 不一定會通知，這裡補停
+  var now = _chNow();
+  Object.keys(t.inView).forEach(function(k) {
+    var still = false;
+    for (var j = 0; j < els.length; j++) { if (els[j].getAttribute('data-trk') === k && els[j].isConnected) { still = true; break; } }
+    if (!still) { delete t.inView[k]; _chItemStop(t.items[k], now); }
+  });
+}
+function _chTrackStart() {
+  _chWanted = true;
+  if (_chT || document.visibilityState === 'hidden') return;
+  var t = _chT = {
+    sid: _chUuid(), startedAt: new Date(), t0: _chNow(),
+    scrollPx: 0, scrollMs: 0, bursts: 0, lastScrollAt: -1e9, maxDepth: 0, featPx: 0,
+    lastY: new Map(), lastX: new Map(),
+    items: {}, inView: {}, paused: false, hidden: false, io: null, scan: null, token: null, tokenTimer: null
+  };
+  var refreshToken = function() {
+    try {
+      _supabase.auth.getSession().then(function(s) {
+        if (_chT === t) t.token = s && s.data && s.data.session ? s.data.session.access_token : null;
+      }).catch(function() {});
+    } catch (e) {}
+  };
+  refreshToken();
+  t.tokenTimer = setInterval(refreshToken, 4 * 60 * 1000);
+  // 先記下目前捲到哪裡，第一次滑動才算得到距離
+  t.lastY.set(document, window.scrollY || window.pageYOffset || 0);
+  if ('IntersectionObserver' in window) {
+    t.io = new IntersectionObserver(function(entries) {
+      var now = _chNow();
+      entries.forEach(function(en) {
+        var k = en.target.getAttribute('data-trk');
+        if (!k) return;
+        var it = _chItem(k, en.target.getAttribute('data-pos'));
+        if (en.isIntersecting && en.intersectionRatio >= 0.5) {
+          t.inView[k] = true;
+          if (!t.paused && it.since == null) it.since = now;
+        } else {
+          delete t.inView[k];
+          _chItemStop(it, now);
+        }
+      });
+    }, { threshold: [0, 0.5, 1] });
+  }
+  _chScanTiles();
+  t.scan = setInterval(_chScanTiles, 1000);
+  window.addEventListener('scroll', _chOnScroll, { passive: true, capture: true });
+  document.addEventListener('visibilitychange', _chOnVisibility);
+  window.addEventListener('pagehide', _chOnPageHide);
+}
+function _chTrackStop(leaving) {
+  if (leaving) _chWanted = false;
+  var t = _chT; if (!t) return;
+  _chT = null;
+  var now = _chNow();
+  Object.keys(t.items).forEach(function(k) { _chItemStop(t.items[k], now); });
+  clearInterval(t.scan); clearInterval(t.tokenTimer);
+  if (t.io) { try { t.io.disconnect(); } catch (e) {} }
+  document.querySelectorAll('[data-trk]').forEach(function(el) { el._chObs = false; });
+  if (!_chWanted) {
+    window.removeEventListener('scroll', _chOnScroll, { capture: true });
+    document.removeEventListener('visibilitychange', _chOnVisibility);
+    window.removeEventListener('pagehide', _chOnPageHide);
+  }
+  var activeMs = Math.round(now - t.t0);
+  if (activeMs < 1000 || !t.token) return;      // 不到 1 秒（點錯馬上離開）不記
+  var items = Object.keys(t.items).map(function(k) {
+    var it = t.items[k];
+    return { k: it.k, pos: it.pos, ms: Math.round(it.ms), imp: it.imp, open: it.open, cta: it.cta };
+  }).filter(function(it) { return it.ms > 0 || it.open > 0 || it.cta > 0; })
+    .sort(function(a, b) { return b.ms - a.ms; }).slice(0, 300);
+  var w = window.innerWidth || 0;
+  var row = {
+    session_id: t.sid,
+    started_at: t.startedAt.toISOString(),
+    ended_at: new Date().toISOString(),
+    active_ms: Math.min(activeMs, 21600000),
+    scroll_px: Math.min(Math.round(t.scrollPx), 50000000),
+    scroll_ms: Math.min(Math.round(t.scrollMs), 21600000),
+    scroll_bursts: Math.min(t.bursts, 100000),
+    max_depth: Math.round(Math.min(1, t.maxDepth) * 1000) / 1000,
+    feat_scroll_px: Math.min(Math.round(t.featPx), 50000000),
+    items: items,
+    device: w < 768 ? 'mobile' : (w < 1024 ? 'tablet' : 'desktop'),
+    viewport_w: Math.min(w, 10000),
+    viewport_h: Math.min(window.innerHeight || 0, 10000)
+  };
+  try {
+    // keepalive：關掉分頁、切到別的 App 時也能送出去
+    fetch(SUPABASE_URL + '/rest/v1/challenger_view_sessions', {
+      method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + t.token, 'Prefer': 'return=minimal' },
+      body: JSON.stringify(row)
+    }).catch(function() {});
+  } catch (e) {}
+}
+
+/* ── ★ 2026-12-20：Featured 推廣影片的播放視窗（Sponsored / Partner 一定標示）── */
+function _promoSafeUrl(u) {
+  try { var x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; }
+}
+function PromoViewerModal(props) {
+  var p = props.promo || {};
+  var cta = _promoSafeUrl(p.cta_url);
+  React.useEffect(function() {
+    function onKey(e) { if (e.key === 'Escape') props.onClose(); }
+    document.addEventListener('keydown', onKey);
+    var prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return function() { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, []);
+  var labelTxt = p.label === 'partner' ? 'Partner' : 'Sponsored';
+  return React.createElement("div", {
+    className: "promo-modal", role: "dialog", "aria-modal": "true", "aria-label": labelTxt + ": " + (p.title || ''),
+    onClick: function(e) { if (e.target === e.currentTarget) props.onClose(); }
+  },
+    React.createElement("div", { className: "promo-box" },
+      React.createElement("div", { className: "promo-hd" },
+        React.createElement("span", { className: "promo-pill" + (p.label === 'partner' ? " partner" : "") }, labelTxt),
+        React.createElement("div", { className: "promo-ttl" },
+          React.createElement("b", null, p.title || ''),
+          p.sponsor_name ? React.createElement("span", null, (p.label === 'partner' ? "In partnership with " : "Paid by ") + p.sponsor_name) : null),
+        React.createElement("button", { type: "button", className: "promo-x", "aria-label": "Close", onClick: props.onClose }, "\u00d7")),
+      React.createElement("div", { className: "promo-player" },
+        React.createElement("iframe", {
+          src: 'https://iframe.mediadelivery.net/embed/' + BUNNY_STREAM_LIBRARY + '/' + encodeURIComponent(p.video_id || '') + '?autoplay=true&preload=true',
+          allow: 'accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture;fullscreen;', allowFullScreen: true,
+          title: p.title || 'Video'
+        })),
+      cta && React.createElement("a", {
+        className: "promo-cta", href: cta, target: "_blank", rel: "sponsored noopener noreferrer",
+        onClick: function() { if (props.onCta) props.onCta(); }
+      }, (p.cta_label || 'Learn more') + " \u2197")
+    ));
+}
 
 /* ── 模組層級：刪貼文時連動刪 Bunny 媒體（供各元件共用）── */
 function _deletePostBunnyMedia(post, user) {
@@ -14610,6 +14861,9 @@ function MainApp(_ref16) {
   var [chCat, setChCat] = React.useState('All');
   var [chSort, setChSort] = React.useState('trending'); // trending | new | consistent
   var chFeatRef = React.useRef(null);
+  // ★ 2026-12-20：Featured 推廣影片（後台 Challengers 頁管理，featured_promos 表）
+  var [chPromos, setChPromos] = React.useState([]);
+  var [viewingPromo, setViewingPromo] = React.useState(null);
   // ★ 2026-12-06：Challengers 動態預覽——同一時間只有一格在動
   //   電腦（有滑鼠）：滑鼠移到哪一格就動哪一格；手機（觸控）：最靠近螢幕中間的那一格
   var [chFocusKey, setChFocusKey] = React.useState(null);
@@ -14646,6 +14900,15 @@ function MainApp(_ref16) {
   }, [feedSubTab, challengers.length, _chHoverDevice]);
   var [cheerMap, setCheerMap] = React.useState({});
   var [viewingChallengerKey, setViewingChallengerKey] = React.useState(null); // Challenger 卡片影片全螢幕檢視（Concept B）
+  // ★ 2026-12-20：Challengers 匿名瀏覽數據——在 Challengers 頁才記錄，離開就送出
+  React.useEffect(function() {
+    if (!(activeTab === 'feed' && feedSubTab === 'challengers' && user)) return;
+    _chTrackStart();
+    return function() { _chTrackStop(true); };
+  }, [activeTab, feedSubTab, user && user.uid]);
+  React.useEffect(function() {
+    _chTrackPauseItems(!!(viewingChallengerKey || viewingPromo)); // 看影片的視窗開著時，卡片被蓋住，不算曝光
+  }, [viewingChallengerKey, viewingPromo]);
   var [showClipShareForHabit, setShowClipShareForHabit] = React.useState(null); // Home 頁「Add a clip」開啟的分享設定 modal，存目前的 habit 物件
   var [editingClipPost, setEditingClipPost] = React.useState(null); // ★ 新增：不是 null 就代表這次開 modal 是「編輯今天已經貼過的那支」，不是貼新的
   var [habitCheers, setHabitCheers] = React.useState({});
@@ -14802,6 +15065,12 @@ function MainApp(_ref16) {
   var loadChallengers = React.useCallback(function() {
     if (!isFirebaseConfigured || !user) return;
     var _sb = window._supabaseClient || (window.supabase && window.supabase.createClient ? null : null);
+    // ★ 2026-12-20：推廣影片（資料庫只會回「啟用中、在檔期內」的）。讀不到（還沒跑 SQL）就當作沒有
+    if (_sb) {
+      _sb.from('featured_promos').select('id, title, sponsor_name, label, video_id, cta_label, cta_url, rank')
+        .order('rank', { ascending: true })
+        .then(function(r) { setChPromos(r && !r.error && Array.isArray(r.data) ? r.data : []); }, function() {});
+    }
     var todayISO = toISODay(); // e.g. "2026-05-24"
 
     // ── Helper: recalculate streak from checked_dates ──────────────────────
@@ -17566,6 +17835,39 @@ function MainApp(_ref16) {
       var _featured = challengers.filter(function(c) { return c.featured; })
         .sort(function(a, b) { return (a.featuredRank || 0) - (b.featuredRank || 0); });
       var _rest = challengers.filter(function(c) { return !c.featured; });
+      // ★ 2026-12-20：精選用戶＋推廣影片一起排序（後台設定的數字，小的在前；同一個數字時推廣影片先）
+      var _featItems = _featured.map(function(c) { return { kind: 'habit', rank: Number(c.featuredRank) || 0, c: c }; })
+        .concat((chPromos || []).filter(function(p) { return p && p.video_id; })
+          .map(function(p) { return { kind: 'promo', rank: Number(p.rank) || 0, p: p }; }))
+        .sort(function(a, b) { return (a.rank - b.rank) || ((a.kind === 'promo' ? 0 : 1) - (b.kind === 'promo' ? 0 : 1)); });
+      // 推廣影片卡（跟精選用戶同樣大小；一定標示 Sponsored / Partner）
+      function PromoTile(p) {
+        var pkey = 'promo_' + p.id;
+        var cdn = 'https://vz-cc68b17b-afb.b-cdn.net/' + encodeURIComponent(p.video_id);
+        var animate = chFocusKey === pkey;
+        var mp4Bad = !!(window._chMp4Bad && window._chMp4Bad[p.video_id]);
+        var isPartner = p.label === 'partner';
+        var open = function() { _chTrackEvent('open', 'p:' + p.id); setViewingPromo(p); };
+        return React.createElement("div", {
+          key: "p_" + p.id, className: "chx-tile big chx-promo", role: "button", tabIndex: 0,
+          "data-ckey": pkey, "data-trk": "p:" + p.id, "data-pos": "featured",
+          "aria-label": (isPartner ? "Partner" : "Sponsored") + ": " + (p.title || ""),
+          onMouseEnter: _chHoverDevice ? function() { setChFocusKey(pkey); } : undefined,
+          onMouseLeave: _chHoverDevice ? function() { setChFocusKey(function(k) { return k === pkey ? null : k; }); } : undefined,
+          onClick: open,
+          onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }
+        },
+          React.createElement("img", { src: cdn + '/thumbnail.jpg', alt: "", loading: "lazy", onError: function(e) { e.target.style.visibility = "hidden"; } }),
+          animate && !mp4Bad && React.createElement("video", { key: "pvv", className: "chx-preview vid ready", src: cdn + '/preview_hq.mp4', muted: true, loop: true, autoPlay: true, playsInline: true, "aria-hidden": "true",
+            onError: function() { window._chMp4Bad = window._chMp4Bad || {}; window._chMp4Bad[p.video_id] = true; setChTick(function(n) { return n + 1; }); } }),
+          animate && mp4Bad && React.createElement("img", { key: "pv", className: "chx-preview", src: cdn + '/preview.webp', alt: "", "aria-hidden": "true", onError: function(e) { e.target.style.display = "none"; } }),
+          React.createElement("span", { className: "chx-badge " + (isPartner ? "partner" : "sponsored") }, isPartner ? "Partner" : "Sponsored"),
+          React.createElement("div", { className: "chx-ov" },
+            React.createElement("div", { className: "chx-name" }, p.title || ""),
+            p.sponsor_name && React.createElement("div", { className: "chx-promo-by" }, (isPartner ? "with " : "by ") + p.sponsor_name),
+            _promoSafeUrl(p.cta_url) && React.createElement("span", { className: "chx-promo-cta" }, (p.cta_label || "Learn more")))
+        );
+      }
       // 分類標籤：只列出目前有人的分類
       var _cats = ['All'].concat(Array.from(new Set(_rest.map(function(c) { return c.category || 'Other'; }))).sort());
       var _cat = _cats.indexOf(chCat) === -1 ? 'All' : chCat;
@@ -17620,13 +17922,14 @@ function MainApp(_ref16) {
         return React.createElement("div", {
           key: props._key,
           "data-ckey": canOpen ? ckey : undefined,
+          "data-trk": "h:" + c.id, "data-pos": props.pos || (big ? "featured" : "grid"),
           onMouseEnter: (_chHoverDevice && canOpen) ? function() { setChFocusKey(ckey); } : undefined,
           onMouseLeave: (_chHoverDevice && canOpen) ? function() { setChFocusKey(function(k) { return k === ckey ? null : k; }); } : undefined,
           className: "chx-tile" + (big ? " big" : "") + (canOpen ? "" : " noclip"),
           role: canOpen ? "button" : undefined, tabIndex: canOpen ? 0 : undefined,
           "aria-label": canOpen ? ("Watch " + displayName + "’s clips") : undefined,
-          onClick: canOpen ? function() { setViewingChallengerKey(ckey); } : undefined,
-          onKeyDown: canOpen ? function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setViewingChallengerKey(ckey); } } : undefined,
+          onClick: canOpen ? function() { _chTrackEvent('open', 'h:' + c.id); setViewingChallengerKey(ckey); } : undefined,
+          onKeyDown: canOpen ? function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); _chTrackEvent('open', 'h:' + c.id); setViewingChallengerKey(ckey); } } : undefined,
           style: canOpen ? undefined : { background: "linear-gradient(165deg," + cc.bg + "," + cc.bar + ")" }
         },
           thumb && React.createElement(_ClipThumb, { url: thumb.thumbnail_url, mediaUrl: thumb.media_url, postId: thumb.id, createdAt: thumb.created_at,
@@ -17695,13 +17998,16 @@ function MainApp(_ref16) {
           React.createElement("div", { style: { fontSize: 11, marginTop: 6 } }, "Check in on a public habit to appear here!")
         ),
         // ── 精選列 ──
-        _featured.length > 0 && React.createElement("section", { className: "chx-feat", "aria-label": "Featured challengers" },
-          React.createElement("div", { className: "chx-sec-hd" }, "Featured challengers"),
+        _featItems.length > 0 && React.createElement("section", { className: "chx-feat", "aria-label": "Featured" },
+          React.createElement("div", { className: "chx-sec-hd" }, "Featured"),
           React.createElement("div", { className: "chx-feat-wrap" },
-            _featured.length > 1 && _arrow(-1),
+            _featItems.length > 1 && _arrow(-1),
             React.createElement("div", { className: "chx-feat-row", ref: chFeatRef },
-              _featured.map(function(c) { return ChTile({ _key: "f_" + c.id + "_" + c.userId, challenger: c, big: true }); })),
-            _featured.length > 1 && _arrow(1))
+              _featItems.map(function(it) {
+                return it.kind === 'promo' ? PromoTile(it.p)
+                  : ChTile({ _key: "f_" + it.c.id + "_" + it.c.userId, challenger: it.c, big: true, pos: "featured" });
+              })),
+            _featItems.length > 1 && _arrow(1))
         ),
         // ── 分類＋排序 ──
         _rest.length > 0 && React.createElement("div", { className: "chx-tools" },
@@ -17772,7 +18078,13 @@ function MainApp(_ref16) {
           onCheer: function() { handleCheer(_c.userId, _c.id); },
           onClose: function() { setViewingChallengerKey(null); }
         });
-      })() : null
+      })() : null,
+      // ★ 2026-12-20：推廣影片播放視窗
+      viewingPromo ? React.createElement(PromoViewerModal, {
+        promo: viewingPromo,
+        onClose: function() { setViewingPromo(null); },
+        onCta: function() { _chTrackEvent('cta', 'p:' + viewingPromo.id); }
+      }) : null
     );
   };
 
@@ -23960,6 +24272,11 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
   // ★ 2026-10：送邀請前資料庫端檢查發現「已經不能邀請」的卡片（idx → 原因代碼）
   var _matchUnavailable = {};
   var _matchSending = false; // 送出配對邀請中（防呆用，避免畫面看起來像當機、也擋重複點擊）
+  // ★ 2026-12-20：名單剛打開、還在確認「我有沒有暫停／對方還能不能邀請」時為 true。
+  //   這段期間按鈕顯示 Checking…（不能按），上方的藍色說明也先不顯示——
+  //   以前會先閃一下「Send partner request」和藍色說明，幾百毫秒後才變成暫停狀態。
+  var _matchChecking = false;
+  var _matchCheckTimer = null;
   var _avStyles = [
     {bg:'#1a1035',fg:'#9d8ff5',border:'#4a3aaa'},
     {bg:'#0a1f18',fg:'#4ecfa0',border:'#1a6e50'},
@@ -23982,6 +24299,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     _matchUnavailable = {};
     _matchSending = false;
     _matchMyPaused = false;
+    _matchChecking = true;
 
     var _label = document.getElementById('matchResultsLabel');
     if (_label) _label.textContent = matches.length > 1 ? ('Your top ' + matches.length + ' matches') : 'Your best match';
@@ -24145,6 +24463,9 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
           // ★ 2026-11-29：按鈕上寫出原因（找到夥伴了／暫停中／挑戰結束…），不再一律「No longer available」
           ? '<button id="mrcInviteBtn" disabled style="flex:1;background:#141414;color:#666;border:1px solid #2a2a2a;padding:11px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:default;font-family:inherit;">' + (_UNAVAILABLE_LABELS[_matchUnavailable[idx]] || 'No longer available') + '</button>'
           // ★ 2026-11-29：我自己這個習慣暫停中 → 名單可以看，但不能送邀請
+          : (_matchChecking && !invited)
+          // ★ 2026-12-20：還在確認能不能邀請 → 先顯示 Checking…，不能按
+          ? '<button id="mrcInviteBtn" disabled style="flex:1;background:#141414;color:#777;border:1px solid #2a2a2a;padding:11px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:default;font-family:inherit;">Checking…</button>'
           : (_matchMyPaused && !invited)
           ? '<button id="mrcInviteBtn" disabled style="flex:1;background:#141414;color:#d9a640;border:1px solid #4a3a1a;padding:11px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:default;font-family:inherit;">Paused \u2014 check in to invite</button>'
           : '<button id="mrcInviteBtn" onclick="window._mrcInviteCard()" ' + ((invited || _matchSending) ? 'disabled' : '') + ' style="flex:1;background:' + (invited ? '#1a2a1a' : '#fff') + ';color:' + (invited ? '#4caf50' : '#0a0a0a') + ';border:' + (invited ? '1px solid #2d4a2d' : 'none') + ';padding:11px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:' + ((invited || _matchSending) ? 'default' : 'pointer') + ';font-family:inherit;opacity:' + (_matchSending && !invited ? '.6' : '1') + ';">' + (invited ? 'Request sent ✓' : (_matchSending ? 'Sending…' : 'Send partner request')) + '</button>') +
@@ -24153,10 +24474,13 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
           : '') +
       '</div>' +
       // ★ 2026-11-29：不能邀請的原因／我自己暫停中的說明，放在按鈕正下方
-      ((unavailable && _INVITE_BLOCK_MESSAGES[_matchUnavailable[idx]])
-        ? '<div style="padding:0 16px 12px;margin-top:-6px;font-size:10px;color:#9a9a9a;text-align:center;line-height:1.5;">' + _INVITE_BLOCK_MESSAGES[_matchUnavailable[idx]] + '</div>'
+      (_matchChecking ? '' : (unavailable && _INVITE_BLOCK_MESSAGES[_matchUnavailable[idx]])
+        // ★ 2026-12-20：改成框起來比較顯眼——對方暫停中用黃色框（跟「我自己暫停」同一種），其他原因用灰色框
+        ? (_matchUnavailable[idx] === 'candidate_inactive'
+            ? '<div style="margin:-6px 16px 12px;padding:9px 10px;background:#1f1a0e;border:1px solid #4a3a1a;font-size:11px;color:#e0b860;text-align:center;line-height:1.5;">\ud83d\udca4 ' + _INVITE_BLOCK_MESSAGES[_matchUnavailable[idx]] + '</div>'
+            : '<div style="margin:-6px 16px 12px;padding:9px 10px;background:#161616;border:1px solid #333;font-size:11px;color:#c8c8c8;text-align:center;line-height:1.5;">' + _INVITE_BLOCK_MESSAGES[_matchUnavailable[idx]] + '</div>')
         : (_matchMyPaused && !invited)
-        ? '<div style="margin:-6px 16px 12px;padding:8px 10px;background:#1f1a0e;border:1px solid #4a3a1a;font-size:10px;color:#e0b860;text-align:center;line-height:1.5;">\ud83d\udca4 Your habit is paused from partner matching. Check in today to send requests \u2014 your matches stay saved.</div>'
+        ? '<div style="margin:-6px 16px 12px;padding:8px 10px;background:#1f1a0e;border:1px solid #4a3a1a;font-size:11px;color:#e0b860;text-align:center;line-height:1.5;">\ud83d\udca4 Your habit is paused from partner matching. Check in today to send requests \u2014 your matches stay saved.</div>'
         : '') +
       // ★ 2026-11-08：第二排——跟 Send 一樣高、一樣字級。找齊才多一顆「Find new people」
       //   （原本在 Home 卡片上那行灰色小字連結「None of these feel right — find me new people」）。
@@ -24609,6 +24933,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
   function _updateTopupNote() {
     var _topup = document.getElementById('matchTopupNote');
     if (!_topup) return;
+    if (_matchChecking) { _topup.style.display = 'none'; return; }   // ★ 2026-12-20：確認完再顯示，避免閃一下錯的說明
     var n = _matchCards.length;
     var _isFb = _matchCards.some(function(m) { return m && m._isFallback; });
     if (n >= 5 || _isFb || _matchAllFound) { _topup.style.display = 'none'; return; }
@@ -24628,22 +24953,33 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
   function _refreshMatchAvailability() {
     var seq = ++_matchCheckSeq;
     var habit = _currentHabit, cards = _matchCards.slice();
-    if (!habit || !cards.length) return;
-    _checkMyHabitPaused(habit).then(function(paused) {
+    // ★ 2026-12-20：兩個檢查（我有沒有暫停、每位候選人能不能邀請）都跑完才結束 Checking 狀態；
+    //   保險起見最多等 10 秒（每個查詢本身也有 8 秒逾時）。就算這裡放行，送出時還會再檢查，資料庫也會擋。
+    var _finishChecking = function() {
+      if (seq !== _matchCheckSeq || !_matchChecking) return;
+      _matchChecking = false;
+      clearTimeout(_matchCheckTimer);
+      _updateTopupNote();
+      _renderMatchCard();
+    };
+    clearTimeout(_matchCheckTimer);
+    _matchCheckTimer = setTimeout(_finishChecking, 10000);
+    if (!habit || !cards.length) { _finishChecking(); return; }
+    var _myPausedDone = _checkMyHabitPaused(habit).then(function(paused) {
       if (seq !== _matchCheckSeq) return;
       _matchMyPaused = !!paused;
-      _updateTopupNote();
-      if (paused) _renderMatchCard();
     });
     var dropped = [];
-    Promise.all(cards.map(function(m, i) {
+    var _candDone = Promise.all(cards.map(function(m, i) {
       return _candidateStatus(habit.id, m).then(function(why) {
         if (seq !== _matchCheckSeq || !why) return;
         if (why === 'already_requested') { _matchInvited[i] = true; return; }
         _matchUnavailable[i] = why;
         if (_shouldDropCandidate(why)) dropped.push(m.userId);
       });
-    })).then(function() {
+    }));
+    Promise.all([_myPausedDone, _candDone]).then(_finishChecking, _finishChecking);
+    _candDone.then(function() {
       if (seq !== _matchCheckSeq) return;
       _renderMatchCard();
       // 從存起來的名單拿掉（Home 習慣卡上的「View N matches」數字也跟著更新）——一位一位依序做，避免互相覆蓋
@@ -24686,7 +25022,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
   window._mrcInviteCard = function() {
     var idx = _matchCardIdx;
     var m = _matchCards[idx];
-    if (!m || !_currentHabit || _matchInvited[idx] || _matchUnavailable[idx]) return;
+    if (!m || !_currentHabit || _matchInvited[idx] || _matchUnavailable[idx] || _matchChecking) return;
     // ★ 2026-11-29：我自己這個習慣暫停中 → 不能送邀請（從舊名單、小鈴鐺通知打開的都一樣）
     if (_matchMyPaused) {
       if (typeof _showAppToast === 'function') _showAppToast('Check in today to send requests.');
@@ -24895,6 +25231,12 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
           var _pem = pairRes.error.message || '';
           if (/\bblocked\b/.test(_pem)) throw new Error("This person isn't available to match with.");
           if (/suspended/.test(_pem)) throw new Error("This account can't send partner requests right now.");
+          // ★ 2026-12-20：pairs_pause_guard.sql 的 trigger（資料庫端的最後一道防線）
+          if (/HABIT_PAUSED/.test(_pem)) { _matchMyPaused = true; throw new Error('Your habit is paused from partner matching. Check in today to send requests.'); }
+          if (/HABIT_REPORTED/.test(_pem)) throw new Error(_INVITE_BLOCK_MESSAGES.my_habit_reported);
+          if (/CANDIDATE_PAUSED/.test(_pem)) { _matchUnavailable[idx] = 'candidate_inactive'; throw new Error(_INVITE_BLOCK_MESSAGES.candidate_inactive); }
+          if (/CANDIDATE_ENDED/.test(_pem)) { _matchUnavailable[idx] = 'candidate_ended'; throw new Error(_INVITE_BLOCK_MESSAGES.candidate_ended); }
+          if (/CANDIDATE_REPORTED/.test(_pem)) { _matchUnavailable[idx] = 'candidate_reported'; throw new Error(_INVITE_BLOCK_MESSAGES.candidate_reported); }
           throw new Error(_pem || 'Could not create pair request');
         }
 
