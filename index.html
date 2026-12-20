@@ -24350,21 +24350,22 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
 
     return (
       // header: avatar + name + score
-      '<div style="padding:16px 16px 12px;border-bottom:1px solid #1a1a1a;display:flex;align-items:center;gap:14px;">' +
-        '<div style="width:64px;height:64px;border-radius:50%;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex-shrink:0;border:2px solid ' + av.border + ';background:' + av.bg + ';color:' + av.fg + ';">' +
+      // ★ 2026-12-20：頭像放大（64 → 96px），分數移到名字下面，讓出橫向空間給頭像
+      '<div style="padding:18px 16px 14px;border-bottom:1px solid #1a1a1a;display:flex;align-items:center;gap:16px;">' +
+        '<div style="width:96px;height:96px;border-radius:50%;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;flex-shrink:0;border:2px solid ' + av.border + ';background:' + av.bg + ';color:' + av.fg + ';">' +
           initials +
           (m.avatarUrl ? '<img src="' + esc(m.avatarUrl) + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.remove()">' : '') +
         '</div>' +
         '<div style="flex:1;min-width:0;">' +
-          '<div style="font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#555;margin-bottom:4px;">' + esc(opts.label || 'Best match found') + '</div>' +
+          '<div style="font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#666;margin-bottom:5px;">' + esc(opts.label || 'Best match found') + '</div>' +
           // ★ 2026-12-12：帳號名稱不轉大寫（原本 s1002506+t3 會顯示成 S1002506+T3）
-          '<div style="font-size:18px;font-weight:700;letter-spacing:.5px;color:#fff;line-height:1;font-family:var(--din);">@' + esc(m.displayName || 'partner') + '</div>' +
-          '<div style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#555;margin-top:5px;">' + esc(m.habitName || '—') + '</div>' +
-          (_bxUid ? '<div id="' + _bxId + '" style="display:none;font-size:11px;font-weight:500;color:#aaa;margin-top:6px;letter-spacing:.2px;"></div>' : '') +
-        '</div>' +
-        '<div style="display:flex;align-items:baseline;gap:5px;flex-shrink:0;">' +
-          '<div style="font-size:36px;font-weight:700;line-height:1;font-family:var(--din);color:' + av.fg + ';">' + score + '</div>' +
-          '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#555;">% match</div>' +
+          '<div style="font-size:22px;font-weight:700;letter-spacing:.5px;color:#fff;line-height:1.05;font-family:var(--din);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@' + esc(m.displayName || 'partner') + '</div>' +
+          '<div style="font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#666;margin-top:5px;">' + esc(m.habitName || '—') + '</div>' +
+          (_bxUid ? '<div id="' + _bxId + '" style="display:none;font-size:11px;font-weight:500;color:#aaa;margin-top:5px;letter-spacing:.2px;"></div>' : '') +
+          '<div style="display:flex;align-items:baseline;gap:5px;margin-top:8px;">' +
+            '<div style="font-size:30px;font-weight:700;line-height:1;font-family:var(--din);color:' + av.fg + ';">' + score + '</div>' +
+            '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#666;">% match</div>' +
+          '</div>' +
         '</div>' +
       '</div>' +
 
@@ -24404,7 +24405,8 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
       // AI reason（Claude 寫的人物介紹，價值觀契合的描述就在這裡）
       '<div style="padding:12px 16px;border-bottom:1px solid #111;">' +
         '<div style="font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#777;margin-bottom:8px;">Why this match</div>' +
-        '<div style="font-size:11px;color:#aaa;line-height:1.8;">' + esc(m.reason || '—') + '</div>' +
+        // ★ 2026-12-20：Claude 寫的介紹改成白色、大一點（不加粗），原本灰色小字不好讀
+        '<div style="font-size:13px;font-weight:400;color:#ececec;line-height:1.75;">' + esc(m.reason || '—') + '</div>' +
       '</div>'
     );
   }
@@ -24492,7 +24494,7 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
             '</div>' +
             '<div style="font-size:10px;color:#9a9a9a;text-align:center;line-height:1.5;">None of these feel right? Find new people searches again for this habit and lets you know in your \ud83d\udd14 notifications.</div>'
           : '<button onclick="window.closeMatchingModal()" style="height:44px;background:transparent;color:#fff;border:1.5px solid #fff;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;font-family:inherit;">Close</button>' +
-            (_matchCards.length < 5 ? '<div style="font-size:10px;color:#9a9a9a;text-align:center;line-height:1.5;">Still looking for ' + (5 - _matchCards.length) + ' more \u2014 we\u2019ll let you know in your \ud83d\udd14 notifications.</div>' : '')
+            _matchFooterNote()
         ) +
       '</div>';
 
@@ -24930,6 +24932,17 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
   }
   // 名單上方的藍色說明：還沒滿 5 位時說「背景會繼續找」；
   // ★ 2026-12-05：我自己的習慣暫停中 → 改成黃色「搜尋暫停中，打卡後繼續」（背景排程暫停時本來就不補人，文字要一致）
+  // ★ 2026-12-20：「找到幾位、還在找幾位」的說明，從報告上方移到 Close 按鈕下面（原本上下兩處重複講同一件事）
+  function _matchFooterNote() {
+    var n = _matchCards.length;
+    if (n >= 5 || _matchChecking) return '';
+    if (_matchCards.some(function(m) { return m && m._isFallback; })) return '';
+    var base = 'margin-top:2px;padding:9px 12px;font-size:11px;text-align:center;line-height:1.55;border:1px solid;';
+    if (_matchMyPaused) {
+      return '<div style="' + base + 'background:#1f1a0e;border-color:#4a3a1a;color:#e0b860;">\ud83d\udca4 ' + n + ' of 5 found \u00b7 search is paused while your habit is paused. Check in and we\u2019ll keep looking for ' + (5 - n) + ' more.</div>';
+    }
+    return '<div style="' + base + 'background:#0f1a24;border-color:#1c3347;color:#9cc3e6;">\ud83d\udd0e ' + n + ' of 5 found \u00b7 we\u2019ll keep looking for ' + (5 - n) + ' more every day and let you know in your \ud83d\udd14 notifications. No extra credits used.</div>';
+  }
   function _updateTopupNote() {
     var _topup = document.getElementById('matchTopupNote');
     if (!_topup) return;
@@ -24937,6 +24950,8 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     var n = _matchCards.length;
     var _isFb = _matchCards.some(function(m) { return m && m._isFallback; });
     if (n >= 5 || _isFb || _matchAllFound) { _topup.style.display = 'none'; return; }
+    // ★ 2026-12-20：上方的藍色說明不再顯示——同樣的內容移到 Close 下面那行（_matchFooterNote），讓報告上方留給頭像
+    _topup.style.display = 'none'; return;
     if (_matchMyPaused) {
       _topup.textContent = '\ud83d\udca4 ' + n + ' of 5 found \u2014 search is paused while your habit is paused. Check in and we\u2019ll keep looking for ' + (5 - n) + ' more. No extra credits used.';
       _topup.style.background = '#1f1a0e';
