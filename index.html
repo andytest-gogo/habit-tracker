@@ -1759,7 +1759,7 @@
         /* ★ 2026-11-29：原本是貼在畫面底部的抽屜（align-items:flex-end），桌面版看起來像卡在下面；
            改成畫面正中央的視窗（手機、桌面都一樣），四個角都圓角，四周留 16px 不貼邊 */
         .report-overlay { position:fixed; inset:0; background:rgba(10,10,10,.55); z-index:10003; display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
-        .report-box { background:var(--bg-card); width:100%; max-width:480px; border-top:2px solid var(--text-primary); border-radius:12px; animation:reportPopIn .22s cubic-bezier(.4,0,.2,1); max-height:calc(100vh - 32px); overflow-y:auto; }
+        .report-box { background:var(--bg-card); width:100%; max-width:480px; border-top:2px solid var(--text-primary); border-radius:12px; animation:reportPopIn .22s cubic-bezier(.4,0,.2,1); max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); overflow-y:auto; -webkit-overflow-scrolling:touch; } /* ★ 2026-12-26：手機瀏覽器網址列會吃掉 100vh，改用 100dvh，送出鈕才不會被擋住 */
         @keyframes reportPopIn { from { opacity:0; transform:translateY(8px) scale(.97); } to { opacity:1; transform:none; } }
         .report-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px 13px; border-bottom:1px solid var(--border-dk, var(--gray-100)); }
         .report-header-title { font-family:var(--font); font-size:11px; font-weight:600; color:var(--text-primary); text-transform:uppercase; letter-spacing:.12em; display:flex; align-items:center; gap:8px; }
@@ -19629,6 +19629,18 @@ function PairWallPage(_ref_pw) {
     return out;
   }
 
+  // ★ 2026-12-26：叫醒 moderate-chat（Edge Function 閒置一陣子後第一次呼叫要冷啟動 1～3 秒，
+  //   手機上最明顯）。打開聊天室、點輸入框時先送一個不帶內容的 OPTIONS 請求，函式醒著，
+  //   真的送訊息時就不用等冷啟動。最多每 60 秒一次，不會送出或審查任何文字、也不花 Claude 額度。
+  var _warmAtRef = React.useRef(0);
+  function _warmModerateChat() {
+    var now = Date.now();
+    if (now - _warmAtRef.current < 60000) return;
+    _warmAtRef.current = now;
+    try { fetch('https://nvyyneoiocyjxbtcyxyi.supabase.co/functions/v1/moderate-chat', { method: 'OPTIONS' }).catch(function() {}); } catch (e) {}
+  }
+  React.useEffect(function() { _warmModerateChat(); }, []);
+
   function _sendText(text) {
     var tempId = 'tmp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
     var optimistic = {
@@ -19637,6 +19649,11 @@ function PairWallPage(_ref_pw) {
     };
     setMessages(function(prev) { return prev.concat([optimistic]); });
     setChatBlockedMsg(null);
+    // ★ 2026-12-26：審查通常 1 秒內就回來，那段時間訊息看起來跟送出的一樣；超過 1.5 秒才標成「Sending…」
+    setTimeout(function() {
+      setMessages(function(prev) { return prev.map(function(m) { return (m.id === tempId && m._pending) ? Object.assign({}, m, { _slow: true }) : m; }); });
+    }, 1500);
+    _warmModerateChat(); // 順便讓審查服務保持醒著，下一則更快
 
     function _markFailed() {
       setMessages(function(prev) { return prev.map(function(m) { return m.id === tempId ? Object.assign({}, m, { _pending: false, _failed: true }) : m; }); });
@@ -20078,15 +20095,17 @@ function PairWallPage(_ref_pw) {
               }
 
               /* ── 一般文字訊息 ── */
-              // ★ 2026-10：_pending = 還在送（半透明 + Sending…）；_failed = 送失敗（可點重送）。
+              // ★ 2026-10：_pending = 還在送（2026-12-26 起不再半透明，超過 1.5 秒才顯示 Sending…）；_failed = 送失敗（可點重送）。
               //   這兩種狀態不管是不是最後一則都要顯示，使用者才知道哪一則沒送出去。
               return React.createElement('div', { key: m.id, className: 'pw-msg' + (isMe ? ' me' : '') },
                 React.createElement('div', { className: 'pw-mav' + (isMe ? '' : ' dk') }, isMe ? 'YOU' : partnerInitials),
                 React.createElement('div', { style: { display:'flex', flexDirection:'column', alignItems: isMe ? 'flex-end' : 'flex-start' } },
-                  React.createElement('div', { className: 'pw-mbub', style: m._pending ? { opacity: .6 } : ((m._failed || m._blocked) ? { opacity: .6, outline: '1px ' + (m._blocked ? 'dashed #d97706' : 'solid #dc2626') } : undefined) }, m.content),
+                  // ★ 2026-12-26：送出中的訊息不再半透明（看起來像「反灰」很卡）——跟 LINE 一樣直接正常顯示，
+                  //   只有超過 1.5 秒還沒送完（m._slow）才在時間旁邊出現小小的「Sending…」
+                  React.createElement('div', { className: 'pw-mbub', style: (m._failed || m._blocked) ? { opacity: .6, outline: '1px ' + (m._blocked ? 'dashed #d97706' : 'solid #dc2626') } : undefined }, m.content),
                   React.createElement('div', { style: { display:'flex', alignItems:'center', gap:4, marginTop:2 } },
                     React.createElement('div', { className: 'pw-mt' }, fmtTime(m.created_at)),
-                    isMe && m._pending && React.createElement('div', {
+                    isMe && m._pending && m._slow && React.createElement('div', {
                       style: { fontSize:9, color: 'var(--gray-300)', fontWeight:700 }
                     }, 'Sending…'),
                     isMe && m._failed && React.createElement('button', {
@@ -23366,11 +23385,13 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
     }
     // ★ 2026-11-29：送出失敗不再假裝成功（原本 onError 最後也呼叫 onSuccess），讓使用者可以再試一次
     function onError(e) {
-      console.error('[Report] Error:', e);
+      // ★ 2026-12-26：把資料庫回的錯誤原因直接顯示在紅字後面（手機上看不到 Console），之後再有送不出去的情況一看就知道
+      console.error('[Report] Error:', e && (e.code || ''), e && (e.message || e), 'reason=', reportDoc && reportDoc.reason);
       btn.disabled = false;
       btn.setAttribute('aria-disabled','false');
       btn.textContent = 'Submit report';
-      _showReportError("Couldn't send your report. Please check your connection and try again.");
+      var _det = e ? String((e.code ? e.code + ': ' : '') + (e.message || e.details || e)).slice(0, 160) : '';
+      _showReportError("Couldn't send your report. Please try again." + (_det ? ' (' + _det + ')' : '') + ' [build 2026-12-26c]');
     }
 
     if (reporterUid === 'anonymous') { onError(new Error('Not signed in')); return; }
@@ -23378,7 +23399,14 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
       _showReportError('');
       _checkAlreadyReported(_post).then(function(already) {
         if (already) { onDuplicate(); return; }
-        db.collection('reports').add(reportDoc).then(onSuccess).catch(function(e) {
+        // ★ 2026-12-26：直接寫進 reports、不要求把新的那一列讀回來（return=minimal）。
+        //   原本走 db.collection().add() 會 insert 後再 select('id')，一般用戶沒有讀 reports 的權限
+        //   （reports_read 只開給管理員）→ 整筆被資料庫拒絕。欄位名稱跟原本的轉換規則一樣（camelCase → snake_case）。
+        var _row = {};
+        Object.keys(reportDoc).forEach(function(k) { _row[k.replace(/([A-Z])/g, function(m) { return '_' + m.toLowerCase(); })] = reportDoc[k]; });
+        var _sbr = window._supabaseClient;
+        var _ins = _sbr ? _sbr.from('reports').insert(_row).then(function(r) { if (r && r.error) throw r.error; }) : db.collection('reports').add(reportDoc);
+        _ins.then(onSuccess).catch(function(e) {
           // reports 表如果有 (reporter_uid, post_id, comment_id) 的唯一約束，重複送出會在這裡被擋下來
           var m = (e && (e.message || e.code)) || '';
           if (/duplicate|unique|23505/i.test(String(m))) { onDuplicate(); return; }
