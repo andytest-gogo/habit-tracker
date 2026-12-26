@@ -2400,6 +2400,35 @@
         .dsp-cmt { border:1px solid var(--gray-200); border-radius:10px; margin-bottom:10px; background:var(--white); }
         .dsp-more { display:block; width:100%; margin-top:14px; }
         /* Habit History：唯讀影片區（縮圖 + 支數 + 累計加油數，點開看全部；沒有 Add／Edit） */
+        /* ★ 2026-12-25：Habit History 影片保留（挑 3 支）*/
+        .ck-note { margin:0 16px 12px; padding:10px 12px; border-radius:10px; background:#fef9c3; border:1px solid #fde68a; color:#713f12; font-size:12px; line-height:1.5; display:flex; gap:10px; align-items:center; font-family:var(--font); }
+        .ck-note.ck-grey { background:var(--gray-50); border-color:var(--gray-200); color:var(--gray-600); }
+        .ck-note b { font-weight:700; }
+        .ck-note .ck-btn { margin-left:auto; flex:0 0 auto; padding:7px 12px; border-radius:8px; border:none; background:var(--black); color:#fff; font-size:12px; font-weight:700; cursor:pointer; font-family:var(--font); }
+        .ck-ov { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:10050; display:flex; align-items:center; justify-content:center; padding:16px; }
+        .ck-box { background:var(--white); width:100%; max-width:560px; max-height:calc(100vh - 32px); border-radius:14px; display:flex; flex-direction:column; overflow:hidden; font-family:var(--font); }
+        .ck-head { padding:18px 18px 10px; }
+        .ck-head h3 { margin:0 0 6px; font-size:17px; font-weight:800; }
+        .ck-head p { margin:0; font-size:12.5px; color:var(--gray-500); line-height:1.55; }
+        .ck-grid { padding:6px 18px 12px; overflow:auto; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+        .ck-item { display:flex; flex-direction:column; gap:6px; }
+        .ck-tile { position:relative; aspect-ratio:4/5; border-radius:10px; overflow:hidden; background:var(--gray-100); border:3px solid transparent; padding:0; cursor:pointer; }
+        .ck-tile.on { border-color:#16a34a; }
+        .ck-tile .hc-badge { top:6px; right:6px; }
+        .ck-check { position:absolute; left:6px; top:6px; width:22px; height:22px; border-radius:50%; background:rgba(0,0,0,.45); border:2px solid #fff; color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; z-index:2; }
+        .ck-tile.on .ck-check { background:#16a34a; }
+        .ck-dl { font-size:11px; font-weight:700; color:var(--gray-600); background:none; border:1px solid var(--gray-200); border-radius:7px; padding:5px 0; cursor:pointer; font-family:var(--font); }
+        .ck-foot { padding:12px 18px 16px; border-top:1px solid var(--gray-100); display:flex; gap:10px; align-items:center; }
+        .ck-foot .ck-count { font-size:12px; color:var(--gray-500); margin-right:auto; }
+        .ck-foot button { padding:10px 16px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; font-family:var(--font); }
+        .ck-cancel { background:none; border:1px solid var(--gray-200); color:var(--gray-700); }
+        .ck-save { background:var(--black); border:none; color:#fff; }
+        .ck-save:disabled { opacity:.4; cursor:not-allowed; }
+        body[data-theme="dark"] .ck-note.ck-grey { background:var(--bg-card); border-color:var(--border-dk); color:#cbd5e1; }
+        body[data-theme="dark"] .ck-note:not(.ck-grey) { background:#3b2f0a; border-color:#854d0e; color:#fde68a; }
+        body[data-theme="dark"] .ck-box { background:var(--bg-card); color:#f1f5f9; }
+        body[data-theme="dark"] .ck-dl, body[data-theme="dark"] .ck-cancel { border-color:var(--border-dk); color:#cbd5e1; }
+        body[data-theme="dark"] .ck-save, body[data-theme="dark"] .ck-note .ck-btn { background:#fff; color:#111; }
         .hclips { display:flex; align-items:center; gap:6px; margin:0 16px 12px; padding:6px; border:1px solid var(--gray-100); border-radius:8px; background:var(--gray-50); cursor:pointer; font-family:var(--font); width:calc(100% - 32px); text-align:left; }
         .hclips:hover { border-color:var(--gray-300); }
         /* ★ 2026-11-09：影片還在 Bunny 轉檔時，縮圖上蓋一層「Processing」 */
@@ -4212,12 +4241,59 @@ var ShareIcon = function ShareIcon() {
 // ★ 2026-10-26 上傳規則（Andy 確定）：
 //   - 習慣打卡影片（clip）：不佔下面的每日額度；每個習慣每天最多上傳 3 次（含換片、刪掉重傳），每月合計 3 GB
 //   - Community ＋ 聊天室 ＋ 大頭貼：照片每天 5 張、影片每天 2 支，每月合計 500 MB
-//   - 影片單檔 250 MB、最長 2 分鐘，不限解析度
+//   - 影片單檔 200 MB（2026-12-25 從 250 MB 調降）、最長 2 分鐘；Bunny 影片庫只轉 1080p
 //   ⚠️ 真正把關的是後端 bunny-upload v2（LIMITS）；這裡只是讓使用者在上傳前就看到提示，數字要跟後端一致。
+// ★ 2026-12-25 習慣影片保留規則（真正執行的是 Edge Function clip-retention，數字要一致）：
+//   - 進行中的習慣：最多 7 支 ＝ 第一支（永遠保留）＋ 最新的 6 支，超過的自動刪最舊的
+//   - 進入 Habit History：超過 3 支 → 30 天內挑 3 支要留的（沒挑就留第一支、中間一支、最後一支）
+//   - 結束滿 180 天：影片全部刪除、只留習慣紀錄，也不能再找夥伴（match-partner v29 history_expired）
+var CLIP_RETENTION = { ACTIVE_MAX: 7, HISTORY_KEEP: 3, CHOOSE_DAYS: 30, PURGE_DAYS: 180 };
+// 習慣結束幾天了（還沒結束 → null）；跟後端一樣多留 1 天緩衝
+function _habitEndedDays(h) {
+  try {
+    var tr = parseTimeRange(h && h.timeRange);
+    if (!tr || !tr.end) return null;
+    var d = Math.floor((dateFromISO(toISODay()) - dateFromISO(tr.end)) / 86400000);
+    return d > 0 ? d : null;
+  } catch (e) { return null; }
+}
+function _habitHistoryExpired(h) { var d = _habitEndedDays(h); return d !== null && d > CLIP_RETENTION.PURGE_DAYS; }
+// Bunny 影片的 MP4 下載網址（要在 Bunny 影片庫開啟 MP4 Fallback；只開 1080p 時只有 play_1080p.mp4）
+function _clipMp4Urls(post) {
+  var vid = _extractBunnyVideoId(post && (post.mediaUrl || post.media_url)) || (post && (post.mediaPublicId || post.media_public_id));
+  if (!vid || !/^[0-9a-fA-F-]{36}$/.test(vid)) return [];
+  return ['1080', '720', '480', '360'].map(function(r) { return BUNNY_STREAM_CDN + '/' + vid + '/play_' + r + 'p.mp4'; });
+}
+// 下載一支影片：先試著直接存成檔案（需要 Bunny 的 CORS），不行就在新分頁打開（手機可以從那裡存）
+function _downloadClip(post, label) {
+  var urls = _clipMp4Urls(post);
+  if (!urls.length) { if (typeof _showAppToast === 'function') _showAppToast("This clip can't be downloaded."); return; }
+  var name = (String(label || 'clip').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'clip') + '.mp4';
+  var i = 0;
+  function next() {
+    if (i >= urls.length) { window.open(urls[0], '_blank', 'noopener'); return; }
+    var u = urls[i++];
+    fetch(u).then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.blob();
+    }).then(function(b) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    }).catch(function(e) {
+      // 404（這個畫質沒有）→ 試下一個；CORS 擋住（TypeError）→ 直接開新分頁
+      if (e && e.name === 'TypeError') { window.open(u, '_blank', 'noopener'); return; }
+      next();
+    });
+  }
+  if (typeof _showAppToast === 'function') _showAppToast('Preparing download\u2026');
+  next();
+}
 var UPLOAD_LIMITS = {
   IMAGE_MAX_MB: 10,
   // Max image size per upload AFTER compression (MB)
-  VIDEO_MAX_MB: 250,
+  VIDEO_MAX_MB: 200,
   // Max video size per upload (MB)
   VIDEO_MAX_SEC: 120,
   // Max video length (seconds)
@@ -4599,6 +4675,65 @@ window._fsFillMatchBasics = function(elId, uid) {
 };
 
 /* ════════════════════════════════════════════════════════════════════
+   ★ 2026-12-20：「真的在用」的時間（給 Engagement 頁停留時間、Challengers 瀏覽數據共用）
+   以前只要分頁沒被切走（visibilityState 是 visible）就一直算——電腦上 FamStreak 視窗開著、
+   人切到別的視窗工作或打遊戲，時間照樣累積，數字會灌水。現在三個條件同時成立才算：
+     1. 分頁在前景（手機：App 在前景、螢幕沒鎖）
+     2. 視窗是目前在用的那個（電腦：切到別的視窗就停；點進影片播放器也算在用）
+     3. 最近 60 秒內有操作（滑動、點擊、打字、滑鼠移動），或畫面上有影片正在播
+        → 人離開座位、視窗放著不動，最多再算 60 秒就停
+   ════════════════════════════════════════════════════════════════════ */
+var _attn = (function() {
+  var IDLE_MS = 60000;
+  var lastInput = Date.now(), total = 0, since = null, timer = null;
+  function mediaPlaying() {
+    var vs = document.getElementsByTagName('video');
+    for (var i = 0; i < vs.length; i++) {
+      var v = vs[i];
+      // 預覽用的靜音小影片（Challengers 卡片自動播放）不算「在看」
+      if (!v.paused && !v.ended && v.readyState > 2 && !v.muted) return true;
+    }
+    // Bunny 的播放器是 iframe，看不到播放狀態：播放視窗開著就算在看
+    return !!document.querySelector('iframe[src*="mediadelivery.net"]');
+  }
+  function activeNow(now) {
+    if (document.visibilityState !== 'visible') return false;
+    if (typeof document.hasFocus === 'function' && !document.hasFocus()) return false;
+    return (now - lastInput) < IDLE_MS || mediaPlaying();
+  }
+  function tick() {
+    var now = Date.now();
+    if (since != null) {
+      // 閒置造成的停止：只算到「最後一次操作 + 60 秒」為止
+      var end = now;
+      if (!((now - lastInput) < IDLE_MS || mediaPlaying())) end = Math.min(now, Math.max(since, lastInput + IDLE_MS));
+      total += Math.max(0, end - since);
+      since = null;
+    }
+    if (activeNow(now)) since = now;
+  }
+  function onInput() {
+    var wasIdle = (Date.now() - lastInput) >= IDLE_MS;
+    lastInput = Date.now();
+    if (wasIdle || since == null) tick();
+  }
+  ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll', 'mousemove'].forEach(function(ev) {
+    window.addEventListener(ev, onInput, { passive: true, capture: true });
+  });
+  window.addEventListener('focus', tick);
+  window.addEventListener('blur', function() { setTimeout(tick, 0); });   // 點進 iframe 也會觸發 blur，等一下再用 hasFocus 判斷
+  document.addEventListener('visibilitychange', tick);
+  timer = setInterval(tick, 1000);
+  tick();
+  return {
+    // 到目前為止累計「真的在用」的毫秒數（用相減算一段期間）
+    ms: function() { tick(); return total; },
+    active: function() { return activeNow(Date.now()); }
+  };
+})();
+window._attn = _attn;
+
+/* ════════════════════════════════════════════════════════════════════
    ★ 2026-12-20：Challengers 頁匿名瀏覽數據（給之後跟廣告商談合作用）
    記什麼（一次「打開 Challengers → 離開」寫一列到 challenger_view_sessions）：
      - 頁面在前景的時間、上下滑動總距離、實際在滑的時間、滑了幾次、最深滑到幾 %
@@ -4635,7 +4770,7 @@ function _chItemsPause(now) {
   Object.keys(t.items).forEach(function(k) { _chItemStop(t.items[k], now); });
 }
 function _chItemsResume(now) {
-  var t = _chT; if (!t || t.paused || t.hidden) return;
+  var t = _chT; if (!t || t.paused || t.idle || t.hidden) return;
   Object.keys(t.inView).forEach(function(k) {
     var it = t.items[k];
     if (it && it.since == null) it.since = now;
@@ -4655,6 +4790,15 @@ function _chTrackPauseItems(paused) {
   t.paused = paused;
   var now = _chNow();
   if (paused) _chItemsPause(now); else _chItemsResume(now);
+}
+// ★ 2026-12-20：沒在用（切到別的視窗、閒置超過 60 秒）時，卡片曝光時間也暫停
+function _chCheckIdle() {
+  var t = _chT; if (!t) return;
+  var idle = !_attn.active();
+  if (idle === t.idle) return;
+  t.idle = idle;
+  var now = _chNow();
+  if (idle) _chItemsPause(now); else _chItemsResume(now);
 }
 function _chOnScroll(e) {
   var t = _chT; if (!t) return;
@@ -4709,7 +4853,7 @@ function _chTrackStart() {
   _chWanted = true;
   if (_chT || document.visibilityState === 'hidden') return;
   var t = _chT = {
-    sid: _chUuid(), startedAt: new Date(), t0: _chNow(),
+    sid: _chUuid(), startedAt: new Date(), t0: _chNow(), a0: _attn.ms(), idle: false,
     scrollPx: 0, scrollMs: 0, bursts: 0, lastScrollAt: -1e9, maxDepth: 0, featPx: 0,
     lastY: new Map(), lastX: new Map(),
     items: {}, inView: {}, paused: false, hidden: false, io: null, scan: null, token: null, tokenTimer: null
@@ -4734,7 +4878,7 @@ function _chTrackStart() {
         var it = _chItem(k, en.target.getAttribute('data-pos'));
         if (en.isIntersecting && en.intersectionRatio >= 0.5) {
           t.inView[k] = true;
-          if (!t.paused && it.since == null) it.since = now;
+          if (!t.paused && !t.idle && it.since == null) it.since = now;
         } else {
           delete t.inView[k];
           _chItemStop(it, now);
@@ -4743,7 +4887,7 @@ function _chTrackStart() {
     }, { threshold: [0, 0.5, 1] });
   }
   _chScanTiles();
-  t.scan = setInterval(_chScanTiles, 1000);
+  t.scan = setInterval(function() { _chCheckIdle(); _chScanTiles(); }, 1000);
   window.addEventListener('scroll', _chOnScroll, { passive: true, capture: true });
   document.addEventListener('visibilitychange', _chOnVisibility);
   window.addEventListener('pagehide', _chOnPageHide);
@@ -4762,7 +4906,7 @@ function _chTrackStop(leaving) {
     document.removeEventListener('visibilitychange', _chOnVisibility);
     window.removeEventListener('pagehide', _chOnPageHide);
   }
-  var activeMs = Math.round(now - t.t0);
+  var activeMs = Math.round(_attn.ms() - t.a0);   // ★ 2026-12-20：只算真的在用的時間
   if (activeMs < 1000 || !t.token) return;      // 不到 1 秒（點錯馬上離開）不記
   var items = Object.keys(t.items).map(function(k) {
     var it = t.items[k];
@@ -9592,6 +9736,10 @@ function ClipShareModal(props) {
         ? /*#__PURE__*/React.createElement("label", {
             style: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, border: '1px dashed var(--gray-300)', borderRadius: 8, padding: '28px 12px', cursor: 'pointer', color: 'var(--gray-500)', fontSize: 11, fontWeight: 700 }
           }, /*#__PURE__*/React.createElement(VideoIcon, { style: { width: 22, height: 22 } }), "Choose a video",
+            // ★ 2026-12-25：上傳規則＋保留規則說明（clip-retention 會自動刪舊的，先講清楚）
+            /*#__PURE__*/React.createElement("span", { style: { fontSize: 10, fontWeight: 500, color: 'var(--gray-400)', textAlign: 'center', lineHeight: 1.45 } },
+              "Up to 2 min \u00b7 " + UPLOAD_LIMITS.VIDEO_MAX_MB + " MB", /*#__PURE__*/React.createElement("br", null),
+              "Each habit keeps your first clip and your latest " + (CLIP_RETENTION.ACTIVE_MAX - 1)),
             /*#__PURE__*/React.createElement("input", { type: 'file', accept: 'video/*', onChange: handleFileChange, style: { display: 'none' } }))
         : /*#__PURE__*/React.createElement("div", { style: { marginBottom: 10 } },
             renderPostVideo(previewUrl, { videoProps: { preload: 'metadata' }, style: { width: '100%', maxHeight: 'min(46vh, 360px)', objectFit: 'contain', background: '#000', borderRadius: 8 } })
@@ -10117,6 +10265,125 @@ function HabitClipWall(props) {
     canL && React.createElement("button", { type: "button", className: "hc-arrow hc-l", "aria-label": "Scroll clips left", onClick: function(e) { e.stopPropagation(); scrollBy(-1); } }, "\u2039"),
     canR && React.createElement("button", { type: "button", className: "hc-arrow hc-r", "aria-label": "Scroll clips right", onClick: function(e) { e.stopPropagation(); scrollBy(1); } }, "\u203A")
   );
+}
+
+// ★ 2026-12-25：Habit History「挑 3 支要保留的影片」
+//   - 進入 Habit History、影片超過 3 支 → 30 天內挑（clip-retention 會寄小鈴鐺通知）
+//   - 預設勾選：之前挑過的，沒挑過就是第一支、中間一支、最後一支（跟後端沒挑時的預設一樣）
+//   - 每支都可以先下載（Bunny 的 MP4 Fallback）
+//   props: habit, clips（任意順序）, keepRow（habit_clip_keep 那一列，可以是 null）, onClose(), onSaved(ids)
+function _ckDefaultKeep(sorted, n) {
+  if (sorted.length <= n) return sorted.map(function(c) { return c.id; });
+  var idx = [0, Math.floor((sorted.length - 1) / 2), sorted.length - 1];
+  return idx.filter(function(v, i, a) { return a.indexOf(v) === i; }).map(function(i) { return sorted[i].id; });
+}
+function _ckFmtDate(iso) {
+  try { return dateFromISO(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return iso || ''; }
+}
+function ClipKeepModal(props) {
+  _useHistoryLayer(props.onClose);
+  var habit = props.habit || {};
+  var N = CLIP_RETENTION.HISTORY_KEEP;
+  var sorted = React.useMemo(function() {
+    return (props.clips || []).slice().sort(function(a, b) { return String(a.created_at || '').localeCompare(String(b.created_at || '')); });
+  }, [props.clips]);
+  var kr = props.keepRow || null;
+  var initial = React.useMemo(function() {
+    var have = {}; sorted.forEach(function(c) { have[c.id] = true; });
+    var picked = ((kr && kr.keep_post_ids) || []).filter(function(id) { return have[id]; });
+    return picked.length ? picked.slice(0, N) : _ckDefaultKeep(sorted, N);
+  }, [sorted, kr]);
+  var _sel = React.useState(initial), sel = _sel[0], setSel = _sel[1];
+  var _sv = React.useState(false), saving = _sv[0], setSaving = _sv[1];
+  var _er = React.useState(''), err = _er[0], setErr = _er[1];
+  function toggle(id) {
+    setErr('');
+    setSel(function(cur) {
+      if (cur.indexOf(id) !== -1) return cur.filter(function(x) { return x !== id; });
+      if (cur.length >= N) { setErr('You can keep up to ' + N + ' clips. Unselect one first.'); return cur; }
+      return cur.concat([id]);
+    });
+  }
+  function save() {
+    if (!sel.length || saving) return;
+    setSaving(true); setErr('');
+    _supabase.rpc('set_habit_clip_keep', { p_habit_id: String(habit.id), p_post_ids: sel }).then(function(r) {
+      setSaving(false);
+      if (r.error) {
+        var m = r.error.message || '';
+        setErr(/ALREADY_TRIMMED/.test(m) ? 'These clips were already trimmed.' : /HABIT_NOT_ENDED/.test(m) ? "This habit hasn't ended yet." : "Couldn't save — please try again.");
+        return;
+      }
+      if (typeof _showAppToast === 'function') _showAppToast('Saved \u2014 we\u2019ll keep these ' + sel.length + ' clip' + (sel.length === 1 ? '' : 's') + '.');
+      props.onSaved && props.onSaved(sel);
+      props.onClose && props.onClose();
+    }).catch(function() { setSaving(false); setErr("Couldn't save — please try again."); });
+  }
+  var by = kr && kr.choose_by;
+  return React.createElement("div", { className: "ck-ov", onClick: function(e) { if (e.target === e.currentTarget) props.onClose && props.onClose(); } },
+    React.createElement("div", { className: "ck-box", role: "dialog", "aria-modal": "true", "aria-label": "Choose clips to keep" },
+      React.createElement("div", { className: "ck-head" },
+        React.createElement("h3", null, props.downloadOnly ? "Download your clips" : "Choose " + N + " clips to keep"),
+        props.downloadOnly ? React.createElement("p", null, "All clips from \u201c" + (habit.name || 'this habit') + "\u201d are removed " + CLIP_RETENTION.PURGE_DAYS + " days after it ended" + (kr && kr.purge_on ? " (" + _ckFmtDate(kr.purge_on) + ")" : "") + ". Your habit record stays in Habit History.") :
+        React.createElement("p", null,
+          "\u201c" + (habit.name || 'This habit') + "\u201d is in your Habit History. We keep " + N + " clips per finished habit" +
+          (by ? " \u2014 the others will be deleted after " + _ckFmtDate(by) + "." : ".") +
+          " Download any clip you want to save before then. All clips are removed " + CLIP_RETENTION.PURGE_DAYS + " days after a habit ends; your habit record stays.")),
+      React.createElement("div", { className: "ck-grid" },
+        sorted.map(function(p) {
+          var on = sel.indexOf(p.id) !== -1;
+          var dayLbl = (typeof _clipDayLabel === 'function' && _clipDayLabel(habit, p.created_at)) || '';
+          return React.createElement("div", { key: p.id, className: "ck-item" },
+            React.createElement("button", { type: "button", className: "ck-tile" + (on && !props.downloadOnly ? " on" : ""), "aria-pressed": props.downloadOnly ? undefined : on, onClick: function() { if (!props.downloadOnly) toggle(p.id); }, style: props.downloadOnly ? { cursor: 'default' } : null,
+              "aria-label": (on ? "Keeping " : "Keep ") + (dayLbl || "this clip") },
+              React.createElement(_ClipThumb, { url: p.thumbnail_url, mediaUrl: p.media_url, postId: p.id, createdAt: p.created_at, reported: _isReportHidden(p) }),
+              props.downloadOnly ? null : React.createElement("span", { className: "ck-check", "aria-hidden": "true" }, on ? "\u2713" : ""),
+              dayLbl ? React.createElement("span", { className: "hc-badge" }, dayLbl) : null),
+            React.createElement("button", { type: "button", className: "ck-dl", onClick: function() { _downloadClip(p, (habit.name || 'clip') + ' ' + (dayLbl || '')); } }, "\u2193 Download"));
+        })),
+      err && React.createElement("div", { style: { padding: '0 18px 8px', fontSize: 12, color: '#c00' } }, err),
+      props.downloadOnly ? React.createElement("div", { className: "ck-foot" },
+        React.createElement("span", { className: "ck-count" }, sorted.length + (sorted.length === 1 ? " clip" : " clips")),
+        React.createElement("button", { type: "button", className: "ck-save", onClick: props.onClose }, "Done")) :
+      React.createElement("div", { className: "ck-foot" },
+        React.createElement("span", { className: "ck-count" }, sel.length + " of " + N + " selected"),
+        React.createElement("button", { type: "button", className: "ck-cancel", onClick: props.onClose }, "Later"),
+        React.createElement("button", { type: "button", className: "ck-save", disabled: !sel.length || saving, onClick: save }, saving ? "Saving\u2026" : "Keep these"))
+    ));
+}
+
+// ★ 2026-12-25：Habit History 卡片上的保留狀態提示（黃框＝要用戶動作；灰框＝告知）
+function _clipKeepNote(h, clips, keepRow, onChoose) {
+  var ended = _habitEndedDays(h);
+  if (ended === null) return null;
+  var N = CLIP_RETENTION.HISTORY_KEEP;
+  var kr = keepRow || null;
+  var purgeOn = (kr && kr.purge_on) || null;
+  if (_habitHistoryExpired(h) || (kr && kr.purged_at)) {
+    return React.createElement("div", { className: "ck-note ck-grey" },
+      "Clips were removed " + CLIP_RETENTION.PURGE_DAYS + " days after this habit ended. Your record stays here, but this habit can't be matched with a partner anymore.");
+  }
+  // 離全部刪除還剩幾天（伺服器還沒處理過 → 用結束日推算）
+  var purgeLeft = purgeOn ? Math.round((dateFromISO(purgeOn) - dateFromISO(toISODay())) / 86400000) : CLIP_RETENTION.PURGE_DAYS - ended;
+  // 挑選流程已經開始，或離全部刪除還超過 30 天，才請用戶挑 3 支（跟 clip-retention 的 purgeSoon 一致）
+  if (clips.length > N && !(kr && kr.trimmed_at) && ((kr && kr.notified_end_at) || purgeLeft > CLIP_RETENTION.CHOOSE_DAYS)) {
+    var chosen = kr && kr.chosen_at;
+    return React.createElement("div", { className: "ck-note" + (chosen ? " ck-grey" : "") },
+      React.createElement("span", null,
+        chosen ? React.createElement(React.Fragment, null, React.createElement("b", null, "You picked " + ((kr.keep_post_ids || []).length) + " clips to keep."), " The rest will be deleted" + (kr.choose_by ? " after " + _ckFmtDate(kr.choose_by) : " soon") + ".")
+               : React.createElement(React.Fragment, null, React.createElement("b", null, "Choose " + N + " clips to keep."), " Finished habits keep " + N + " clips" + (kr && kr.choose_by ? " \u2014 pick by " + _ckFmtDate(kr.choose_by) : "") + ". Download any others first.")),
+      React.createElement("button", { type: "button", className: "ck-btn", onClick: function(e) { e.stopPropagation(); onChoose && onChoose(); } }, chosen ? "Change" : "Choose"));
+  }
+  if (clips.length > 0) {
+    // 全部刪除前 30 天內才提醒（太早出現每張卡都有一條灰框，反而沒人看）
+    var left = purgeLeft;
+    if (left <= 30) {
+      return React.createElement("div", { className: "ck-note ck-grey" },
+        React.createElement("span", null, "Clips will be deleted " + (purgeOn ? "on " + _ckFmtDate(purgeOn) : "in " + Math.max(1, left) + " days") + " (" + CLIP_RETENTION.PURGE_DAYS + " days after this habit ended). Your habit record stays."),
+        React.createElement("button", { type: "button", className: "ck-btn", onClick: function(e) { e.stopPropagation(); onChoose && onChoose(true); } }, "Download"));
+    }
+  }
+  return null;
 }
 
 function HistoryClipStrip(props) {
@@ -12719,6 +12986,48 @@ function HistoryPage(_ref15) {
   var _hpClipV = useState(null), viewingClipsHabit = _hpClipV[0], setViewingClipsHabit = _hpClipV[1];
   var _hpClipId = useState(null), viewingClipId = _hpClipId[0], setViewingClipId = _hpClipId[1]; // ★ 2026-11-08：影片牆點某一支直接打開
   var _hpCat = useState('all'), historyCat = _hpCat[0], setHistoryCat = _hpCat[1];
+  // ★ 2026-12-25：影片保留狀態（habit_clip_keep：挑了哪 3 支、期限、什麼時候全部刪除）＋「挑 3 支」視窗
+  var _hpKeep = useState({}), keepRows = _hpKeep[0], setKeepRows = _hpKeep[1];
+  var _hpCk = useState(null), ckOpen = _hpCk[0], setCkOpen = _hpCk[1]; // { habit, downloadOnly }
+  React.useEffect(function() {
+    if (!user || !user.uid) return;
+    var alive = true;
+    _supabase.from('habit_clip_keep').select('*').eq('user_id', user.uid).then(function(r) {
+      if (!alive || r.error) return; // clip_retention.sql 還沒跑 → 表不存在，當作沒有資料
+      var m = {}; (r.data || []).forEach(function(k) { m[String(k.habit_id)] = k; });
+      setKeepRows(m);
+    }).catch(function() {});
+    return function() { alive = false; };
+  }, [user && user.uid]);
+  // 從小鈴鐺通知進來：直接打開那個習慣的挑選視窗
+  //   （已經在 Habit History 頁面時，靠 famstreak:clipKeepOpen 事件通知）
+  React.useEffect(function() {
+    function tryOpen() {
+      var pend = window._pendingClipKeep;
+      if (!pend) return;
+      var all = (archivedHabits || []).concat(habits || []);
+      var h = all.find(function(x) { return String(x.id) === String(pend.habitId); });
+      if (!h) return;
+      window._pendingClipKeep = null;
+      setCkOpen({ habit: h, downloadOnly: !!pend.downloadOnly });
+    }
+    tryOpen();
+    window.addEventListener('famstreak:clipKeepOpen', tryOpen);
+    return function() { window.removeEventListener('famstreak:clipKeepOpen', tryOpen); };
+  }, [archivedHabits, habits]);
+  function _hpClipsOf(h) { return (clipsByHabit[h.id] && clipsByHabit[h.id].allPosts) || []; }
+  function _hpKeepNote(h) {
+    return _clipKeepNote(h, _hpClipsOf(h), keepRows[String(h.id)], function(dl) { setCkOpen({ habit: h, downloadOnly: !!dl }); });
+  }
+  // 結束滿 180 天：不能再找夥伴（已經有夥伴、或還有邀請在等回覆的照常顯示）
+  function _hpPartnerStatus(h, st, opts) {
+    var busy = st && (st.kind === 'active' || st.kind === 'pending_incoming' || st.kind === 'pending' || (st.outgoing && st.outgoing.length));
+    if (_habitHistoryExpired(h) && !busy) {
+      return React.createElement("div", { style: { fontSize: 12, color: 'var(--gray-500)', lineHeight: 1.5 } },
+        "Partner matching is closed for habits that ended more than " + CLIP_RETENTION.PURGE_DAYS + " days ago.");
+    }
+    return renderHabitPartnerStatus(st, opts);
+  }
   var _useStateHP = useState(10),
     _useStateHP2 = _slicedToArray(_useStateHP, 2),
     visibleCount = _useStateHP2[0],
@@ -12903,6 +13212,7 @@ function HistoryPage(_ref15) {
       cheers: (habitCheers[h.id] && habitCheers[h.id].totalCount) || 0,
       onView: function() { setViewingClipsHabit(h); }
     }),
+    h._isLive && _hpKeepNote(h), // ★ 2026-12-25：挑 3 支／即將全部刪除的提示
     /* ★ 2026-09 統一：到期但仍在 habits 表裡（沒被手動刪除）、打卡天數已經
        ≥ PARTNER_UNLOCK_DAYS 的習慣——之前這批已經證明過自己會堅持的習慣，
        挑戰一到期就再也叫不出配對按鈕了。跟 Home 共用同一套
@@ -12914,7 +13224,7 @@ function HistoryPage(_ref15) {
     (h._isLive && h._checkedDays >= PARTNER_UNLOCK_DAYS) && /*#__PURE__*/React.createElement("div", {
       style: { padding:'10px 16px 14px', borderTop:'1px solid var(--gray-100)', marginTop:10 },
       onClick: function(e) { e.stopPropagation(); }
-    }, renderHabitPartnerStatus(getHabitPairState(h, user.uid), {
+    }, _hpPartnerStatus(h, getHabitPairState(h, user.uid), {
       habitName: h.name,
       onFindPartner: function() { window.openMatchingModal(h); },
       onEndPartnership: function(pair) { endPartnershipDirect(pair); },
@@ -12982,7 +13292,7 @@ function HistoryPage(_ref15) {
       unlocked && !sidePartner && React.createElement("div", {
         style: { padding: '0 16px 12px' },
         onClick: function(e) { e.stopPropagation(); }
-      }, renderHabitPartnerStatus(st, {
+      }, _hpPartnerStatus(h, st, {
         habitName: h.name,
         onFindPartner: function() { window.openMatchingModal(h); },
         onEndPartnership: function(pair) { endPartnershipDirect(pair); },
@@ -13002,7 +13312,9 @@ function HistoryPage(_ref15) {
       React.createElement(HabitClipWall, {
         habit: h, clips: clips, todayPost: null, readOnly: true,
         onOpen: function(post) { setViewingClipId(post.id); setViewingClipsHabit(h); }
-      })
+      }),
+      // ★ 2026-12-25：挑 3 支／即將全部刪除的提示
+      (function() { var _ckn = _hpKeepNote(h); return _ckn && React.createElement("div", { style: { marginTop: 10 } }, _ckn); })()
     );
   }
 
@@ -13031,6 +13343,19 @@ function HistoryPage(_ref15) {
     onCheer: function() {},
     onClose: function() { setViewingClipsHabit(null); setViewingClipId(null); }
   });
+  // ★ 2026-12-25：挑 3 支要保留的影片（跟影片牆一起放在頁面最後）
+  if (ckOpen) {
+    _clipWall = React.createElement(React.Fragment, null, _clipWall || null, React.createElement(ClipKeepModal, {
+      habit: ckOpen.habit, downloadOnly: ckOpen.downloadOnly,
+      clips: _hpClipsOf(ckOpen.habit),
+      keepRow: keepRows[String(ckOpen.habit.id)] || null,
+      onClose: function() { setCkOpen(null); },
+      onSaved: function(ids) {
+        var hid = String(ckOpen.habit.id);
+        setKeepRows(function(m) { var n = Object.assign({}, m); n[hid] = Object.assign({}, m[hid] || { habit_id: hid }, { keep_post_ids: ids, chosen_at: new Date().toISOString() }); return n; });
+      }
+    }));
+  }
 
   // ── ★ 2026-11-07：網頁版（兩欄習慣卡 + 右側 AI Credits／統計，不放廣告）──
   //   AI Credits 跟 Profile 同一個 aiCredits；完成數、平均完成率、分類數全部從同一份
@@ -13875,14 +14200,16 @@ function MainApp(_ref16) {
   },[]);
   /* Page dwell-time tracking → Supabase `page_sessions` ─────────────────
      每次切換分頁 / App 進背景時，把「上一頁停留秒數」寫入 page_sessions。
-     管理後台 Engagement 頁會彙總這張表。2 秒以下或超過 2 小時的紀錄視為雜訊丟棄。 */
+     管理後台 Engagement 頁會彙總這張表。2 秒以下或超過 2 小時的紀錄視為雜訊丟棄。
+     ★ 2026-12-20：秒數改成只算「真的在用」的時間（_attn：前景＋視窗在用＋60 秒內有操作或正在看影片）。
+       以前是「離開時間 − 進入時間」，視窗開著但人在做別的事也一直算。 */
   useEffect(function(){
     if (!user || !user.uid) return;
     var _uid = user.uid;
-    window._pageEnterTime = Date.now();
+    window._pageEnterTime = _attn.ms();
     window._pageTrackName = window._activeTabTrack || activeTab || 'home';
     window._flushPageSession = function(nextPage){
-      var now = Date.now();
+      var now = _attn.ms();
       var prevPage = window._pageTrackName;
       var enter = window._pageEnterTime;
       window._pageTrackName = nextPage || prevPage;
@@ -13900,7 +14227,7 @@ function MainApp(_ref16) {
         // App 進背景 → 先結算目前頁面；回前景時 enterTime 已重設
         window._flushPageSession(window._pageTrackName);
       } else {
-        window._pageEnterTime = Date.now();
+        window._pageEnterTime = _attn.ms();
       }
     }
     document.addEventListener('visibilitychange', _onVis);
@@ -14729,6 +15056,16 @@ function MainApp(_ref16) {
     if (n.type === 'ai_credit_awarded' || n.type === 'partner_declined') return;
     setMobileNotifOpen(false);
     if (n.type === 'content_reported') { _openReportedContent(n); return; }
+    // ★ 2026-12-25：影片保留通知 → 打開 Habit History 的「挑 3 支」視窗（快要全部刪除 → 下載視窗）
+    if (n.type === 'clip_keep_choose' || n.type === 'clip_keep_reminder' || n.type === 'clip_purge_notice') {
+      var _ckd = {}; try { _ckd = (typeof n.data === 'string' ? JSON.parse(n.data) : n.data) || {}; } catch (e) {}
+      if (!_ckd.habit_id) return;
+      window._pendingClipKeep = { habitId: String(_ckd.habit_id), downloadOnly: n.type === 'clip_purge_notice' };
+      setActiveTab('home');
+      setShowHistory(true);
+      try { window.dispatchEvent(new Event('famstreak:clipKeepOpen')); } catch (e) {}
+      return;
+    }
     // ★ 2026-11-21：邀請快到期 → 還來得及回覆：一個人直接開他的報告，好幾個人開邀請視窗的 Received 分頁
     if (n.type === 'request_expiring') {
       var _ed = {}; try { _ed = (typeof n.data === 'string' ? JSON.parse(n.data) : n.data) || {}; } catch (e) {}
@@ -20136,6 +20473,7 @@ function _notifIcon(type) {
     report_actioned: '\ud83d\udee1\ufe0f', report_reviewed: '\ud83d\udee1\ufe0f', account_warning: '\u26a0\ufe0f',
     account_appeal_approved: '\u2705', account_appeal_denied: '\ud83d\udee1\ufe0f',
     support_checkin: '\ud83d\udc9b', video_removed: '\ud83c\udfac',
+    clip_keep_choose: '\ud83c\udf9e\ufe0f', clip_keep_reminder: '\u23f3', clip_purge_notice: '\ud83d\uddd1\ufe0f', // ★ 2026-12-25
     media_consent_requested: '\ud83d\udcf7', media_consent_granted: '\ud83d\udcf7', media_consent_declined: '\ud83d\udcf7'
   })[type] || '\ud83d\udd14';
 }
@@ -20326,6 +20664,9 @@ function _notifTitle(n) {
     n.type === 'account_appeal_denied' ? 'Appeal reviewed \u2014 suspension stays' :
     n.type === 'support_checkin' ? 'Checking in on you' :
     n.type === 'video_removed' ? 'A video was removed' :
+    n.type === 'clip_keep_choose' ? 'Choose 3 clips to keep' :
+    n.type === 'clip_keep_reminder' ? 'Reminder: choose clips to keep' :
+    n.type === 'clip_purge_notice' ? 'Habit clips will be deleted soon' :
     n.type === 'media_consent_requested' ? 'Photo & video sharing requested' :
     n.type === 'media_consent_granted' ? 'Photo & video sharing approved! 🎉' :
     n.type === 'media_consent_declined' ? 'Photo & video sharing declined' :
@@ -20345,6 +20686,7 @@ var NOTIF_PROTECTED_TYPES = {
   account_warning: true, account_appeal_approved: true, account_appeal_denied: true,
   moderation_appeal_approved: true, moderation_appeal_denied_deleted: true, moderation_appeal_denied_kept: true,
   ai_content_removed: true, video_removed: true,
+  clip_keep_choose: true, clip_keep_reminder: true, clip_purge_notice: true, // ★ 2026-12-25
   report_actioned: true, report_reviewed: true, content_reported: true,
   support_checkin: true
 };
@@ -20530,7 +20872,7 @@ function BuddiesPage(_ref_buddies) {
     if (!n.is_read && n.id && window._markNotificationsRead) window._markNotificationsRead([n.id]);
 
     // ── ★ 2026-11-21 邀請相關的新通知：交給 MainApp（帶到習慣卡片／打開邀請視窗）──
-    if (['request_unavailable', 'request_withdrawn', 'request_expired', 'request_expiring', 'request_on_hold'].indexOf(n.type) !== -1) {
+    if (['request_unavailable', 'request_withdrawn', 'request_expired', 'request_expiring', 'request_on_hold', 'clip_keep_choose', 'clip_keep_reminder', 'clip_purge_notice'].indexOf(n.type) !== -1) {
       setNotifPanelOpen(false);
       if (window._homeNotifClick) window._homeNotifClick(n);
       return false;
@@ -24201,6 +24543,9 @@ We comply with applicable US state privacy laws. We do <strong>not</strong> sell
         } else if (data.error === 'reported_clip') {
           // ★ 2026-11-15：match-partner v24——這個習慣有影片被檢舉隱藏（不扣點）
           showMatchingError('Matching paused', data.message || 'Partner matching is paused for this habit because one of its clips was hidden after several reports.');
+        } else if (data.error === 'history_expired') {
+          // ★ 2026-12-25：match-partner v29——結束滿 180 天的習慣不能再配對（不扣點）
+          showMatchingError('Matching closed', data.message || ('This habit ended more than ' + CLIP_RETENTION.PURGE_DAYS + " days ago. It stays in your Habit History, but it can't be matched anymore."));
         } else if (data.error === 'inactive') {
           // ★ 2026-11-02：match-partner v24——這個習慣中斷太久，暫停配對（不扣點）
           showMatchingError('Paused for now \ud83d\udca4', data.message || 'Check in on this habit to start matching again.');

@@ -1135,7 +1135,7 @@ $$ LANGUAGE sql SECURITY DEFINER SET search_path = public;
           </select>
           <span id="chaReviewCount" style="font-size:11px;color:var(--g400)"></span>
         </div>
-        <div style="font-size:11px;color:var(--g400);margin:-4px 0 12px">Only habits set to public on Challengers, and only clips shared with “Everyone”. “No reports” hides habits where any clip was reported, hidden, or flagged as possibly AI-generated. Click a clip to play it.</div>
+        <div style="font-size:11px;color:var(--g400);margin:-4px 0 12px">Only habits that show on the app’s Challengers page right now — paused (no recent check-ins), ended, and never-checked-in habits are left out. Only clips shared with “Everyone”. “No reports” hides habits where any clip was reported, hidden, or flagged as possibly AI-generated. Click a clip to play it.</div>
         <div id="chaReviewGrid" class="cha-grid"><div class="cha-empty">Loading…</div></div>
       </div>
 
@@ -1215,6 +1215,23 @@ $$ LANGUAGE sql SECURITY DEFINER SET search_path = public;
         <table>
           <thead><tr><th style="width:96px">Preview</th><th>Title</th><th>Uploaded</th><th>Size</th><th>In use?</th><th></th></tr></thead>
           <tbody id="ulvTbody"><tr class="loading-row"><td colspan="6">Click Scan to compare Bunny with the ledger (takes a few seconds)</td></tr></tbody>
+        </table>
+      </div>
+
+      <!-- ★ 2026-12-25：習慣影片保留規則（Edge Function clip-retention） -->
+      <div class="tbl-card" id="crCard">
+        <div class="tbl-hd">
+          <div class="tbl-ttl">Clip retention <span id="crInfo" style="font-size:11px;color:var(--g400);font-weight:600;text-transform:none;letter-spacing:0"></span></div>
+          <div style="display:flex;gap:8px"><button class="refresh" onclick="loadClipRetention()">Refresh</button></div>
+        </div>
+        <div style="padding:0 16px 10px;font-size:12px;color:var(--g500);line-height:1.6">
+          Active habits keep the first clip + the latest 6 (7 total). Finished habits keep 3 (the user picks within 30 days, otherwise first / middle / last).
+          180 days after a habit ends, all its clips are deleted and the habit can't be matched anymore. Habits with an active or pending partner wait.
+        </div>
+        <div id="crModeBox" style="display:none;margin:0 16px 12px;padding:10px 12px;border:1px solid;border-radius:8px;font-size:12px;line-height:1.55"></div>
+        <table>
+          <thead><tr><th style="width:72px">Preview</th><th>User</th><th>Habit</th><th>Uploaded</th><th>Reason</th></tr></thead>
+          <tbody id="crTbody"><tr class="loading-row"><td colspan="5">Loading...</td></tr></tbody>
         </table>
       </div>
 
@@ -1435,7 +1452,8 @@ await supabase.from('claude_api_calls').insert({
           <thead><tr><th>User</th><th>Home</th><th>Community</th><th>Buddies</th><th>Pair Wall</th><th>Profile</th><th>Total</th><th>Visits</th></tr></thead>
           <tbody id="egDwellTbody"><tr class="loading-row"><td colspan="8">Loading...</td></tr></tbody>
         </table>
-        <p style="font-size:10px;color:var(--g400);padding:10px 4px 2px;line-height:1.6">Source: <code>page_sessions</code> table — the app logs a row each time a user leaves a tab or backgrounds the app. Sessions &lt;2s or &gt;2h are discarded client-side.</p>
+        <p style="font-size:10px;color:var(--g400);padding:10px 4px 2px;line-height:1.6">Source: <code>page_sessions</code> table — the app logs a row each time a user leaves a tab or backgrounds the app. Sessions &lt;2s or &gt;2h are discarded client-side.<br>
+          <strong>Since the Dec 20, 2026 app update</strong>, only active time counts: the tab must be in front, the window in use (switching to another window or app stops the clock), and the user must have interacted within the last 60 seconds or be watching a video. Rows logged before that update also include time when the window was open but not in use, so they can be much higher.</p>
       </div>
 
       <!-- Pair chat frequency -->
@@ -4522,6 +4540,34 @@ function _chaHabitFlags(hid) {
   f.any = f.reports > 0 || f.hidden > 0 || f.ai > 0;
   return f;
 }
+// ★ 2026-12-20：這個習慣現在會不會出現在 App 的 Challengers 頁（跟 App 的 Filter 1 同一套規則）
+//   回傳 null＝會出現；否則是不會出現的原因：'no_checkin' 還沒打卡過｜'ended' 挑戰已到期｜'paused' 太久沒打卡被暫停
+function _chaTodayISO() {
+  var d = new Date(), p = function(n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function _chaRange(tr) {
+  var parts = String(tr || '').split(/～|~/).map(function(x) { return x.trim().replace(/\//g, '-'); });
+  var ok = function(x) { return /^\d{4}-\d{2}-\d{2}$/.test(x || '') ? x : ''; };
+  return { start: ok(parts[0]), end: ok(parts[1]) };
+}
+function _chaHiddenReason(h) {
+  var today = _chaTodayISO(), days = {}, last = '';
+  (h.checked_dates || []).forEach(function(d) { var k = d ? String(d).slice(0, 10) : ''; if (k) { days[k] = true; if (k > last) last = k; } });
+  var tc = h.today_counts || {};
+  Object.keys(tc).forEach(function(k) { if ((tc[k] || 0) >= 1) { var kk = String(k).slice(0, 10); days[kk] = true; if (kk > last) last = kk; } });
+  if (!Object.keys(days).length) return 'no_checkin';
+  var rg = _chaRange(h.time_range);
+  if (rg.end && rg.end < today) return 'ended';
+  if (!last) last = rg.start;
+  if (!last || last >= today) return null;
+  var since = Math.round((Date.parse(today + 'T00:00:00') - Date.parse(last + 'T00:00:00')) / 86400000);
+  var iv = Number(h.interval_days || 1);
+  var after = iv <= 1 ? 7 : Math.max(7, iv * 3);
+  return since >= after ? 'paused' : null;
+}
+var _CHA_HIDDEN_TXT = { no_checkin: 'No check-in yet', ended: 'Challenge ended', paused: 'Paused — no recent check-ins' };
+
 function _chaPromoStatus(pr) {
   var now = Date.now();
   if (!pr.active) return { cls: 'off', txt: 'Off' };
@@ -4550,12 +4596,24 @@ async function loadChallengersAdmin() {
   document.getElementById('chaLineupTbody').innerHTML = '<tr class="loading-row"><td colspan="5">Loading…</td></tr>';
   document.getElementById('chaReviewGrid').innerHTML = '<div class="cha-empty">Loading…</div>';
   try {
+    // ★ 2026-12-20：challenge_visibility 是空白的習慣也算公開（App 也是這樣判斷）。
+    //   原本用 neq('private')，資料庫會把空白的一起排除掉，很多習慣因此沒出現在這頁。
+    var _habitCols = 'id, user_id, name, category, challenge_visibility, featured, featured_label, featured_rank, display_name, user_avatar, checked_dates, today_counts, interval_days, time_range';
+    var _habitQ = function(cols) {
+      return _supabase.from('habits').select(cols).or('challenge_visibility.is.null,challenge_visibility.neq.private');
+    };
     var res = await Promise.all([
-      _supabase.from('habits').select('id, user_id, name, category, challenge_visibility, featured, featured_label, featured_rank, display_name, user_avatar, checked_dates, time_range').neq('challenge_visibility', 'private'),
+      _habitQ(_habitCols),
       _supabase.from('posts').select('id, habit_id, user_id, media_url, media_public_id, thumbnail_url, text, created_at, moderation_status, report_count, report_hidden, ai_flagged, has_video')
         .eq('is_habit_clip', true).eq('clip_visibility', 'everyone').order('created_at', { ascending: false }).limit(5000),
       _supabase.rpc('admin_list_featured_promos')
     ]);
+    var _noFeatured = false;
+    if (res[0].error && /featured/.test(res[0].error.message || '')) {
+      // 還沒跑 featured_challengers.sql：先不帶精選欄位把習慣和影片載入，上方提示要跑 SQL
+      _noFeatured = true;
+      res[0] = await _habitQ(_habitCols.replace(', featured, featured_label, featured_rank', ''));
+    }
     if (res[0].error) throw new Error('habits: ' + res[0].error.message);
     if (res[1].error) throw new Error('posts: ' + res[1].error.message);
     _cha.habits = {};
@@ -4566,13 +4624,16 @@ async function loadChallengersAdmin() {
       if (!p.habit_id) return;
       (_cha.clipsByHabit[String(p.habit_id)] = _cha.clipsByHabit[String(p.habit_id)] || []).push(p);
     });
+    var _setupMsgs = [];
+    if (_noFeatured) _setupMsgs.push('<strong>Featured is not set up yet.</strong> Run <code>featured_challengers.sql</code> in Supabase → SQL Editor — until then you can review clips, but not feature anyone.');
     if (res[2].error) {
       _cha.promos = [];
-      setup.style.display = 'block';
-      setup.innerHTML = '<strong>Promo videos are not set up yet.</strong> Run <code>challengers_admin.sql</code> in Supabase → SQL Editor (' + htmlEsc(res[2].error.message) + ').';
+      _setupMsgs.push('<strong>Promo videos are not set up yet.</strong> Run <code>challengers_admin.sql</code> in Supabase → SQL Editor (' + htmlEsc(res[2].error.message) + ').');
     } else {
       _cha.promos = res[2].data || [];
     }
+    _cha.noFeatured = _noFeatured;
+    if (_setupMsgs.length) { setup.style.display = 'block'; setup.innerHTML = _setupMsgs.join('<br>'); }
     _cha.loaded = true;
     chaRenderLineup();
     chaRenderReview();
@@ -4617,6 +4678,8 @@ function chaRenderLineup() {
     var f = _chaHabitFlags(hid);
     var thumb = latest ? '<img class="cha-thumb" src="' + _chaA(_chaClipThumb(latest)) + '" alt="" loading="lazy" onclick="chaPlayClip(\'' + _chaA(latest.id) + '\')" onerror="this.style.visibility=\'hidden\'">' : '<div class="cha-thumb none">no clip</div>';
     var warn = [];
+    var _hid = _chaHiddenReason(h);
+    if (_hid) warn.push('<span class="cha-pill hid" title="Featured, but the app hides it until this changes">Not shown in app · ' + htmlEsc(_CHA_HIDDEN_TXT[_hid]) + '</span>');
     if (!clips.length) warn.push('<span class="cha-pill off">No public clip</span>');
     if (f.reports) warn.push('<span class="cha-pill rep">' + f.reports + ' report' + (f.reports > 1 ? 's' : '') + '</span>');
     if (f.hidden) warn.push('<span class="cha-pill hid">' + f.hidden + ' hidden</span>');
@@ -4636,6 +4699,7 @@ function chaRenderLineup() {
 }
 
 async function chaSetHabitFeatured(habitId, mode, rank) {
+  if (_cha.noFeatured) { alert('Run featured_challengers.sql in Supabase → SQL Editor first, then press Refresh.'); chaRenderReview(); return; }
   var h = _cha.habits[habitId];
   if (mode && mode !== 'off' && h && !h.featured) {
     var f = _chaHabitFlags(habitId);
@@ -4803,6 +4867,9 @@ function chaRenderReview() {
     var h = _cha.habits[id], clips = _cha.clipsByHabit[id] || [];
     return { h: h, id: id, clips: clips, flags: _chaHabitFlags(id), last: clips.length ? clips[0].created_at : '', name: _chaUserName(h.user_id, h) };
   }).filter(function(x) {
+    // ★ 2026-12-20：只列出「現在會出現在 App 的 Challengers 頁」的習慣——暫停中、已到期、還沒打卡的都不列
+    //   （這頁是用來挑積極打卡的人上精選；已經是精選但被暫停的，會在 Featured lineup 標出來）
+    if (_chaHiddenReason(x.h)) return false;
     if (!x.clips.length && !x.h.featured) return false;           // 沒影片的不用審（除非已經是精選）
     if (_cha.filter === 'clean' && x.flags.any) return false;
     if (_cha.filter === 'reported' && !x.flags.any) return false;
@@ -5211,6 +5278,59 @@ function _renderGcRuns() {
   }).join('') : '<tr class="loading-row"><td colspan="7">No runs yet</td></tr>';
 }
 
+// ★ 2026-12-25：Clip retention（clip-retention 的執行紀錄＋預覽清單）
+var CR_REASONS = {
+  active_over_7: 'Active habit — over 7 clips (oldest after the first)',
+  history_default_3: 'Finished habit — user didn\u2019t pick, kept first / middle / last',
+  history_not_picked: 'Finished habit — not one of the 3 the user picked',
+  history_180_days: '180 days after the habit ended'
+};
+async function loadClipRetention() {
+  var t = document.getElementById('crTbody'), box = document.getElementById('crModeBox'), info = document.getElementById('crInfo');
+  if (!t) return;
+  try {
+    var r = await _supabase.from('clip_retention_runs').select('*').order('started_at', { ascending: false }).limit(24);
+    if (r.error) throw r.error;
+    var runs = r.data || [], last = runs[0], fin = runs.find(function(x){ return x.finished_at; });
+    // ★ 2026-12-26：刪除佇列——Bunny 還沒刪成功、正在自動重試的檔案
+    var qr = await _supabase.from('media_delete_queue').select('id, bunny_id, attempts, last_error, created_at').is('done_at', null).order('created_at', { ascending: true }).limit(50);
+    var pendQ = (qr && !qr.error && qr.data) || [];
+    var stuck = pendQ.filter(function(q){ return (q.attempts || 0) >= 5; });
+    var warn = null, tone = 'warn';
+    if (stuck.length) { tone = 'error'; warn = '<strong>' + stuck.length + ' Bunny file(s) still not deleted after 5+ retries.</strong> Latest error: ' + htmlEsc(stuck[0].last_error || '?') + '. Check the Bunny API keys / Bunny status. It keeps retrying automatically (every 24 h).'; }
+    else if (!last) warn = '<strong>Not running yet.</strong> Run <code>clip_retention.sql</code>, deploy <code>clip-retention</code> and add the secret <code>CLIP_RETENTION_MODE = dry</code>.';
+    else if (Date.now() - Date.parse(last.started_at) > 3 * 3600000) warn = '<strong>No run in the last 3 hours.</strong> Check the <code>clip-retention-hourly</code> schedule and the function Logs.';
+    else if (fin && fin.errors > 0) warn = '<strong>Last run had ' + fin.errors + ' error(s):</strong> ' + htmlEsc(fin.note || 'see Logs');
+    else if (last.mode !== 'live') { tone = 'info'; warn = '<strong>Preview mode.</strong> Nothing is deleted and no notifications are sent. Check the list below; if it looks right, change the secret <code>CLIP_RETENTION_MODE</code> to <code>live</code>.'; }
+    if (warn) {
+      box.style.display = 'block';
+      box.style.background = tone === 'info' ? '#eff6ff' : tone === 'error' ? '#fef2f2' : '#fffbe6';
+      box.style.borderColor = tone === 'info' ? '#93c5fd' : tone === 'error' ? '#fca5a5' : '#e0c060';
+      box.style.color = tone === 'info' ? '#1e3a8a' : tone === 'error' ? '#991b1b' : '#7a6000';
+      box.innerHTML = warn;
+    } else box.style.display = 'none';
+    if (!fin) { info.textContent = ''; t.innerHTML = '<tr class="loading-row"><td colspan="5">No finished runs yet</td></tr>'; return; }
+    var live = fin.mode === 'live';
+    info.innerHTML = '(' + htmlEsc(_gcAgo(fin.started_at)) + ' · ' + (live ? 'Live' : 'Preview') + ' · ' + fin.habits + ' habits checked · ' +
+      (live ? fin.deleted + ' deleted' : fin.would_delete + ' would be deleted') + ' · ' + fin.notified + (live ? ' notified' : ' would be notified') +
+      (fin.postponed ? ' · ' + fin.postponed + ' waiting for a partner' : '') +
+      (pendQ.length ? ' · <span style="color:#b45309">' + pendQ.length + ' Bunny file(s) retrying</span>' : ' · Bunny in sync') + ')';
+    var sample = fin.sample || [];
+    t.innerHTML = sample.length ? sample.map(function(x){
+      var thumb = x.video_id ? '<img src="' + CHA_STREAM_CDN + '/' + encodeURIComponent(x.video_id) + '/thumbnail.jpg" loading="lazy" style="width:56px;height:70px;object-fit:cover;border-radius:6px;background:#eee" onerror="this.style.visibility=\'hidden\'">' : '—';
+      return '<tr><td>' + thumb + '</td>' +
+        '<td>' + htmlEsc(resolveUserName(x.user_id) || x.user_id || '—') + '</td>' +
+        '<td>' + htmlEsc(x.habit_name || x.habit_id || '—') + '</td>' +
+        '<td>' + htmlEsc(x.created_at ? new Date(x.created_at).toLocaleDateString() : '—') + '</td>' +
+        '<td style="font-size:12px">' + htmlEsc(CR_REASONS[x.reason] || x.reason || '') + '</td></tr>';
+    }).join('') + (fin.would_delete > sample.length ? '<tr class="loading-row"><td colspan="5">Showing ' + sample.length + ' of ' + fin.would_delete + '</td></tr>' : '')
+      : '<tr class="loading-row"><td colspan="5">\u2705 ' + (live ? 'Nothing was deleted in the last run' : 'Nothing would be deleted') + '</td></tr>';
+  } catch (e) {
+    box.style.display = 'none';
+    t.innerHTML = '<tr class="loading-row"><td colspan="5">Could not load: ' + htmlEsc(e.message || String(e)) + ' — did you run clip_retention.sql?</td></tr>';
+  }
+}
+
 async function loadMediaGc() {
   var runsT = document.getElementById('gcRunsTbody'), sampleT = document.getElementById('gcSampleTbody');
   if (!runsT) return;
@@ -5219,7 +5339,7 @@ async function loadMediaGc() {
     var res = await Promise.all([
       _supabase.from('media_gc_runs').select('*').order('started_at', { ascending: false }).limit(48),
       _supabase.from('media_uploads').select('id', { count: 'exact', head: true }).is('removed_at', null),
-      _supabase.from('media_uploads').select('bytes').gte('removed_at', since30).in('removed_reason', ['unreferenced', 'account_deleted']).limit(10000),
+      _supabase.from('media_uploads').select('bytes').gte('removed_at', since30).in('removed_reason', ['unreferenced', 'account_deleted', 'retention']).limit(10000),
       _supabase.from('deleted_accounts').select('user_id', { count: 'exact', head: true })
     ]);
     if (res[0].error) throw res[0].error;
@@ -5252,6 +5372,7 @@ async function loadMediaGc() {
     var badge = document.getElementById('gcBadge');
     if (badge) badge.style.display = (warn && tone !== 'info') ? 'inline-block' : 'none';
 
+    loadClipRetention(); // ★ 2026-12-25
     // ★ 2026-12-20：每小時都會多一筆，預設只顯示最新 3 筆，按「Show all」才展開（記住你的選擇）
     _gcRunsAll = runs;
     _renderGcRuns();
