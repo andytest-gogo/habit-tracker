@@ -21238,7 +21238,13 @@ function BuddiesPage(_ref_buddies) {
   //   （見上面 useEffect），但 declined 不是「配對關係」——沒人接受過，不該
   //   出現在 Pair Wall 主清單，也不算「過去的夥伴」。declined 只透過 Home／
   //   History 的 getHabitPairState() 卡片顯示，這裡兩份清單都排除掉它。
-  var visiblePairs = pairs.filter(function(p) { return p.status !== 'ended' && p.status !== 'declined'; });
+  // ★ 2026-12-26：寄出超過 PARTNER_PENDING_DAYS 天、還是 pending 的邀請已經過期（照規則應該被自動撤回），
+  //   不再顯示成「Waiting for reply · Expires today」的卡片——點進去的邀請視窗本來就不列過期的，兩邊才一致。
+  var visiblePairs = pairs.filter(function(p) {
+    if (p.status === 'ended' || p.status === 'declined') return false;
+    if (p.status === 'pending' && p.created_at && (Date.now() - new Date(p.created_at).getTime()) >= PARTNER_PENDING_DAYS * 86400000) return false;
+    return true;
+  });
   // ★ 2026-12-12：別人寄給我的邀請（pending、我是 partner_id）不再一張一張用大卡片顯示，
   //   改成最上面一個精簡的「Requests (N)」區塊（一人一行），點那一行才打開完整配對報告
   //   （viewingRequestPair 那個 modal）。下面的主清單只放已經配對的夥伴、跟我寄出的邀請。
@@ -21499,8 +21505,17 @@ function BuddiesPage(_ref_buddies) {
   }
   function handleDecline(pair, e) {
     if (e) e.stopPropagation();
-    _supabase.from('pairs').update({ status: 'declined' }).eq('id', pair.id)
-      .then(function() {
+    // ★ 2026-12-26：原本不檢查資料庫有沒有真的改成功——改失敗（權限、trigger 擋下）時，
+    //   畫面照樣拿掉卡片、照樣通知對方「被拒絕了」，但資料庫還是 pending，重新整理後邀請又跑回來。
+    //   現在要求資料庫回傳改到的那一列，沒改到就顯示原因、卡片留著、也不通知對方。
+    _supabase.from('pairs').update({ status: 'declined' }).eq('id', pair.id).select('id')
+      .then(function(r) {
+        if (!r || r.error || !r.data || !r.data.length) {
+          var _why = r && r.error ? ((r.error.code ? r.error.code + ': ' : '') + (r.error.message || '')) : 'no row was updated';
+          console.error('[Decline] failed:', _why);
+          if (typeof _showAppToast === 'function') _showAppToast("Couldn't decline this request (" + String(_why).slice(0, 120) + ')');
+          return;
+        }
         setPairs(function(prev) { return prev.filter(function(p) { return p.id !== pair.id; }); });
         if (typeof _showAppToast === 'function') _showAppToast('Request declined.');
         // ★ 2026-10 新增：通知原本送出邀請的那一方被拒絕了——理由跟上面
